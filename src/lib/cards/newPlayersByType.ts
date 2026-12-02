@@ -1,4 +1,5 @@
 import type { Player } from '../../data/types';
+import { t } from '../../lib/i18n';
 
 export interface TypeGroup {
   /** Stable key: the card type, or `totw-<team>` for one TOTW team. */
@@ -27,13 +28,15 @@ export function groupByType(
   players: readonly Player[],
   when: (p: Player) => Date | null,
   nameOf: (color: string) => string,
+  /** Title of one TOTW team block ("TOTW · Equipo 11"), in the interface language. */
+  teamTitle: (team: number) => string = (team) => t('home.totwTeam', { team }),
 ): TypeGroup[] {
   const blocks = new Map<string, TypeGroup>();
   for (const p of players) {
     if (EXCLUDED_TYPES.includes(p.color)) continue;
     const isTeam = p.color === TOTW_COLOR && p.totw > 0;
     const key = isTeam ? `totw-${p.totw}` : p.color;
-    const title = isTeam ? `TOTW · Equipo ${p.totw}` : nameOf(p.color);
+    const title = isTeam ? teamTitle(p.totw) : nameOf(p.color);
     const block = blocks.get(key) ?? { key, color: p.color, title, players: [] };
     blocks.set(key, { ...block, players: [...block.players, p] });
   }

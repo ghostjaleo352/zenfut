@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { DICTIONARIES, type TKey } from './index';
+import { DICTIONARIES, formatNumber, type TKey, type TPluralKey } from './index';
 import { lookup, interpolate } from './translate';
 import { useT } from './useT';
 import type { MessageParams } from './types';
@@ -25,9 +25,18 @@ export function richNodes(template: string, params?: MessageParams): ReactNode[]
   return nodes;
 }
 
-/** `<Rich k="key" params={…} />`: the text of `key` in the current language, with its inline emphasis. */
-export function Rich({ k, params }: { k: TKey; params?: MessageParams }) {
+type RichProps =
+  | { k: TKey; params?: MessageParams; count?: undefined }
+  | { k: TPluralKey; params?: MessageParams; count: number };
+
+/**
+ * `<Rich k="key" params={…} />`: the text of `key` in the current language, with its inline emphasis. With `count`,
+ * `key` is a plural pair (like tn()) and `{n}` is the formatted count.
+ */
+export function Rich({ k, params, count }: RichProps) {
   const { locale } = useT();
-  const template = lookup(DICTIONARIES[locale], k) ?? lookup(DICTIONARIES.es, k) ?? k;
-  return <Fragment>{richNodes(template, params)}</Fragment>;
+  const path = count === undefined ? k : `${k}.${count === 1 ? 'one' : 'other'}`;
+  const values = count === undefined ? params : { n: formatNumber(count, undefined, locale), ...params };
+  const template = lookup(DICTIONARIES[locale], path) ?? lookup(DICTIONARIES.es, path) ?? path;
+  return <Fragment>{richNodes(template, values)}</Fragment>;
 }

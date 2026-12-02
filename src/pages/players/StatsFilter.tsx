@@ -2,6 +2,7 @@ import { FilterPopover } from '../../components/FilterPopover';
 import { RangeSlider, type RangeValue } from '../../components/RangeSlider';
 import type { Range, StatKey } from '../../lib/cards/playerFilters';
 import { STAT_FIELDS } from './filterOptions';
+import { useT } from '../../lib/i18n/useT';
 
 type Ranges = Partial<Record<StatKey, Range>>;
 
@@ -15,6 +16,7 @@ const isNarrowed = (r: Range | undefined, b: Range): boolean => r !== undefined 
 
 /** "Stats" chip: one dual-thumb slider per stat. A slider spanning the full bounds removes its filter. */
 export function StatsFilter({ ranges, bounds, onChange }: Props) {
+  const t = useT();
   const active = STAT_FIELDS.filter((f) => isNarrowed(ranges[f.key], bounds[f.key])).length;
 
   const setRange = (key: StatKey, value: RangeValue) => {
@@ -25,7 +27,7 @@ export function StatsFilter({ ranges, bounds, onChange }: Props) {
   };
 
   return (
-    <FilterPopover label="Stats" count={active} width={460}>
+    <FilterPopover label={t('players.stats')} count={active} width={460}>
       <div className="sf-grid">
         {STAT_FIELDS.map((f) => (
           <RangeSlider
@@ -35,7 +37,7 @@ export function StatsFilter({ ranges, bounds, onChange }: Props) {
         ))}
       </div>
       <div className="sf-foot">
-        <button type="button" className="ms-clear" disabled={active === 0} onClick={() => onChange({})}>Restablecer rangos</button>
+        <button type="button" className="ms-clear" disabled={active === 0} onClick={() => onChange({})}>{t('players.resetRanges')}</button>
       </div>
     </FilterPopover>
   );

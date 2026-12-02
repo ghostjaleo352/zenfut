@@ -9,9 +9,13 @@ import { PlayerDetail } from './players/PlayerDetail';
 import { PlayersTable } from './players/PlayersTable';
 import { PlayersToolbar } from './players/PlayersToolbar';
 import '../styles/players.css';
+import { useT } from '../lib/i18n/useT';
+import { Rich } from '../lib/i18n/Rich';
+import { formatNumber } from '../lib/i18n';
 
 /** Full player list: search, chip filters, sortable virtualised table and a centred player sheet. */
 export function PlayersPage({ data }: { data: DataBundle }) {
+  const t = useT();
   const [filters, setFilters] = useState<PlayerFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
   const [selected, setSelected] = useState<IndexedPlayer | null>(null);
@@ -39,13 +43,13 @@ export function PlayersPage({ data }: { data: DataBundle }) {
   return (
     <section className="players-page">
       <div className="pl-titlebar reveal">
-        <h1 className="page-title">Jugadores</h1>
+        <h1 className="page-title">{t('players.title')}</h1>
         <p className="pl-count" role="status" aria-live="polite">
-          <b>{rows.length.toLocaleString('es-ES')}</b> {rows.length === 1 ? 'carta' : 'cartas'}
-          {rows.length !== data.players.length && <span> de {data.players.length.toLocaleString('es-ES')}</span>}
+          <Rich k="players.count" count={rows.length} />
+          {rows.length !== data.players.length && <span>{t('players.ofTotal', { total: formatNumber(data.players.length) })}</span>}
         </p>
         <button type="button" className="pl-btn pl-clear" disabled={activeCount === 0} onClick={clearFilters}>
-          Limpiar filtros{activeCount > 0 ? ` (${activeCount})` : ''}
+          {activeCount > 0 ? t('players.clearFiltersCount', { n: activeCount }) : t('players.clearFilters')}
         </button>
       </div>
 

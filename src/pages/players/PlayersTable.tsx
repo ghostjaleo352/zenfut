@@ -5,6 +5,7 @@ import type { IndexedPlayer } from '../../lib/cards/playerFilters';
 import type { SortState, TableSortKey } from '../../lib/cards/playerTable';
 import { COLUMNS, GROUP_STARTS, type ColumnDef } from './columns';
 import { PlayerRow, ROW_HEIGHT } from './PlayerRow';
+import { useT } from '../../lib/i18n/useT';
 
 /** Height of the sticky header row; also the virtualizer's scroll margin. */
 export const HEADER_HEIGHT = 40;
@@ -26,12 +27,13 @@ interface Props {
 interface HeaderProps { col: ColumnDef; sort: SortState; onSort: (key: TableSortKey) => void }
 
 function SortHeader({ col, sort, onSort }: HeaderProps) {
+  const t = useT();
   const active = sort.key === col.key;
   const ariaSort = active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : 'none';
   const cls = `pl-th pl-th--${col.group} pl-th--${col.align}${active ? ' active' : ''}${GROUP_STARTS.has(col.key) ? ' pl-sep' : ''}`;
   return (
     <div role="columnheader" aria-sort={ariaSort} className={cls}>
-      <button type="button" title={`${col.title} — ordenar`} onClick={() => onSort(col.key)}>
+      <button type="button" title={t('players.sortBy', { title: col.title })} onClick={() => onSort(col.key)}>
         <span>{col.label}</span>
         <svg className={`pl-arrow${active && sort.dir === 'asc' ? ' up' : ''}`} viewBox="0 0 10 10" aria-hidden="true">
           <path d="M5 2v6M2.5 5.5L5 8l2.5-2.5" />
@@ -55,6 +57,7 @@ function focusTarget(key: string, index: number, last: number): number | null {
 
 /** Dense, virtualised FUTBIN-like grid with a sticky sortable header. Only the body scrolls. */
 export function PlayersTable({ rows, cardStyles, sort, onSort, selectedId, onOpen, onClearFilters, stale }: Props) {
+  const t = useT();
   const scrollRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -115,9 +118,9 @@ export function PlayersTable({ rows, cardStyles, sort, onSort, selectedId, onOpe
       {rows.length === 0 && (
         <div className="pl-empty" role="status">
           <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="21" cy="21" r="12" /><path d="M30 30l11 11M16 21h10" /></svg>
-          <p className="pl-empty-title">Ninguna carta coincide con los filtros</p>
-          <p className="pl-empty-sub">Prueba a quitar algún filtro o a buscar otro nombre.</p>
-          <button type="button" className="pl-btn" onClick={onClearFilters}>Limpiar filtros</button>
+          <p className="pl-empty-title">{t('players.emptyTitle')}</p>
+          <p className="pl-empty-sub">{t('players.emptySub')}</p>
+          <button type="button" className="pl-btn" onClick={onClearFilters}>{t('players.clearFilters')}</button>
         </div>
       )}
     </div>
