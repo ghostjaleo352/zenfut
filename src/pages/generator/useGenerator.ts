@@ -3,6 +3,7 @@ import type { DataBundle } from '../../data/types';
 import type { GeneratorInput, GeneratorResult } from '../../engine/optimizer';
 import type { WorkerMessage } from '../../workers/generatorProtocol';
 import GeneratorWorker from '../../workers/generator.worker.ts?worker&inline';
+import { t } from '../../lib/i18n';
 
 export type RunStatus = 'idle' | 'running';
 
@@ -69,7 +70,7 @@ export function useGenerator(data: DataBundle): GeneratorRun {
       }
     };
     worker.onerror = (event: ErrorEvent) => {
-      setError(event.message || 'El generador se detuvo de forma inesperada.');
+      setError(event.message || t('generator.run.stopped'));
       finish();
     };
     worker.postMessage({ type: 'run', players: data.players, formations: data.formations, input });

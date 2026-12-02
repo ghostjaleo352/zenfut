@@ -18,6 +18,8 @@ import { MyClubGuide } from './MyClubGuide';
 import { SeriesLogo } from './SeriesLogo';
 import { PointsNumeral } from '../../components/PointsNumeral';
 import { SummaryPanel } from './SummaryPanel';
+import { useT } from '../../lib/i18n/useT';
+import { engineLabel } from '../../lib/generator/engineText';
 
 interface Props {
   result: GeneratorResult;
@@ -36,6 +38,7 @@ const noChange = () => undefined;
  * chemistry) but the squad cannot be edited, and the cards made by an evo or LTM say so.
  */
 export function BestPlantillaView({ result, plantilla, mode, week, data, tags }: Props) {
+  const t = useT();
   const { option, formation } = result;
   const detailRef = useRef<HTMLElement>(null);
   const fit = useFit(detailRef);
@@ -55,9 +58,9 @@ export function BestPlantillaView({ result, plantilla, mode, week, data, tags }:
   });
 
   const tagList = option && formation ? [
-    formation.name, `Media ${teamRating(squad.map((p) => p.rating))}`, `Química ${view?.chem.total ?? 0}`,
-    `${formatPct(option.stats.win)} victorias`,
-    ...(maxIcons !== undefined ? [`Máx. ${maxIcons} iconos (${squad.filter(isIcon).length})`] : []),
+    formation.name, t('fatal.plantilla.rating', { n: teamRating(squad.map((p) => p.rating)) }), t('fatal.plantilla.chemistry', { n: view?.chem.total ?? 0 }),
+    t('fatal.plantilla.wins', { pct: formatPct(option.stats.win) }),
+    ...(maxIcons !== undefined ? [t('fatal.plantilla.maxIcons', { max: maxIcons, count: squad.filter(isIcon).length })] : []),
   ] : [];
 
   const hero = (
@@ -65,9 +68,9 @@ export function BestPlantillaView({ result, plantilla, mode, week, data, tags }:
       <span className="hero-rim" aria-hidden="true"><i /></span>
       <SeriesLogo cap={plantilla.cap} size="hero" />
       <div className="sbc-hero-text">
-        <p className="sbc-crumb">Best · {info.label} · semana {week.replace(/^27_/, '')}</p>
+        <p className="sbc-crumb">{t('fatal.plantilla.bestWeek', { mode: info.label, week: week.replace(/^27_/, '') })}</p>
         <h2 className="sbc-title">{capLabel(plantilla.cap)}</h2>
-        <p className="sbc-desc">{info.help} Plantilla ideal con todas las cartas del juego, no con las tuyas.</p>
+        <p className="sbc-desc">{t('fatal.plantilla.bestDesc', { help: info.help })}</p>
         {tagList.length > 0 && (
           <ul className="sbc-tags">
             {tagList.map((t) => <li key={t}>{t}</li>)}
@@ -83,8 +86,8 @@ export function BestPlantillaView({ result, plantilla, mode, week, data, tags }:
       <article className="sbc-detail">
         {hero}
         <div className="gen-warning panel" role="alert">
-          <h2 className="gen-h2">Sin plantilla con química 33</h2>
-          <p>{result.message ?? 'No hay ninguna plantilla que cumpla este tope de media con química 33.'}</p>
+          <h2 className="gen-h2">{t('fatal.plantilla.noSquadTitle')}</h2>
+          <p>{result.message ? engineLabel(result.message) : t('fatal.plantilla.noSquad')}</p>
         </div>
       </article>
     );
@@ -105,13 +108,13 @@ export function BestPlantillaView({ result, plantilla, mode, week, data, tags }:
           <>
             <div className="fg-col">
               <BonusList plantilla={plantilla} data={data} />
-              <RewardList title="Recompensas" rewards={plantilla.rewards} data={data} compact />
+              <RewardList title={t('fatal.plantilla.rewards')} rewards={plantilla.rewards} data={data} compact />
             </div>
             <div className="fg-col">
               <SummaryPanel option={option} input={input} formation={formation} formationsTried={result.formationsTried} />
               {special.length > 0 && (
-                <section className="sbc-card panel best-special" aria-label="Evos y LTM de la plantilla">
-                  <h3 className="gen-h2">Evos y LTM usadas</h3>
+                <section className="sbc-card panel best-special" aria-label={t('fatal.plantilla.specialLabel')}>
+                  <h3 className="gen-h2">{t('fatal.plantilla.special')}</h3>
                   <ul>{special.map((s) => <li key={s.id}>{s.line}</li>)}</ul>
                 </section>
               )}

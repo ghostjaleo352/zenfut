@@ -12,6 +12,7 @@ import {
   type Direction,
 } from './fatalPanelLayout';
 import '../../styles/fatalPanel.css';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props {
   mode: FatalMode;
@@ -28,6 +29,7 @@ interface Pick { index: number; dir: Direction; first: boolean }
 
 /** The game's own Fatal menu button: 7 round slots; tapping one shows that plantilla's tile below the panel. */
 export function FatalPanel({ mode, squads, mine, data, onOpen, pendingLabel, scope }: Props) {
+  const t = useT();
   const week = data.fatal[mode];
   const plantillas = week.plantillas;
   const memKey = selectionKey(scope, mode, week.week);
@@ -98,7 +100,7 @@ export function FatalPanel({ mode, squads, mine, data, onOpen, pendingLabel, sco
                 </div>
               </div>
             </div>
-          ) : <p className="fpn-hint">Elige una media para ver su plantilla.</p>}
+          ) : <p className="fpn-hint">{t('fatal.pickCap')}</p>}
         </div>
       </div>
     </div>

@@ -18,6 +18,7 @@ import { FatalGrid } from './FatalGrid';
 import { baseKeyOf } from './fatalSquadsService';
 import '../../styles/evoTiles.css';
 import '../../styles/best.css';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props { data: DataBundle }
 interface Open { mode: FatalMode; index: number }
@@ -31,6 +32,7 @@ const MODE_TITLE: Record<FatalMode, string> = { sim: 'Fatal Sim', myclub: 'My Cl
  * ignores the user's cards. A tile opens a read-only detail.
  */
 export function BestGenerator({ data }: Props) {
+  const t = useT();
   const key = useMemo(() => bestSquadsKey(baseKeyOf(data), data.evos, data.ltm), [data]);
   const best = useMemo(
     () => resolveBest(data.fatalBest, key, data.fatal, data.byId, data.formations),
@@ -71,27 +73,24 @@ export function BestGenerator({ data }: Props) {
   }
   return (
     <>
-      <p className="best-intro">
-        Las mejores plantillas posibles con todas las cartas del juego y las LTM a su media máxima (sin evos).
-        No tienen en cuenta tus cartas.
-      </p>
+      <p className="best-intro">{t('fatal.best.intro')}</p>
       {shown.status === 'old' && (
         <p className="fg-status warn best-note" role="status">
-          De la semana anterior: las de esta semana se calculan con la actualización diaria de datos y aparecerán aquí al terminar.
+          {t('fatal.best.old')}
         </p>
       )}
       {shown.status === 'missing' && (
         <div className="gen-empty panel" role="status">
           <DotsLoader size={88} />
-          <h2 className="gen-h2">Aún no hay plantillas Best de esta semana</h2>
-          <p>Se calculan con la actualización diaria de datos (puede tardar un buen rato). Vuelve más tarde.</p>
+          <h2 className="gen-h2">{t('fatal.best.missingTitle')}</h2>
+          <p>{t('fatal.best.missing')}</p>
         </div>
       )}
       {progress && (
         <div className="fg-status" role="status">
           <p>{bestProgressNotice(progress.done, progress.total, progress.computing)}</p>
           <div
-            className="sbc-progress" role="progressbar" aria-label="Progreso de las plantillas Best" aria-valuemin={0} aria-valuemax={100}
+            className="sbc-progress" role="progressbar" aria-label={t('fatal.best.progress')} aria-valuemin={0} aria-valuemax={100}
             aria-valuenow={Math.round((progress.done / progress.total) * 100)}
           >
             <span style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
@@ -104,7 +103,7 @@ export function BestGenerator({ data }: Props) {
           {FATAL_MODES.map((mode) => (
             <section key={mode} className="best-section" aria-labelledby={`best-${mode}`}>
               <h2 id={`best-${mode}`} className="sr-only">{MODE_TITLE[mode]}: {data.fatal[mode].plantillas.length} plantillas</h2>
-              <FatalGrid mode={mode} squads={squads} mine={NO_MINE} data={data} onOpen={(index) => show(mode, index)} pendingLabel={progress?.computing === false ? 'Pendiente' : undefined} scope="best" />
+              <FatalGrid mode={mode} squads={squads} mine={NO_MINE} data={data} onOpen={(index) => show(mode, index)} pendingLabel={progress?.computing === false ? t('fatal.pending') : undefined} scope="best" />
             </section>
           ))}
         </div>

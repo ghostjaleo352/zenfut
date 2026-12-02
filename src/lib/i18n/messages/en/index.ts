@@ -9,5 +9,6 @@ import { sbc } from './sbc';
 import { rewards } from './rewards';
 import { evos, ltm } from './evos';
 import { generator } from './generator';
+import { fatal } from './fatal';
 
-export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards, ltm, evos, generator };
+export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards, ltm, evos, generator, fatal };

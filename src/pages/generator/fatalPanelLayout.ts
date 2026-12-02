@@ -1,4 +1,5 @@
 import { NO_CAP } from './fatalText';
+import { t } from '../../lib/i18n';
 
 /** Geometry of the game's Fatal menu button (original art 1103x448): where the 7 round slots sit. */
 const ART_W = 1103;
@@ -18,9 +19,9 @@ export function slotBox(i: number): SlotBox {
 }
 
 /** Accessible name of a slot. */
-export const slotLabel = (cap: number): string => (cap >= NO_CAP ? 'Sin tope de media' : `Media máx. ${cap}`);
+export const slotLabel = (cap: number): string => (cap >= NO_CAP ? t('fatal.capNone') : t('fatal.capMax', { cap }));
 /** Text shown if the numeral image fails to load. */
-export const slotFallbackText = (cap: number): string => (cap >= NO_CAP ? 'Sin tope' : String(cap));
+export const slotFallbackText = (cap: number): string => (cap >= NO_CAP ? t('fatal.capNoneShort') : String(cap));
 
 export type Direction = 'left' | 'right';
 /** Side the stage content comes from: moving to a circle on the right makes the tile enter from the right. */

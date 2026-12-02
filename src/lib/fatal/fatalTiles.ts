@@ -3,6 +3,7 @@ import type { FatalMode } from '../../engine/fatal';
 import type { SlotSquads } from '../../engine/fatalSquads';
 import type { GeneratorResult } from '../../engine/optimizer';
 import { formatPct } from '../generator/generatorView';
+import { t } from '../../lib/i18n';
 
 /** The best card of a lineup: highest rating, then ATA + CON + DEF; the first one wins a tie. Null for an empty lineup. */
 export function bestCard(players: readonly Player[]): Player | null {
@@ -15,8 +16,8 @@ export function bestCard(players: readonly Player[]): Player | null {
 
 /** One-line summary of a computed squad: "formation · win %", or why there is none ("Calculando…" while it is not ready). */
 export function squadSummary(result: GeneratorResult | null): string {
-  if (!result) return 'Calculando…';
-  return result.option && result.formation ? `${result.formation.name} · ${formatPct(result.option.stats.win)}` : 'Sin química 33';
+  if (!result) return t('fatal.computing');
+  return result.option && result.formation ? `${result.formation.name} · ${formatPct(result.option.stats.win)}` : t('fatal.noChem33');
 }
 
 /** Per mode and plantilla: the squad uses a card that is not the game's own (an LTM card at another rating, or an evolved one). */

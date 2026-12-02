@@ -10,6 +10,7 @@ import { FatalPlantillaView } from './FatalPlantilla';
 import { FATAL_MODE_INFO } from './fatalText';
 import { Computing } from './FatalStatus';
 import type { FatalSquadsState } from './fatalSquadsService';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props {
   mode: FatalMode;
@@ -28,6 +29,7 @@ interface Props {
 
 /** One plantilla full width: back button and the squad (its hero shows the title) with its swap pool for this cap. */
 export function FatalDetail({ mode, index, result, state, data, ltmRatings, evoCards, onBack, rootRef, askingToLeave = false }: Props) {
+  const t = useT();
   const plantilla = data.fatal[mode].plantillas[index];
   const cap = plantilla?.cap ?? 99;
   // The user's cards for this cap: LTM cards at their saved rating, a maxed one lowered to the cap.
@@ -39,7 +41,7 @@ export function FatalDetail({ mode, index, result, state, data, ltmRatings, evoC
   return (
     <AuroraArrive className="evo-detail" rootRef={rootRef}>
       <BackHeader
-        backLabel={`Plantillas ${FATAL_MODE_INFO[mode].label.replace('Fatal ', '')}`} onBack={onBack}
+        backLabel={t('fatal.plantilla.back', { mode: FATAL_MODE_INFO[mode].label.replace('Fatal ', '') })} onBack={onBack}
         notice={askingToLeave ? unsavedEscapeNotice() : null}
       />
       {result ? (
