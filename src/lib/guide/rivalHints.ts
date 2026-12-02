@@ -4,6 +4,7 @@ import { rivalCard } from '../../engine/fatal';
 import type { RivalClue } from '../../engine/myClubGuide';
 import { clubUrl, leagueUrl, nationUrl } from '../cards/assets';
 import { normalizeText } from '../cards/playerFilters';
+import { t } from '../../lib/i18n';
 
 /**
  * The clue the game shows about the rival card on its turn: its league, nation or club. Icons show their own symbol as
@@ -22,8 +23,9 @@ const ICON_CLUB = 112658;
 /** The "Heroes" club: its badge is the hero symbol. */
 const HERO_BADGE_CLUB = 114605;
 
-export const ICON_HINT: RivalHint = { kind: 'icon', id: 0, label: 'Icono' };
-export const HERO_HINT: RivalHint = { kind: 'hero', id: 0, label: 'Héroe' };
+/** The icon / hero clues; their label is read in the interface language each time it is shown. */
+export const ICON_HINT: RivalHint = { kind: 'icon', id: 0, get label() { return t('guide.hints.icon'); } };
+export const HERO_HINT: RivalHint = { kind: 'hero', id: 0, get label() { return t('guide.hints.hero'); } };
 
 /** Search entries: every nation, league and club, plus Icono / Héroe instead of their symbol league and clubs. */
 export function buildHintIndex(lookups: Lookups): HintEntry[] {

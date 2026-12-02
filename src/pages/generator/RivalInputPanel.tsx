@@ -5,6 +5,7 @@ import { searchLockable, type LockIndexEntry } from '../../lib/generator/lockedP
 import { cardLabel, strongest, type KnownRival } from '../../lib/guide/rivalCandidates';
 import type { HintEntry, HintKind, RivalHint } from '../../lib/guide/rivalHints';
 import { RivalHintPicker } from './RivalHintPicker';
+import { useT } from '../../lib/i18n/useT';
 
 /** What the rival input needs from the match: the searchable cards and the narrowing helpers. */
 export interface RivalTools {
@@ -30,10 +31,7 @@ interface Props {
 }
 
 type Mode = 'clue' | 'known';
-const MODES: readonly { value: Mode; label: string }[] = [
-  { value: 'known', label: 'Sé qué carta es' },
-  { value: 'clue', label: 'Acotar' },
-];
+const MODES: readonly Mode[] = ['known', 'clue'];
 const SUMMARY_SHOWN = 4;
 const HINT_KINDS: readonly HintKind[] = ['nation', 'league', 'club', 'icon', 'hero'];
 
@@ -41,16 +39,17 @@ const CloseIcon = () => <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 
 
 /** "Sé qué carta es": a name search over the cards the rival may play; the pick is the card it plays. */
 function KnownCard({ tools, value, onKnown }: { tools: RivalTools; value?: KnownRival; onKnown: Props['onKnown'] }) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchLockable(tools.knownIndex, query), [tools.knownIndex, query]);
   const inputId = useId();
   if (value) {
     return (
       <div className="guide-hint">
-        <span className="guide-hint-label">Carta del rival</span>
+        <span className="guide-hint-label">{t('guide.rivalInput.card')}</span>
         <span className="guide-hint-chip">
           <span>{value.label}</span>
-          <button type="button" className="gen-x" aria-label={`Quitar la carta ${value.label}`} onClick={() => onKnown(undefined)}>
+          <button type="button" className="gen-x" aria-label={t('guide.rivalInput.removeCard', { label: value.label })} onClick={() => onKnown(undefined)}>
             <CloseIcon />
           </button>
         </span>
@@ -60,9 +59,9 @@ function KnownCard({ tools, value, onKnown }: { tools: RivalTools; value?: Known
   const noMatch = query.trim().length >= 2 && results.length === 0;
   return (
     <div className="guide-hint">
-      <label className="guide-hint-label" htmlFor={inputId}>Carta del rival</label>
+      <label className="guide-hint-label" htmlFor={inputId}>{t('guide.rivalInput.card')}</label>
       <input
-        id={inputId} type="search" className="gen-lock-search" value={query} placeholder="Nombre del jugador…"
+        id={inputId} type="search" className="gen-lock-search" value={query} placeholder={t('guide.rivalInput.namePlaceholder')}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && results.length) {
@@ -72,7 +71,7 @@ function KnownCard({ tools, value, onKnown }: { tools: RivalTools; value?: Known
         }}
       />
       {results.length > 0 && (
-        <ul className="guide-hint-results" aria-label="Cartas encontradas">
+        <ul className="guide-hint-results" aria-label={t('guide.rivalInput.found')}>
           {results.map((p) => (
             <li key={p.id}>
               <button type="button" className="guide-card-row" onClick={() => onKnown({ id: p.id, label: cardLabel(p) })}>
@@ -85,7 +84,7 @@ function KnownCard({ tools, value, onKnown }: { tools: RivalTools; value?: Known
         </ul>
       )}
       <p className={noMatch ? 'gen-help' : 'sr-only'} role="status">
-        {noMatch ? `Ninguna carta con «${query.trim()}» bajo el tope del rival.` : ''}
+        {noMatch ? t('guide.rivalInput.noMatch', { query: query.trim() }) : ''}
       </p>
     </div>
   );
@@ -93,10 +92,11 @@ function KnownCard({ tools, value, onKnown }: { tools: RivalTools; value?: Known
 
 /** Step 1 of "Acotar": the slot of the pitch where the rival has the card. */
 function SlotGrid({ slots, value, onSlot }: { slots: readonly string[]; value?: string; onSlot: Props['onSlot'] }) {
+  const t = useT();
   const labelId = useId();
   return (
     <div className="guide-hint">
-      <span className="guide-hint-label" id={labelId}>1. Posición de su carta en el campo</span>
+      <span className="guide-hint-label" id={labelId}>{t('guide.rivalInput.slot')}</span>
       <div className="guide-slots" role="group" aria-labelledby={labelId}>
         {slots.map((s) => (
           <button
@@ -113,7 +113,8 @@ function SlotGrid({ slots, value, onSlot }: { slots: readonly string[]; value?: 
 
 /** How many cards remain after narrowing, and the strongest of them. */
 function Candidates({ cards }: { cards: readonly Player[] }) {
-  if (!cards.length) return <p className="gen-help" role="status">Ninguna carta cumple eso bajo el tope del rival.</p>;
+  const t = useT();
+  if (!cards.length) return <p className="gen-help" role="status">{t('guide.rivalInput.noneMatch')}</p>;
   const top = strongest(cards, SUMMARY_SHOWN).map(cardLabel).join(', ');
   const n = cards.length;
   return (
@@ -125,6 +126,7 @@ function Candidates({ cards }: { cards: readonly Player[] }) {
 
 /** What the user knows about the rival card: the exact card, or its slot and an attribute to narrow it down. */
 export function RivalInputPanel({ tools, value, onSlot, onHint, onKnown }: Props) {
+  const t = useT();
   const [mode, setMode] = useState<Mode>(value.known ? 'known' : 'clue');
   const labelId = useId();
   const cards = tools.candidatesOf(value.slot, value.hints);
@@ -137,14 +139,14 @@ export function RivalInputPanel({ tools, value, onSlot, onHint, onKnown }: Props
   };
   return (
     <div className="guide-block">
-      <p className="guide-q" id={labelId}>¿Qué sabes de su carta? <small>(opcional)</small></p>
+      <p className="guide-q" id={labelId}>{t('guide.rivalInput.whatKnown')} <small>{t('guide.rivalInput.optional')}</small></p>
       <div className="guide-modes" role="group" aria-labelledby={labelId}>
         {MODES.map((m) => (
           <button
-            key={m.value} type="button" aria-pressed={mode === m.value}
-            className={`guide-btn${mode === m.value ? ' on' : ''}`} onClick={() => change(m.value)}
+            key={m} type="button" aria-pressed={mode === m}
+            className={`guide-btn${mode === m ? ' on' : ''}`} onClick={() => change(m)}
           >
-            {m.label}
+            {t(`guide.rivalInput.${m}`)}
           </button>
         ))}
       </div>
@@ -153,7 +155,7 @@ export function RivalInputPanel({ tools, value, onSlot, onHint, onKnown }: Props
       ) : (
         <>
           <SlotGrid slots={tools.slots} value={value.slot} onSlot={onSlot} />
-          <RivalHintPicker index={tools.hintIndex} value={value.hints} onChange={onHint} label="2. País, liga o club" />
+          <RivalHintPicker index={tools.hintIndex} value={value.hints} onChange={onHint} label={t('guide.rivalInput.hintsLabel')} />
           {cards && <Candidates cards={cards} />}
         </>
       )}
