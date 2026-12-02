@@ -8,11 +8,13 @@ import { useSbcSolver } from './sbcs/useSbcSolver';
 import '../styles/generator.css';
 import '../styles/generatorResults.css';
 import '../styles/sbcs.css';
+import { useT } from '../lib/i18n/useT';
 
 /** Apartado 3: every SBC of the game with translated requirements, rewards and the cheapest valid squads. */
 export function SbcPage({ data, active }: { data: DataBundle; active: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const sections = useMemo(() => buildSections(data.sbcs), [data.sbcs]);
+  const t = useT();
+  const sections = useMemo(() => buildSections(data.sbcs, { title: t('sbc.standaloneTitle'), desc: t('sbc.standaloneDesc') }), [data.sbcs, t]);
   const total = useMemo(() => sections.reduce((n, s) => n + s.sbcs.length, 0), [sections]);
   const [query, setQuery] = useState('');
   // Phones show the list or the detail, not both: tapping an SBC opens it, "‹ SBCs" goes back.
@@ -35,19 +37,19 @@ export function SbcPage({ data, active }: { data: DataBundle; active: boolean })
   return (
     <section ref={ref} className="sbc-page">
       <header className="gen-head reveal">
-        <h1 className="page-title">SBCs</h1>
-        <p className="gen-sub">Los {total} SBCs de ZENFUT: requisitos, recompensas y la solución con las cartas más bajas.</p>
+        <h1 className="page-title">{t('sbc.title')}</h1>
+        <p className="gen-sub">{t('sbc.sub', { n: total })}</p>
       </header>
       <div className={`sbc-layout${showDetail ? ' is-detail' : ''}`}>
         <SbcList
           className="reveal" sections={visible} total={total} query={query} selectedId={selectedId}
           onQuery={setQuery} onSelect={select}
         />
-        <MobileBack label="SBCs" onBack={() => setShowDetail(false)} />
+        <MobileBack label={t('sbc.title')} onBack={() => setShowDetail(false)} />
         {located ? (
           <SbcDetail key={located.sbc.id} sbc={located.sbc} section={located.section} data={data} state={state} />
         ) : (
-          <div className="gen-empty panel reveal"><p>Elige un SBC de la lista.</p></div>
+          <div className="gen-empty panel reveal"><p>{t('sbc.pick')}</p></div>
         )}
       </div>
     </section>

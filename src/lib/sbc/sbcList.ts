@@ -1,15 +1,18 @@
 import type { Sbc, SbcData, SbcGroup } from '../../data/types';
+import { t } from '../../lib/i18n';
 
 /** One block of the SBC list: a game SBC group, or the loose (standalone) SBCs. */
 export interface SbcSection { key: string; title: string; desc: string; badge: string; group: SbcGroup | null; sbcs: Sbc[] }
 
-export const STANDALONE_TITLE = 'Básicos y mejoras';
-const STANDALONE_DESC = 'SBCs sueltos: primeros pasos, mejoras e intercambios repetibles.';
+/** Title and description of the block of loose SBCs (they have no game group to name them). */
+export interface StandaloneLabels { title: string; desc: string }
 
-export function buildSections(data: SbcData): SbcSection[] {
+export const standaloneLabels = (): StandaloneLabels => ({ title: t('sbc.standaloneTitle'), desc: t('sbc.standaloneDesc') });
+
+export function buildSections(data: SbcData, standalone: StandaloneLabels = standaloneLabels()): SbcSection[] {
   const groups: SbcSection[] = data.groups.map((g) => ({ key: `g${g.id}`, title: g.name, desc: g.desc, badge: g.badge, group: g, sbcs: g.sbcs }));
   if (!data.standalone.length) return groups;
-  return [...groups, { key: 'standalone', title: STANDALONE_TITLE, desc: STANDALONE_DESC, badge: data.standalone[0].badge, group: null, sbcs: data.standalone }];
+  return [...groups, { key: 'standalone', title: standalone.title, desc: standalone.desc, badge: data.standalone[0].badge, group: null, sbcs: data.standalone }];
 }
 
 const fold = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();

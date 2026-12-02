@@ -2,6 +2,7 @@ import type { Lookups, SbcCondition } from '../../data/types';
 import type { SbcEvaluation } from '../../engine/sbcConditions';
 import { conditionText } from '../../lib/sbc/sbcText';
 import { hideOnError } from '../../lib/cards/assets';
+import { useT } from '../../lib/i18n/useT';
 
 
 interface Props {
@@ -12,13 +13,14 @@ interface Props {
   size: number;
 }
 
-/** SBC requirements in plain Spanish; with a squad selected, each line shows its value and ✓ / ✗. */
+/** SBC requirements in plain words (interface language); with a squad selected, each line shows its value and ✓ / ✗. */
 export function Requirements({ conditions, lookups, evaluation, size }: Props) {
+  const t = useT();
   return (
     <section className="sbc-card panel" aria-labelledby="sbc-req-title">
-      <h2 id="sbc-req-title" className="gen-h2">Requisitos</h2>
+      <h2 id="sbc-req-title" className="gen-h2">{t('sbc.detail.requirements')}</h2>
       {conditions.length === 0 ? (
-        <p className="sbc-free">Entrega {size === 1 ? '1 carta repetida' : `${size} cartas repetidas`} cualesquiera: no hay más requisitos.</p>
+        <p className="sbc-free">{t.n('sbc.detail.free', size)}</p>
       ) : (
         <ul className="sbc-reqs">
           {conditions.map((c, i) => {
@@ -33,7 +35,7 @@ export function Requirements({ conditions, lookups, evaluation, size }: Props) {
                 {res && (
                   <span className="sbc-req-value">
                     {res.value}<i aria-hidden="true">{res.ok ? '✓' : '✗'}</i>
-                    <span className="sr-only">{res.ok ? 'cumple' : 'no cumple'}</span>
+                    <span className="sr-only">{t(res.ok ? 'sbc.detail.meets' : 'sbc.detail.fails')}</span>
                   </span>
                 )}
               </li>

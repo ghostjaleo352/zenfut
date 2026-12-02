@@ -3,13 +3,14 @@ import type { SbcSection } from './sbcList';
 import { BRAND } from '../../brand';
 import { LEGENDS_CATEGORY } from '../../updater/safeInput';
 import { readStored, writeStoredJson } from '../storage/browserStorage';
+import { t } from '../../lib/i18n';
 
 /** The four "apartados" of the SBC list, in display order. */
 export type ApartadoKey = 'players' | 'leagues' | 'upgrades' | 'loose';
 
-export interface Apartado { key: ApartadoKey; title: string; sections: SbcSection[]; sbcCount: number }
+/** `title` is read in the interface language each time it is shown. */
+export interface Apartado { key: ApartadoKey; readonly title: string; sections: SbcSection[]; sbcCount: number }
 
-const TITLES: Readonly<Record<ApartadoKey, string>> = { players: 'Jugadores', leagues: 'Ligas', upgrades: 'Mejoras', loose: 'Sueltos' };
 const ORDER: readonly ApartadoKey[] = ['players', 'leagues', 'upgrades', 'loose'];
 
 /** Which apartado a group belongs to: the game legends and player SBCs, leagues, or the rest (upgrades, foundations…). */
@@ -28,7 +29,7 @@ export function buildApartados(sections: readonly SbcSection[]): Apartado[] {
   return ORDER
     .map((key) => {
       const list = buckets.get(key)!;
-      return { key, title: TITLES[key], sections: list, sbcCount: list.reduce((n, s) => n + s.sbcs.length, 0) };
+      return { key, get title() { return t(`sbc.apartados.${key}`); }, sections: list, sbcCount: list.reduce((n, s) => n + s.sbcs.length, 0) };
     })
     .filter((a) => a.sections.length > 0);
 }

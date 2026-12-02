@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Lookups, Player, RewardInfo, Sbc, SbcData } from '../../data/types';
 import { rewardView } from './rewardText';
 import {
-  buildSections, filterSections, foldReducer, INITIAL_FOLD, isUnfolded, locateSbc, STANDALONE_TITLE, type FoldState,
+  buildSections, filterSections, foldReducer, INITIAL_FOLD, isUnfolded, locateSbc, standaloneLabels, type FoldState,
 } from './sbcList';
 import { conditionText, sbcSummary, sbcTags, targetText } from './sbcText';
 
@@ -91,7 +91,7 @@ describe('SBC list', () => {
   const sections = buildSections(data);
 
   it('groups first, then the loose SBCs', () => {
-    expect(sections.map((s) => s.title)).toEqual(['Raphaël Varane', 'Austrian Bundesliga', STANDALONE_TITLE]);
+    expect(sections.map((s) => s.title)).toEqual(['Raphaël Varane', 'Austrian Bundesliga', standaloneLabels().title]);
     expect(sections[2].group).toBeNull();
   });
 

@@ -4,7 +4,8 @@ import { SbcBadge } from '../../components/SbcBadge';
 import { foldReducer, INITIAL_FOLD, isUnfolded, type SbcSection } from '../../lib/sbc/sbcList';
 import { buildApartados, groupColour, loadCollapsed, saveCollapsed, toggleKey, type Apartado } from '../../lib/sbc/sbcSections';
 import { browserStorage } from '../../lib/storage/browserStorage';
-import { DIFFICULTY_LABELS, sbcSummary } from '../../lib/sbc/sbcText';
+import { difficultyLabel, sbcSummary } from '../../lib/sbc/sbcText';
+import { useT } from '../../lib/i18n/useT';
 
 
 interface Props {
@@ -18,7 +19,8 @@ interface Props {
 }
 
 function SbcRow({ sbc, selected, onSelect }: { sbc: Sbc; selected: boolean; onSelect: (sbc: Sbc, viaKeyboard: boolean) => void }) {
-  const summary = [sbcSummary(sbc.conditions), sbc.difficulty ? DIFFICULTY_LABELS[sbc.difficulty] ?? sbc.difficulty : '']
+  const t = useT();
+  const summary = [sbcSummary(sbc.conditions), sbc.difficulty ? difficultyLabel(sbc.difficulty) : '']
     .filter(Boolean).join(' · ');
   return (
     <li>
@@ -31,7 +33,7 @@ function SbcRow({ sbc, selected, onSelect }: { sbc: Sbc; selected: boolean; onSe
           <span className="sbc-row-name">{sbc.name}</span>
           {summary && <span className="sbc-row-sub">{summary}</span>}
         </span>
-        {sbc.numAvailable > 1 && <span className="sbc-pill" title={`Se puede completar ${sbc.numAvailable} veces`}>×{sbc.numAvailable}</span>}
+        {sbc.numAvailable > 1 && <span className="sbc-pill" title={t('sbc.list.repeatTitle', { n: sbc.numAvailable })}>×{sbc.numAvailable}</span>}
       </button>
     </li>
   );
@@ -48,6 +50,7 @@ interface GroupProps {
 
 /** A group of the list: a bordered box with arrow, badge, name and count; unfolds to its SBCs. */
 function SbcGroupBox({ section: s, open, selectedId, onToggle, onPick }: GroupProps) {
+  const t = useT();
   const holdsSelected = s.sbcs.some((x) => x.id === selectedId);
   // Every group of the current data has cellColor "purple": gold like the Objetivos boxes, unless the game gives a real one.
   const cell = s.group?.cellColor?.trim().toLowerCase();
@@ -59,8 +62,8 @@ function SbcGroupBox({ section: s, open, selectedId, onToggle, onPick }: GroupPr
           <Chevron />
           <SbcBadge badge={s.badge} size={30} lazy />
           <span id={`sbc-sec-${s.key}`} className="sbc-section-title">{s.title}</span>
-          {holdsSelected && <span className="sr-only"> (contiene el SBC elegido)</span>}
-          <span className="sbc-section-n">{s.sbcs.length}<span className="sr-only"> SBCs</span></span>
+          {holdsSelected && <span className="sr-only">{t('sbc.list.holdsSelected')}</span>}
+          <span className="sbc-section-n">{s.sbcs.length}<span className="sr-only">{t('sbc.list.sbcs')}</span></span>
         </button>
       </h3>
       <ul id={`sbc-sec-list-${s.key}`} aria-labelledby={`sbc-sec-${s.key}`} hidden={!open}>
@@ -72,6 +75,7 @@ function SbcGroupBox({ section: s, open, selectedId, onToggle, onPick }: GroupPr
 
 /** Searchable SBC list in apartados (Jugadores, Ligas, Mejoras, Sueltos); each apartado and each group unfolds with an arrow. */
 export function SbcList({ className, sections, total, query, selectedId, onQuery, onSelect }: Props) {
+  const t = useT();
   const [fold, dispatch] = useReducer(foldReducer, INITIAL_FOLD);
   const apartados = useMemo(() => buildApartados(sections), [sections]);
   // The apartado holding the selected SBC always starts unfolded, whatever was saved.
@@ -97,16 +101,16 @@ export function SbcList({ className, sections, total, query, selectedId, onQuery
       />
     )));
   return (
-    <nav className={`sbc-list panel ${className ?? ''}`} aria-label="Lista de SBCs">
+    <nav className={`sbc-list panel ${className ?? ''}`} aria-label={t('sbc.list.label')}>
       <div className="sbc-search">
         <input
-          type="search" value={query} placeholder="Buscar SBC o grupo…" aria-label="Buscar SBC o grupo"
+          type="search" value={query} placeholder={t('sbc.list.searchPlaceholder')} aria-label={t('sbc.list.searchLabel')}
           onChange={(e) => onQuery(e.target.value)}
         />
-        <span className="sbc-count" aria-live="polite">{shown === total ? `${total} SBCs` : `${shown} de ${total}`}</span>
+        <span className="sbc-count" aria-live="polite">{shown === total ? t('sbc.list.total', { n: total }) : t('sbc.list.shown', { shown, total })}</span>
       </div>
       <div className="sbc-sections">
-        {apartados.length === 0 && <p className="sbc-empty">Ningún SBC coincide con «{query}».</p>}
+        {apartados.length === 0 && <p className="sbc-empty">{t('sbc.list.none', { query })}</p>}
         {apartados.map((a) => {
           const open = searching || !collapsed.has(a.key);
           const holdsSelected = a.sections.some((s) => s.sbcs.some((x) => x.id === selectedId));
@@ -121,7 +125,7 @@ export function SbcList({ className, sections, total, query, selectedId, onQuery
                   <span className="sbc-apartado-title">{a.title}</span>
                   <span className="sbc-apartado-n">
                     {a.key === 'loose' ? a.sbcCount : `${a.sections.length} · ${a.sbcCount}`}
-                    <span className="sr-only">{a.key === 'loose' ? ' SBCs' : ` grupos y ${a.sbcCount} SBCs`}</span>
+                    <span className="sr-only">{a.key === 'loose' ? t('sbc.list.sbcs') : t('sbc.list.groupsAnd', { n: a.sbcCount })}</span>
                   </span>
                 </button>
               </h2>

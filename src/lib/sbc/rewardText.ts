@@ -1,6 +1,7 @@
 import type { Lookups, Player, RewardInfo, SbcReward } from '../../data/types';
+import { formatNumber, t, tn, type TKey } from '../../lib/i18n';
 
-/** A reward ready to render: official name, Spanish description, image key and the cards it gives. */
+/** A reward ready to render: official name, description in the interface language, image key and the cards it gives. */
 export interface RewardView {
   title: string;
   detail: string;
@@ -11,33 +12,13 @@ export interface RewardView {
   cardBg: string | null;
 }
 
-const number = new Intl.NumberFormat('es-ES');
-
-/** Spanish versions of the game's pack / pick descriptions (W5/e.a, W5/g.<init>). */
-const FIXED: Readonly<Record<string, string>> = {
-  free: 'Sobre gratuito e ilimitado.',
-  bronze: '9 cartas de bronce al azar.',
-  silver: '9 cartas de plata al azar, con opción de especial de plata.',
-  gold: '9 cartas de oro, con más opciones de media alta y especiales que el sobre gratuito.',
-  rare: '9 cartas de oro, con más opciones de media alta y especiales que el sobre gratuito.',
-  '80+': 'Todas las cartas de oro son de 80 o más; mejor suerte que el sobre de oro normal.',
-  gold_super: 'Muy buena suerte de sobre: alta probabilidad de especiales y de oros de media alta.',
-  totw: 'Una carta del Equipo de la Semana actual garantizada (al azar) y buena suerte de sobre.',
-  special: 'Una carta especial garantizada (de cualquier tipo y media) y oros de más media.',
-  op_special: 'Versión mejorada del Special Pack: más opciones de varias especiales y media más alta.',
-  double_special: '2 cartas especiales garantizadas y mejor suerte de sobre.',
-  triple_special: '3 cartas especiales garantizadas, con las mismas probabilidades que el Special Pack.',
-  rainbow: '3 especiales (de cualquier tipo), 2 oros raros, 2 platas raras y 2 bronces raros.',
-  random: 'Todas las cartas totalmente al azar: la mejor opción de oros de 91 y especiales muy raras.',
-  pp_bad_1: 'Sobre todo oros y alguna especial; buenas opciones de cartas nuevas. Oros 83–87, especiales 77–85.',
-  pp_good_1: 'Mezcla de oros y especiales, con más opciones de cartas nuevas. Oros 85–89, especiales 77–87.',
-  pp_best_1: 'Muchas opciones de cartas nuevas y de especiales de media alta. Oros 86–90, especiales 80–88.',
-  pp_icon: '5 cartas Icon (media 86–89), con muchas opciones de al menos 1 Icon nuevo.',
-  pp_totw: '5 cartas TOTW de oro de cualquier semana (media 79–93), con muchas opciones de cartas nuevas.',
-  pp_new_special: '3 especiales NUEVAS garantizadas (salvo que ya las tengas todas). Media 75–91.',
-  pp_special: '5 especiales garantizadas (media 78–86), con opciones de cartas nuevas.',
-  pp_mega: 'Especiales de media muy alta y muchísimas opciones de nuevas. Oros 88–90, especiales 86–94.',
-};
+/** Packs and picks the app describes itself (its own versions of the game's descriptions, W5/e.a, W5/g.<init>). */
+const FIXED = new Set([
+  'free', 'bronze', 'silver', 'gold', 'rare', '80+', 'gold_super', 'totw', 'special', 'op_special', 'double_special',
+  'triple_special', 'rainbow', 'random', 'pp_bad_1', 'pp_good_1', 'pp_best_1', 'pp_icon', 'pp_totw', 'pp_new_special',
+  'pp_special', 'pp_mega',
+]);
+const fixedText = (type: string): string | null => (FIXED.has(type) ? t(`rewards.packs.${type}` as TKey) : null);
 
 /** Reward types the app names itself because the game's catalog does not list them (points granted by objectives). */
 export const APP_NAMED_REWARDS: ReadonlySet<string> = new Set(['ltm_points']);
@@ -59,38 +40,38 @@ function chancePack(type: string, lookups: Lookups): Pick<RewardView, 'title' | 
   const sure = kind === 'guar' || pct === '100';
   return {
     title: `${pct}% ${name} Pack`,
-    detail: sure ? `Una carta ${name} garantizada.` : `Sobre con un ${pct} % de probabilidad de que salga una carta ${name}.`,
+    detail: sure ? t('rewards.chanceSure', { name }) : t('rewards.chance', { pct, name }),
     cardBg: color,
   };
 }
 
 function patternDetail(type: string, official: string): string | null {
   let m = /^(\d+)_special$/.exec(type);
-  if (m) return `Una carta especial de media ${m[1]} o más garantizada.`;
+  if (m) return t('rewards.specialMin', { rating: m[1] });
   m = /^random_special_(\d+)$/.exec(type);
-  if (m) return m[1] === '1' ? '1 carta especial elegida totalmente al azar.' : `${m[1]} cartas especiales elegidas totalmente al azar.`;
+  if (m) return tn('rewards.randomSpecial', Number(m[1]));
   m = /^(future_icon|toty)_(\d+)$/.exec(type);
-  if (m) return `${m[2]} % de opciones de ${m[1] === 'toty' ? 'carta TOTY' : 'Future Icon'} en cada sobre y una especial garantizada.`;
+  if (m) return t(m[1] === 'toty' ? 'rewards.chanceToty' : 'rewards.chanceFutureIcon', { pct: m[2] });
   m = /^pp_new_(\d+)_(\d+)$/.exec(type);
-  if (m) return `${leadingNumber(official)} cartas nuevas garantizadas (salvo que ya las tengas todas). Media ${m[1]}–${m[2]}.`;
+  if (m) return t('rewards.ppNew', { count: leadingNumber(official), min: m[1], max: m[2] });
   m = /^pp_special_(\d+)_(\d+)$/.exec(type);
-  if (m) return `${leadingNumber(official)} especiales garantizadas (media ${m[1]}–${m[2]}), con opciones de cartas nuevas.`;
+  if (m) return t('rewards.ppSpecial', { count: leadingNumber(official), min: m[1], max: m[2] });
   m = /^token_(\d+)$/.exec(type);
-  if (m) return m[1] === '110' ? 'Elige CUALQUIER carta del juego.' : `Elige cualquier carta de hasta ${m[1]} de media.`;
+  if (m) return m[1] === '110' ? t('rewards.tokenAny') : t('rewards.token', { rating: m[1] });
   return null;
 }
 
 function cardReward(r: SbcReward, lookups: Lookups, byId: ReadonlyMap<string, Player>): RewardView {
   const cards = (r.ids ?? []).map((id) => byId.get(id)).filter((p): p is Player => p !== undefined);
   const rarity = r.color ? lookups.rarities[r.color]?.name ?? r.color : null;
-  const range = r.max ? ` · media ${r.min}–${r.max}` : '';
+  const range = r.max ? t('rewards.range', { min: r.min ?? '', max: r.max }) : '';
   if (cards.length) {
     const first = cards[0];
     const kind = lookups.rarities[first.color]?.name ?? first.color;
-    return { title: `${first.name} ${first.rating}`, detail: `Carta ${kind} del jugador del grupo.`, amount: null, img: null, cards, cardBg: null };
+    return { title: `${first.name} ${first.rating}`, detail: t('rewards.groupCard', { kind }), amount: null, img: null, cards, cardBg: null };
   }
   return {
-    title: rarity ? `Carta ${rarity} nueva` : 'Carta nueva', detail: `Carta nueva garantizada${range}.`,
+    title: rarity ? t('rewards.newCardOf', { kind: rarity }) : t('rewards.newCard'), detail: t('rewards.newCardDetail', { range }),
     amount: null, img: null, cards: [], cardBg: r.color ?? null,
   };
 }
@@ -101,15 +82,15 @@ export function rewardView(
   if (r.type === 'card') return cardReward(r, lookups, byId);
   const info = catalog[r.type];
   if (APP_NAMED_REWARDS.has(r.type)) {
-    return { title: `${number.format(r.amount)} puntos LTM`, detail: 'Puntos para subir de media las cartas LTM.', amount: null, img: null, cards: [], cardBg: null };
+    return { title: t('rewards.ltmPoints', { n: formatNumber(r.amount) }), detail: t('rewards.ltmPointsDetail'), amount: null, img: null, cards: [], cardBg: null };
   }
-  if (r.type === 'coins') return { title: `${number.format(r.amount)} monedas`, detail: '', amount: null, img: info?.img ?? null, cards: [], cardBg: null };
+  if (r.type === 'coins') return { title: t('rewards.coins', { n: formatNumber(r.amount) }), detail: '', amount: null, img: info?.img ?? null, cards: [], cardBg: null };
   const official = info?.desc ?? '';
   const chance = info ? null : chancePack(r.type, lookups);
   if (chance) return { ...chance, amount: r.amount > 1 ? `×${r.amount}` : null, img: null, cards: [] };
   return {
     title: info?.name ?? r.type,
-    detail: FIXED[r.type] ?? patternDetail(r.type, official) ?? official,
+    detail: fixedText(r.type) ?? patternDetail(r.type, official) ?? official,
     amount: r.amount > 1 ? `×${r.amount}` : null,
     img: info?.img ?? null,
     cards: [],
