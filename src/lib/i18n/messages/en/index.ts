@@ -1,0 +1,6 @@
+/** The English texts (UK spelling). Typed with the Spanish shape: a missing or extra key does not compile. */
+import type { Messages } from '../es';
+import { common, shell } from './shell';
+import { settings } from './settings';
+
+export const en: Messages = { common, shell, settings };

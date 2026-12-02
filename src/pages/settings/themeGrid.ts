@@ -1,3 +1,5 @@
+import { t } from '../../lib/i18n';
+
 /**
  * Keyboard model of the Apariencia theme picker (a radio group, WAI-ARIA pattern): the arrow keys move to the previous /
  * next theme with wrap-around, Home / End jump to the first / last one. Moving only previews a theme; applying it is
@@ -23,7 +25,5 @@ export function nextThemeIndex(key: string, current: number, count: number): num
 
 /** Status line after "Aplicar tema" (the theme is shown at once; saving can fail when the storage is blocked). */
 export function appliedMessage(themeName: string, saved: boolean): string {
-  return saved
-    ? `Tema «${themeName}» aplicado.`
-    : `Tema «${themeName}» aplicado solo hasta cerrar la app: no se pudo guardar la preferencia.`;
+  return t(saved ? 'settings.appearance.appliedMessage' : 'settings.appearance.appliedNotSaved', { name: themeName });
 }

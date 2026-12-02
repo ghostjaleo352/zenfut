@@ -1,4 +1,6 @@
 import type { RunResult, UpdateState } from '../../updater/runner';
+import type { Changes } from '../../updater/buildUpdate';
+import { formatDate, t, tn } from '../i18n';
 
 /** Daily data update, as the window sees it (bridge in electron/preload.cjs). */
 /** fatalPending: the default Fatal squads of the data in use are still being computed by the main process. */
@@ -15,20 +17,42 @@ export interface UpdatesBridge {
   setSchedule(enabled: boolean): Promise<ScheduleInfo>;
 }
 
-const WHEN = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const WHEN: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' };
 
 /** "25/10 20:03" (local time). */
-export const formatWhen = (iso: string): string => WHEN.format(new Date(iso)).replace(',', '');
+export const formatWhen = (iso: string): string => formatDate(new Date(iso), WHEN).replace(',', '');
 
 export function footerText(s: UpdateStatus | null): string {
-  if (!s) return 'Datos ZENFUT';
-  if (s.active && s.lastUpdate) return `Datos ZENFUT · actualizados el ${formatWhen(s.lastUpdate.at)}`;
-  return 'Datos ZENFUT · los de la instalación';
+  if (!s) return t('settings.updates.footer');
+  if (s.active && s.lastUpdate) return t('settings.updates.footerUpdated', { when: formatWhen(s.lastUpdate.at) });
+  return t('settings.updates.footerInstalled');
+}
+
+/**
+ * "12 cartas nuevas · 1 grupo de SBC nuevo" in the interface language. The same text as updater/buildUpdate.ts
+ * changeSummary (made in the main process, always Spanish), rebuilt here from the counts so English shows English.
+ */
+export function changeSummaryText(c: Changes): string {
+  const parts = [
+    c.newCards.length && tn('settings.changes.newCards', c.newCards.length),
+    c.changedCards && tn('settings.changes.changedCards', c.changedCards),
+    c.newGroups.length && tn('settings.changes.newGroups', c.newGroups.length),
+    c.changedGroups.length && tn('settings.changes.changedGroups', c.changedGroups.length),
+    c.newEvos.length && tn('settings.changes.newEvos', c.newEvos.length),
+    c.newEvosStandard.length && tn('settings.changes.newEvosStandard', c.newEvosStandard.length),
+    c.newObjectives.length && tn('settings.changes.newObjectives', c.newObjectives.length),
+    c.changedObjectives.length && tn('settings.changes.changedObjectives', c.changedObjectives.length),
+    c.fatalChanged && t('settings.changes.fatal'),
+    c.newRarities.length && tn('settings.changes.newRarities', c.newRarities.length),
+    c.gameVersion && t('settings.changes.gameVersion', { version: c.gameVersion }),
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : t('settings.changes.none');
 }
 
 export function resultText(r: RunResult): string {
-  if (r.status === 'updated') return `Novedades: ${r.summary}.`;
-  if (r.status === 'unchanged') return 'Sin novedades: tienes los datos al día.';
+  if (r.status === 'updated') return t('settings.updates.resultUpdated', { summary: r.changes ? changeSummaryText(r.changes) : r.summary });
+  if (r.status === 'unchanged') return t('settings.updates.resultUnchanged');
+  // Errors come from the main process / updater core, which writes them in Spanish.
   return r.errors[0] ?? r.summary;
 }
 

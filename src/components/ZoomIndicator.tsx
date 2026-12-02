@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useT } from '../lib/i18n/useT';
 
 const SHOW_MS = 1200;
 
 /** Desktop app only: shows "110 %" for a moment after the zoom changes (Ctrl + wheel, Ctrl +/-/0). Nothing in the web build. */
 export function ZoomIndicator() {
+  const t = useT();
   const [percent, setPercent] = useState<number | null>(null);
 
   useEffect(() => window.zenfut?.onZoomChange?.(setPercent), []);
@@ -15,7 +17,7 @@ export function ZoomIndicator() {
 
   return (
     <div className="zoom-indicator" role="status" aria-live="polite" data-visible={percent !== null}>
-      {percent !== null ? `Zoom ${percent} %` : ''}
+      {percent !== null ? t('shell.titlebar.zoom', { percent }) : ''}
     </div>
   );
 }

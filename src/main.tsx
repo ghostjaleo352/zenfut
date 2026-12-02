@@ -20,9 +20,12 @@ import { IS_WEB } from './lib/platform/platform';
 import { startCloudSync } from './lib/sync/syncRuntime';
 import { browserStorage } from './lib/storage/browserStorage';
 import { applyTheme, readThemePreference } from './lib/theme/themePreference';
+import { readLocalePreference, setLocale } from './lib/i18n';
 
 // theme-boot.js already set html[data-theme] before the first paint; this also tints the theme-color meta tag.
 applyTheme(readThemePreference(browserStorage()));
+// The interface language is chosen before the first render (the loading text already uses it); also sets <html lang>.
+setLocale(readLocalePreference(browserStorage()));
 initPressMotion();
 initBoxMotion();
 

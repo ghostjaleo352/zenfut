@@ -6,6 +6,8 @@ import { IS_WEB } from '../lib/platform/platform';
 import { Wordmark } from './Wordmark';
 import './Wordmark.css';
 import { NavIcon } from './popart/NavIcon';
+import { useT } from '../lib/i18n/useT';
+import { pageLabel, pageShortLabel } from '../pages/pageLabels';
 import './Sidebar.css';
 import '../styles/popart.css';
 
@@ -23,6 +25,7 @@ interface Props {
 const REFRESH_ICON = 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7';
 
 function NavList({ pages, current, onChange, className }: { pages: readonly PageDef[]; current: PageId; onChange: (page: PageId) => void; className?: string }) {
+  useT();
   return (
     <ul className={className}>
       {pages.map((p) => (
@@ -34,8 +37,8 @@ function NavList({ pages, current, onChange, className }: { pages: readonly Page
             onClick={() => onChange(p.id)}
           >
             <NavIcon id={p.id} />
-            <span className={p.short ? 'nav-label-long' : undefined}>{p.label}</span>
-            {p.short && <span className="nav-label-short" aria-hidden="true">{p.short}</span>}
+            <span className={p.short ? 'nav-label-long' : undefined}>{pageLabel(p.id)}</span>
+            {p.short && <span className="nav-label-short" aria-hidden="true">{pageShortLabel(p.id)}</span>}
           </button>
         </li>
       ))}
@@ -44,8 +47,9 @@ function NavList({ pages, current, onChange, className }: { pages: readonly Page
 }
 
 export function Sidebar({ current, onChange, updateStatus, onRefresh, refreshing, refreshNote }: Props) {
+  const t = useT();
   return (
-    <nav className="sidebar" aria-label="Apartados">
+    <nav className="sidebar" aria-label={t('shell.sidebar.label')}>
       <div className="sidebar-top">
         <div className="sidebar-brand" aria-hidden="true"><Wordmark className="sidebar-wordmark" /></div>
         <NavList pages={MAIN_PAGES} current={current} onChange={onChange} />
@@ -55,13 +59,13 @@ export function Sidebar({ current, onChange, updateStatus, onRefresh, refreshing
         {!IS_WEB && <>
           <button
             type="button" className={`sidebar-refresh${refreshing ? ' busy' : ''}`} onClick={onRefresh} disabled={refreshing || !window.zenfut}
-            aria-busy={refreshing} title="Busca ahora datos nuevos en el servidor del juego (además de las búsquedas programadas)"
+            aria-busy={refreshing} title={t('shell.sidebar.refreshTitle')}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={REFRESH_ICON} /></svg>
-            <span>{refreshing ? 'Buscando novedades…' : 'Actualizar datos'}</span>
+            <span>{t(refreshing ? 'shell.sidebar.refreshing' : 'shell.sidebar.refresh')}</span>
           </button>
           {refreshNote && <p className="sidebar-note" role="status">{refreshNote}</p>}
-          <button type="button" className="sidebar-foot" title="Abrir Configuración › Actualizaciones" onClick={() => onChange('settings')}>
+          <button type="button" className="sidebar-foot" title={t('shell.sidebar.footTitle')} onClick={() => onChange('settings')}>
             {footerText(updateStatus)}
           </button>
         </>}

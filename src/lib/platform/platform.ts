@@ -1,4 +1,5 @@
 import { BRAND } from '../../brand';
+import { formatDate, t } from '../i18n';
 /**
  * Where the app runs: inside Electron (data and images served by the `zenfut://` protocol) or as the static PWA built by
  * vite.web.config.ts (everything relative to the page; faces come straight from the game's CDN).
@@ -23,7 +24,7 @@ export const BASES: Bases = basesFor(IS_WEB);
 
 interface MetaLike { generatedAt?: unknown; update?: { builtAt?: unknown } }
 
-const DAY = new Intl.DateTimeFormat('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const DAY: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' };
 
 /** "Datos del 23/11/2026" from data/meta.json (the update's build time when the data came from a daily update). */
 export function dataDateLabel(meta: unknown): string | null {
@@ -32,5 +33,5 @@ export function dataDateLabel(meta: unknown): string | null {
   const raw = typeof m.update?.builtAt === 'string' ? m.update.builtAt : m.generatedAt;
   if (typeof raw !== 'string') return null;
   const when = new Date(raw);
-  return Number.isNaN(when.getTime()) ? null : `Datos del ${DAY.format(when)}`;
+  return Number.isNaN(when.getTime()) ? null : t('shell.app.dataDate', { date: formatDate(when, DAY) });
 }
