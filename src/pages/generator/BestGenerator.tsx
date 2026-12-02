@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuroraArrive } from '../../components/AuroraArrive';
-import { BackHeader, UNSAVED_ESCAPE_NOTICE } from '../../components/BackHeader';
+import { BackHeader, unsavedEscapeNotice } from '../../components/BackHeader';
 import { scrollMainTop } from '../../components/MobileBack';
 import { DotsLoader } from '../../components/popart/PopLoaders';
 import '../../styles/popart.css';
@@ -60,7 +60,7 @@ export function BestGenerator({ data }: Props) {
     if (plantilla && result) {
       return (
         <AuroraArrive className="evo-detail" rootRef={detailRef}>
-          <BackHeader backLabel="Best" onBack={close} notice={askingToLeave ? UNSAVED_ESCAPE_NOTICE : null} />
+          <BackHeader backLabel="Best" onBack={close} notice={askingToLeave ? unsavedEscapeNotice() : null} />
           <BestPlantillaView
             key={`${open.mode}:${open.index}`} result={result} plantilla={plantilla} mode={open.mode} week={data.fatal[open.mode].week}
             data={data} tags={tags[open.mode][open.index]}

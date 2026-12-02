@@ -6,6 +6,8 @@ import type { SelectOption } from './MultiSelect';
 import './MultiSelect.css';
 import './SingleSelect.css';
 import { hideOnError } from '../lib/cards/assets';
+import { useT } from '../lib/i18n/useT';
+import { formatNumber } from '../lib/i18n';
 
 interface Props<T extends string | number> {
   /** Accessible name of the control (e.g. "Nación del bonus"). */
@@ -48,8 +50,9 @@ interface PanelProps<T extends string | number> extends Props<T> {
 }
 
 function SelectPanel<T extends string | number>({
-  label, options, value, onPick, listId, searchPlaceholder = 'Buscar…',
+  label, options, value, onPick, listId, searchPlaceholder,
 }: PanelProps<T>) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const normalized = useMemo(() => options.map((o) => ({ o, key: normalizeText(o.label) })), [options]);
@@ -69,16 +72,16 @@ function SelectPanel<T extends string | number>({
     >
       {o.imgSrc !== undefined && <img className="ms-img" src={o.imgSrc} alt="" loading="lazy" onError={hideOnError} />}
       <span className="ms-label" title={o.label}>{o.label}</span>
-      {o.count !== undefined && <span className="ms-count">{o.count.toLocaleString('es-ES')}</span>}
+      {o.count !== undefined && <span className="ms-count">{formatNumber(o.count)}</span>}
     </button>
   );
 
   return (
     <>
       <input
-        type="search" className="ms-search" value={query} placeholder={searchPlaceholder}
+        type="search" className="ms-search" value={query} placeholder={searchPlaceholder ?? t('components.search')}
         // eslint-disable-next-line jsx-a11y/no-autofocus -- the user just opened this dropdown: focus goes to its search box
-        aria-label={`Buscar en ${label}`} autoFocus onChange={(e) => setQuery(e.target.value)}
+        aria-label={t('components.searchIn', { label })} autoFocus onChange={(e) => setQuery(e.target.value)}
       />
       <div
         ref={listRef} id={listId} className="ms-list ss-list" role="listbox" aria-label={label}
@@ -95,7 +98,7 @@ function SelectPanel<T extends string | number>({
         ) : (
           visible.map((o) => <div key={o.value}>{row(o)}</div>)
         )}
-        {visible.length === 0 && <p className="ms-empty">Sin resultados</p>}
+        {visible.length === 0 && <p className="ms-empty">{t('components.noResults')}</p>}
       </div>
     </>
   );
@@ -103,7 +106,8 @@ function SelectPanel<T extends string | number>({
 
 /** Button + floating searchable list for choosing exactly one option (with flag / badge images). */
 export function SingleSelect<T extends string | number>(props: Props<T>) {
-  const { label, options, value, onChange, placeholder = 'Elegir…' } = props;
+  const t = useT();
+  const { label, options, value, onChange, placeholder = t('components.choose') } = props;
   const [open, setOpen] = useState(false);
   const [style, setStyle] = useState<CSSProperties>({});
   const buttonRef = useRef<HTMLButtonElement>(null);

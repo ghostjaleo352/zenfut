@@ -2,12 +2,13 @@ import type { Player } from '../data/types';
 import type { StatGains } from '../lib/evo/statGains';
 import { GameNumeral } from './GameNumeral';
 import './StatsPanel.css';
+import { useT } from '../lib/i18n/useT';
 
 const MAX_STAT = 99;
 const STATS = [
-  { key: 'att', label: 'ATA', cls: 'att' },
-  { key: 'ctl', label: 'CON', cls: 'ctl' },
-  { key: 'def', label: 'DEF', cls: 'def' },
+  { key: 'att', cls: 'att' },
+  { key: 'ctl', cls: 'ctl' },
+  { key: 'def', cls: 'def' },
 ] as const;
 
 const barPercent = (value: number) => Math.max(0, Math.min(100, (value / MAX_STAT) * 100));
@@ -22,16 +23,17 @@ interface Props {
 
 /** Big visual game stats (ATA / CON / DEF, 0-99) for a card: large numbers over a coloured bar. */
 export function StatsPanel({ player, gains, hot }: Props) {
+  const t = useT();
   return (
-    <dl className="mf-panel" aria-label="Estadísticas ZENFUT">
-      {STATS.map(({ key, label, cls }) => {
+    <dl className="mf-panel" aria-label={t('stats.panel')}>
+      {STATS.map(({ key, cls }) => {
         const gain = gains?.[key] ?? 0;
         return (
           <div key={key} className={`mf-stat mf-${cls}${hot?.includes(key) ? ' mf-hot' : ''}`}>
-            <dt>{label}</dt>
+            <dt>{t(`stats.${key}`)}</dt>
             <dd><GameNumeral value={player[key]} /></dd>
             <span className="mf-bar" aria-hidden="true"><i style={{ width: `${barPercent(player[key])}%` }} /></span>
-            {gain > 0 && <span className="mf-gain"><span className="sr-only">, sube </span>+{gain}</span>}
+            {gain > 0 && <span className="mf-gain"><span className="sr-only">{t('stats.gain')}</span>+{gain}</span>}
           </div>
         );
       })}

@@ -5,6 +5,7 @@ import type { CardStyle, Player } from '../data/types';
 import { pitchUrl, prefersReducedMotion } from '../lib/cards/assets';
 import { cardWidthFraction, slotCoordinates, type PitchPoint } from '../lib/generator/formationLayout';
 import { useElementWidth } from '../lib/platform/useElementWidth';
+import { useT } from '../lib/i18n/useT';
 
 const FALLBACK_WIDTH = 540;
 const STAGGER_S = 0.045;
@@ -30,6 +31,7 @@ interface Props {
 
 /** Vertical pitch with the 11 cards laid out by formation and a chip row under each card. */
 export function Pitch({ slots, squad, cardStyles, renderChips, animateKey, overlay, renderEmpty }: Props) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const width = useElementWidth(ref, FALLBACK_WIDTH);
   const points = useMemo(() => slotCoordinates(slots), [slots]);
@@ -53,7 +55,7 @@ export function Pitch({ slots, squad, cardStyles, renderChips, animateKey, overl
   }, [animateKey]);
 
   return (
-    <div ref={ref} className="gen-pitch" role="group" aria-label="Alineación sobre el campo" style={{ backgroundImage: `url(${pitchUrl()})` }}>
+    <div ref={ref} className="gen-pitch" role="group" aria-label={t('components.pitch')} style={{ backgroundImage: `url(${pitchUrl()})` }}>
       {squad.map((p, i) => (
         <div key={p ? p.id : `empty-${i}`} className="gen-slot" style={slotStyle(points[i])}>
           <div className="gen-slot-inner" style={{ '--card-w': `${cardWidth}px` } as CSSProperties}>

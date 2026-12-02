@@ -3,6 +3,7 @@ import { useCardTilt } from '../hooks/useCardTilt';
 import type { CardStyle, Player } from '../data/types';
 import { cardBgUrl, clubUrl, faceUrl, hideOnError, leagueUrl, nationUrl, silhouetteOnError } from '../lib/cards/assets';
 import './Card.css';
+import { useT } from '../lib/i18n/useT';
 
 const FC_STATS = ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'] as const;
 const DEFAULT_STYLE: CardStyle = {
@@ -22,6 +23,7 @@ interface Props {
 
 /** Reusable game card: real rarity background + face + FC stats + nation/league/club badges. */
 export function Card({ player: p, style = DEFAULT_STYLE, width = 180, interactive = true, showStats = false, onClick }: Props) {
+  const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const artIncluded = p.cardBg.startsWith('ltm_'); // LTM backgrounds already contain the player art
 
@@ -66,9 +68,9 @@ export function Card({ player: p, style = DEFAULT_STYLE, width = 180, interactiv
       </div>
       {showStats && (
         <figcaption className="card-mf">
-          <span className="mf-att">ATA <b>{p.att}</b></span>
-          <span className="mf-ctl">CON <b>{p.ctl}</b></span>
-          <span className="mf-def">DEF <b>{p.def}</b></span>
+          <span className="mf-att">{t('stats.att')} <b>{p.att}</b></span>
+          <span className="mf-ctl">{t('stats.ctl')} <b>{p.ctl}</b></span>
+          <span className="mf-def">{t('stats.def')} <b>{p.def}</b></span>
         </figcaption>
       )}
     </figure>

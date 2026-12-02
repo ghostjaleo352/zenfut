@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './FilterPopover.css';
+import { useT } from '../lib/i18n/useT';
 
 interface Props {
   label: string;
@@ -14,6 +15,7 @@ const VIEWPORT_MARGIN = 8;
 
 /** Chip button + floating panel. Closes on outside pointer press or Escape (focus returns to the chip). */
 export function FilterPopover({ label, count = 0, width = 300, children }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -54,7 +56,7 @@ export function FilterPopover({ label, count = 0, width = 300, children }: Props
         onClick={() => setOpen((o) => !o)}
       >
         <span>{label}</span>
-        {count > 0 && <span className="fp-badge" aria-label={`${count} seleccionados`}>{count}</span>}
+        {count > 0 && <span className="fp-badge" aria-label={t('components.selected', { n: count })}>{count}</span>}
         <svg className="fp-caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
       </button>
       {open && (

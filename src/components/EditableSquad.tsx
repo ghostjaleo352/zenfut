@@ -10,6 +10,7 @@ import type { RivalSource } from '../workers/packsProtocol';
 import { Pitch } from './Pitch';
 import { SwapPicker } from './SwapPicker';
 import { SlotChips } from '../pages/generator/SlotChips';
+import { useT } from '../lib/i18n/useT';
 
 interface Props {
   slots: readonly string[];
@@ -50,6 +51,7 @@ export function EditableSquad({
   slots, players, pool, bonuses, mode, cardStyles, animateKey, lockedIds, onChange, aside, className = 'es', asideClassName = 'es-aside',
   maxIcons = Number.POSITIVE_INFINITY, rivalSource, readOnly = false, cardTag,
 }: Props) {
+  const t = useT();
   const [slot, setSlot] = useState<number | null>(null);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState<{ slot: number; id: string; name: string } | null>(null);
@@ -108,18 +110,18 @@ export function EditableSquad({
           overlay={(i) => (readOnly ? cardTag?.(i, players[i]) ?? null : lockedIds?.has(players[i].id) ? null : (
             <>
               <button
-                type="button" className="es-missing" title="No tengo esta carta: no se usará en el generador"
-                aria-label={`Marcar ${players[i].name} como carta faltante`} onClick={() => markMissing(i)}
+                type="button" className="es-missing" title={t('components.squad.missingTitle')}
+                aria-label={t('components.squad.missingLabel', { name: players[i].name })} onClick={() => markMissing(i)}
               >
                 <span className="es-missing-icon" aria-hidden="true">⊘</span>
-                <span className="es-missing-text">No la tengo</span>
+                <span className="es-missing-text">{t('components.squad.missingText')}</span>
               </button>
-              <button type="button" className="es-remove" title="Cambiar carta" aria-label={`Cambiar ${players[i].name}`} onClick={() => remove(i)}>×</button>
+              <button type="button" className="es-remove" title={t('components.squad.swapTitle')} aria-label={t('components.squad.swapLabel', { name: players[i].name })} onClick={() => remove(i)}>×</button>
             </>
           ))}
           renderEmpty={(i) => (
             <button
-              type="button" className="es-slot on" aria-label={`Elegir carta para ${slots[i]}`} aria-expanded={open}
+              type="button" className="es-slot on" aria-label={t('components.squad.pickFor', { slot: slots[i] })} aria-expanded={open}
               onClick={() => remove(i)}
             >
               <span aria-hidden="true">+</span>
@@ -130,8 +132,8 @@ export function EditableSquad({
       <div className={asideClassName}>
         {notice && (
           <p className="es-removed es-notice" role="status">
-            Marcada como faltante: {notice.name}.
-            <button type="button" onClick={undoMissing}>Deshacer</button>
+            {t('components.squad.markedMissing', { name: notice.name })}
+            <button type="button" onClick={undoMissing}>{t('components.undo')}</button>
           </p>
         )}
         {panel ?? aside}

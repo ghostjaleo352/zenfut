@@ -4,6 +4,8 @@ import { normalizeText } from '../lib/cards/playerFilters';
 import { FilterPopover } from './FilterPopover';
 import './MultiSelect.css';
 import { hideOnError } from '../lib/cards/assets';
+import { useT } from '../lib/i18n/useT';
+import { formatNumber } from '../lib/i18n';
 
 export interface SelectOption<T extends string | number> {
   value: T;
@@ -55,15 +57,16 @@ function OptionRow<T extends string | number>({ option, checked, onToggle, endsF
         />
       )}
       <span className="ms-label" title={option.label}>{option.label}</span>
-      {option.count !== undefined && <span className="ms-count">{option.count.toLocaleString('es-ES')}</span>}
+      {option.count !== undefined && <span className="ms-count">{formatNumber(option.count)}</span>}
     </label>
   );
 }
 
 /** Popover content; mounted only while open, so the search box starts empty every time. */
 function MultiSelectPanel<T extends string | number>({
-  label, options, selected, onChange, searchable = true, searchPlaceholder = 'Buscar…',
+  label, options, selected, onChange, searchable = true, searchPlaceholder,
 }: Props<T>) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const normalized = useMemo(() => options.map((o) => ({ o, key: normalizeText(o.label) })), [options]);
@@ -92,9 +95,9 @@ function MultiSelectPanel<T extends string | number>({
     <div className="ms">
       {searchable && (
         <input
-          type="search" className="ms-search" value={query} placeholder={searchPlaceholder}
+          type="search" className="ms-search" value={query} placeholder={searchPlaceholder ?? t('components.search')}
           // eslint-disable-next-line jsx-a11y/no-autofocus -- the user just opened this dropdown: focus goes to its search box
-          aria-label={`Buscar en ${label}`} autoFocus onChange={(e) => setQuery(e.target.value)}
+          aria-label={t('components.searchIn', { label })} autoFocus onChange={(e) => setQuery(e.target.value)}
         />
       )}
       <div
@@ -117,11 +120,11 @@ function MultiSelectPanel<T extends string | number>({
             <OptionRow key={o.value} option={o} checked={selectedSet.has(o.value)} onToggle={toggle} endsFeatured={endsFeatured(i)} />
           ))
         )}
-        {visible.length === 0 && <p className="ms-empty">Sin resultados</p>}
+        {visible.length === 0 && <p className="ms-empty">{t('components.noResults')}</p>}
       </div>
       <div className="ms-foot">
-        <span>{selected.length > 0 ? `${selected.length} seleccionados` : `${options.length.toLocaleString('es-ES')} opciones`}</span>
-        <button type="button" className="ms-clear" disabled={selected.length === 0} onClick={() => onChange([])}>Limpiar</button>
+        <span>{selected.length > 0 ? t('components.selected', { n: selected.length }) : t('components.options', { n: formatNumber(options.length) })}</span>
+        <button type="button" className="ms-clear" disabled={selected.length === 0} onClick={() => onChange([])}>{t('components.clear')}</button>
       </div>
     </div>
   );

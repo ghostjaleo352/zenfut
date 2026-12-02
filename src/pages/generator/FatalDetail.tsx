@@ -1,6 +1,6 @@
 import { useMemo, type RefObject } from 'react';
 import { AuroraArrive } from '../../components/AuroraArrive';
-import { BackHeader, UNSAVED_ESCAPE_NOTICE } from '../../components/BackHeader';
+import { BackHeader, unsavedEscapeNotice } from '../../components/BackHeader';
 import type { DataBundle, Player } from '../../data/types';
 import type { FatalMode } from '../../engine/fatal';
 import { ltmCardsForCap } from '../../engine/ltm';
@@ -40,7 +40,7 @@ export function FatalDetail({ mode, index, result, state, data, ltmRatings, evoC
     <AuroraArrive className="evo-detail" rootRef={rootRef}>
       <BackHeader
         backLabel={`Plantillas ${FATAL_MODE_INFO[mode].label.replace('Fatal ', '')}`} onBack={onBack}
-        notice={askingToLeave ? UNSAVED_ESCAPE_NOTICE : null}
+        notice={askingToLeave ? unsavedEscapeNotice() : null}
       />
       {result ? (
         <FatalPlantillaView

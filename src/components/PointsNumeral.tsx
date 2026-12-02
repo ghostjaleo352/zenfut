@@ -1,5 +1,6 @@
 import './PointsNumeral.css';
 import { GameNumeral } from './GameNumeral';
+import { useT } from '../lib/i18n/useT';
 
 interface Props {
   value: number;
@@ -10,8 +11,9 @@ interface Props {
 
 /** Points of a plantilla drawn like the game's numerals: heavy upright digits, double gold outline and glow. */
 export function PointsNumeral({ value, size = 'md', bare = false }: Props) {
+  const t = useT();
   return (
-    <span className={`pts-num ${size}`} role="img" aria-label={`${value} puntos`}>
+    <span className={`pts-num ${size}`} role="img" aria-label={t('components.points', { value })}>
       <span aria-hidden="true" className="pts-num-v"><GameNumeral value={value} /></span>
       {!bare && <i aria-hidden="true">PTS</i>}
     </span>

@@ -2,5 +2,6 @@
 import type { Messages } from '../es';
 import { common, shell } from './shell';
 import { settings } from './settings';
+import { components, stats } from './components';
 
-export const en: Messages = { common, shell, settings };
+export const en: Messages = { common, shell, settings, stats, components };
