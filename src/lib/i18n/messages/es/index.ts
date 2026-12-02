@@ -3,8 +3,9 @@ import { common, shell } from './shell';
 import { settings } from './settings';
 import { components, stats } from './components';
 import { home, players } from './players';
+import { draft, objectives } from './objectives';
 
-export const es = { common, shell, settings, stats, components, home, players };
+export const es = { common, shell, settings, stats, components, home, players, objectives, draft };
 
 /** Shape every other language must have (see ../en). */
 export type Messages = typeof es;

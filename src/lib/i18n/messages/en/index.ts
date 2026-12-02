@@ -4,5 +4,6 @@ import { common, shell } from './shell';
 import { settings } from './settings';
 import { components, stats } from './components';
 import { home, players } from './players';
+import { draft, objectives } from './objectives';
 
-export const en: Messages = { common, shell, settings, stats, components, home, players };
+export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft };

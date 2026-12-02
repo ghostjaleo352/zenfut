@@ -8,9 +8,11 @@ import '../styles/generator.css';
 import '../styles/generatorResults.css';
 import '../styles/sbcs.css';
 import '../styles/objectives.css';
+import { useT } from '../lib/i18n/useT';
 
 /** Apartado 5: the game's objective groups with their tasks, conditions and rewards; the user marks what is done. */
 export function ObjectivesPage({ data }: { data: DataBundle }) {
+  const t = useT();
   const { groups } = data.objectives;
   const [done, toggle] = useObjectivesDone();
   const now = useMemo(() => new Date(), []);
@@ -34,22 +36,22 @@ export function ObjectivesPage({ data }: { data: DataBundle }) {
   return (
     <section className="sbc-page obj-page">
       <header className="gen-head reveal">
-        <h1 className="page-title">Objetivos</h1>
-        <p className="gen-sub">Los {groups.length} grupos de objetivos de ZENFUT con sus condiciones y recompensas. Marca los que vayas completando.</p>
+        <h1 className="page-title">{t('objectives.title')}</h1>
+        <p className="gen-sub">{t('objectives.sub', { n: groups.length })}</p>
       </header>
       {groups.length === 0 ? (
-        <div className="gen-empty panel reveal"><p>Todavía no hay objetivos en los datos. Pulsa «Actualizar datos» para buscarlos.</p></div>
+        <div className="gen-empty panel reveal"><p>{t('objectives.empty')}</p></div>
       ) : (
         <div className={`sbc-layout${showDetail ? ' is-detail' : ''}`}>
           <ObjectiveList
             className="reveal" data={data} tab={tab} counts={counts} groups={visible} done={done}
             selectedId={selected?.id ?? null} onTab={openTab} onSelect={(g) => { setChosen(g.id); setShowDetail(true); scrollMainTop(); }}
           />
-          <MobileBack label="Objetivos" onBack={() => setShowDetail(false)} />
+          <MobileBack label={t('objectives.title')} onBack={() => setShowDetail(false)} />
           {selected ? (
             <ObjectiveDetail key={selected.id} group={selected} data={data} done={done} onToggle={toggle} />
           ) : (
-            <div className="gen-empty panel reveal"><p>Elige un grupo de la lista.</p></div>
+            <div className="gen-empty panel reveal"><p>{t('objectives.pick')}</p></div>
           )}
         </div>
       )}
