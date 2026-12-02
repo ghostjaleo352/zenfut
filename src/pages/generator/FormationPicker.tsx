@@ -2,6 +2,7 @@ import { useId, useMemo } from 'react';
 import type { Formation } from '../../data/types';
 import { slotCoordinates } from '../../lib/generator/formationLayout';
 import { AUTO_FORMATION } from '../../lib/generator/generatorForm';
+import { useT } from '../../lib/i18n/useT';
 
 const VIEW_W = 64;
 const VIEW_H = 82;
@@ -9,11 +10,12 @@ const DOT_R = 3.3;
 
 /** Tiny top-down preview of the formation (one dot per slot, goalkeeper highlighted). */
 function FormationDots({ formation }: { formation: Formation }) {
+  const t = useT();
   const points = useMemo(() => slotCoordinates(formation.slots), [formation.slots]);
   return (
     <svg
       className="gen-dots" viewBox={`0 0 ${VIEW_W} ${VIEW_H}`} role="img"
-      aria-label={`Vista previa de la formación ${formation.name}`}
+      aria-label={t('generator.form.formationPreview', { name: formation.name })}
     >
       <rect x="1" y="1" width={VIEW_W - 2} height={VIEW_H - 2} rx="5" className="gen-dots-pitch" />
       <line x1="1" x2={VIEW_W - 1} y1={VIEW_H / 2} y2={VIEW_H / 2} className="gen-dots-line" />
@@ -36,18 +38,19 @@ interface Props {
 }
 
 export function FormationPicker({ formations, value, onChange }: Props) {
+  const t = useT();
   const id = useId();
   const helpId = useId();
   const selected = value === AUTO_FORMATION ? null : formations.find((f) => f.name === value) ?? formations[0];
   return (
     <div className="gen-field">
-      <label className="gen-label" htmlFor={id}>Formación</label>
+      <label className="gen-label" htmlFor={id}>{t('generator.form.formation')}</label>
       <div className="gen-formation">
         <select
           id={id} className="gen-select" value={selected?.name ?? AUTO_FORMATION} aria-describedby={selected ? undefined : helpId}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value={AUTO_FORMATION}>Mejor formación (automática)</option>
+          <option value={AUTO_FORMATION}>{t('generator.form.autoFormation')}</option>
           {formations.map((f) => <option key={f.name} value={f.name}>{f.name}</option>)}
         </select>
         {selected ? <FormationDots formation={selected} /> : <span className="gen-auto" aria-hidden="true">AUTO</span>}

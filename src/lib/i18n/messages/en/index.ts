@@ -8,5 +8,6 @@ import { draft, objectives } from './objectives';
 import { sbc } from './sbc';
 import { rewards } from './rewards';
 import { evos, ltm } from './evos';
+import { generator } from './generator';
 
-export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards, ltm, evos };
+export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards, ltm, evos, generator };

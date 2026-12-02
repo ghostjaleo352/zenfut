@@ -1,23 +1,20 @@
 import type { KeyboardEvent } from 'react';
 import type { FatalMode } from '../../engine/fatal';
+import { useT } from '../../lib/i18n/useT';
 
-interface ModeDef { id: FatalMode; label: string; help: string }
+interface ModeDef { id: FatalMode; label: string }
 
+/** The mode names are the game's; their one-line help is generator.form.modes.<id>. */
 const MODES: readonly ModeDef[] = [
-  {
-    id: 'sim', label: 'Fatal Sim',
-    help: 'Duelos automáticos al azar por línea: batallas de Control en el medio y Ataque contra Defensa.',
-  },
-  {
-    id: 'myclub', label: 'Fatal My Club',
-    help: '10 duelos alternos (y el 11 si hay empate), cada jugador una sola vez: tú eliges jugador y estadística. Con la plantilla, una guía te dice qué jugar en cada duelo.',
-  },
+  { id: 'sim', label: 'Fatal Sim' },
+  { id: 'myclub', label: 'Fatal My Club' },
 ];
 
 interface Props { mode: FatalMode; onChange: (mode: FatalMode) => void }
 
 /** Segmented control (radio group with arrow-key navigation) for the Fatal mode. */
 export function ModeSelector({ mode, onChange }: Props) {
+  const t = useT();
   const current = MODES.find((m) => m.id === mode) ?? MODES[0];
 
   const handleKey = (e: KeyboardEvent<HTMLButtonElement>) => {
@@ -31,7 +28,7 @@ export function ModeSelector({ mode, onChange }: Props) {
 
   return (
     <div className="gen-field">
-      <div className="gen-label" id="gen-mode-label">Modo</div>
+      <div className="gen-label" id="gen-mode-label">{t('generator.form.mode')}</div>
       <div className="gen-seg" role="radiogroup" aria-labelledby="gen-mode-label">
         {MODES.map((m) => (
           <button
@@ -43,7 +40,7 @@ export function ModeSelector({ mode, onChange }: Props) {
           </button>
         ))}
       </div>
-      <p className="gen-help">{current.help}</p>
+      <p className="gen-help">{t(`generator.form.modes.${current.id}`)}</p>
     </div>
   );
 }

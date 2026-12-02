@@ -9,6 +9,8 @@ import { LockedPlayers } from './LockedPlayers';
 import { ModeSelector } from './ModeSelector';
 import { RunControls } from './RunControls';
 import type { GeneratorRun } from './useGenerator';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
 
 interface Props {
   form: GeneratorFormState;
@@ -26,17 +28,18 @@ interface Props {
 
 /** Left panel: every generator parameter plus the run controls (always visible at the bottom). */
 export function GeneratorForm({ form, formations, options, ltmCards, lock, run, onPatch, onRun, className = '' }: Props) {
+  const t = useT();
   return (
-    <aside className={`gen-form panel ${className}`.trim()} aria-label="Parámetros del generador">
+    <aside className={`gen-form panel ${className}`.trim()} aria-label={t('generator.form.label')}>
       <div className="gen-form-body">
         <ModeSelector mode={form.mode} onChange={(mode) => onPatch({ mode })} />
         <FormationPicker formations={formations} value={form.formationName} onChange={(formationName) => onPatch({ formationName })} />
         <BonusEditor bonuses={form.bonuses} options={options} onChange={(bonuses) => onPatch({ bonuses })} />
         <div className="gen-field">
           <RangeSlider
-            label="valoración por jugador" min={OVR_BOUNDS.min} max={OVR_BOUNDS.max} value={form.ovr}
+            label={t('generator.form.ovr')} min={OVR_BOUNDS.min} max={OVR_BOUNDS.max} value={form.ovr}
             onChange={(ovr) => onPatch({ ovr })}
-            summary={(lo, hi) => <>Cada jugador entre <b>{lo}</b> y <b>{hi}</b></>}
+            summary={(lo, hi) => <Rich k="generator.form.ovrSummary" params={{ lo, hi }} />}
           />
           {ltmCards.length > 0 && (
             <p className="gen-help">

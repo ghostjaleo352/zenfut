@@ -3,6 +3,8 @@ import type { Lookups, Player } from '../../data/types';
 import {
   lockState, MAX_LOCKED, searchLockable, toggleLocked, type LockIndexEntry, type LockState, type RatingRange,
 } from '../../lib/generator/lockedPlayers';
+import { useT } from '../../lib/i18n/useT';
+import { t as translate } from '../../lib/i18n';
 
 interface Props {
   index: readonly LockIndexEntry[];
@@ -17,9 +19,9 @@ interface Props {
 
 /** Why a card cannot be ticked, shown next to it (and read with it). */
 function hintFor(state: LockState, range: RatingRange): string | null {
-  if (state === 'out-of-range') return `Fuera del rango ${range.min}–${range.max}`;
-  if (state === 'other-version') return 'Ya tienes otra versión fijada';
-  if (state === 'full') return `Ya hay ${MAX_LOCKED} fijos`;
+  if (state === 'out-of-range') return translate('generator.locked.outOfRange', { min: range.min, max: range.max });
+  if (state === 'other-version') return translate('generator.locked.otherVersion');
+  if (state === 'full') return translate('generator.locked.full', { max: MAX_LOCKED });
   return null;
 }
 
@@ -33,6 +35,7 @@ function Check({ on }: { on: boolean }) {
 
 /** Mini search: tick up to 11 cards that must be in the squad (green check), and the list of the ones ticked. */
 export function LockedPlayers({ index, locked, outside, range, lookups, onChange }: Props) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const searchRef = useRef<HTMLInputElement>(null);
   const results = useMemo(() => searchLockable(index, query), [index, query]);
@@ -49,15 +52,15 @@ export function LockedPlayers({ index, locked, outside, range, lookups, onChange
   return (
     <div className="gen-field">
       <div className="gen-label-row">
-        <div className="gen-label" id={labelId}>Jugadores fijos</div>
-        <span className="gen-lock-count">{locked.length}/{MAX_LOCKED}<span className="sr-only"> fijos</span></span>
+        <div className="gen-label" id={labelId}>{t('generator.locked.title')}</div>
+        <span className="gen-lock-count">{locked.length}/{MAX_LOCKED}<span className="sr-only">{t('generator.locked.countSr')}</span></span>
       </div>
       <input
-        ref={searchRef} type="search" className="gen-lock-search" value={query} placeholder="Buscar jugador para fijarlo…"
-        aria-label="Buscar jugador para fijarlo" onChange={(e) => setQuery(e.target.value)}
+        ref={searchRef} type="search" className="gen-lock-search" value={query} placeholder={t('generator.locked.searchPlaceholder')}
+        aria-label={t('generator.locked.searchLabel')} onChange={(e) => setQuery(e.target.value)}
       />
       {results.length > 0 && (
-        <ul className="gen-lock-results" aria-label="Resultados de la búsqueda">
+        <ul className="gen-lock-results" aria-label={t('generator.locked.results')}>
           {results.map((p) => {
             const state = lockState(p, locked, range);
             const hint = hintFor(state, range);
@@ -92,8 +95,8 @@ export function LockedPlayers({ index, locked, outside, range, lookups, onChange
               <li key={p.id} className={out ? 'out' : undefined}>
                 <Check on={!out} />
                 <span className="gen-lock-name">{p.name} <b>{p.rating}</b></span>
-                {out && <small>fuera del rango: no se usa</small>}
-                <button type="button" className="gen-x" aria-label={`Quitar a ${p.name} de los fijos`} onClick={() => remove(p)}>
+                {out && <small>{t('generator.locked.unused')}</small>}
+                <button type="button" className="gen-x" aria-label={t('generator.locked.remove', { name: p.name })} onClick={() => remove(p)}>
                   <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" /></svg>
                 </button>
               </li>
@@ -101,10 +104,7 @@ export function LockedPlayers({ index, locked, outside, range, lookups, onChange
           })}
         </ul>
       ) : (
-        <p className="gen-help">
-          Marca hasta {MAX_LOCKED} jugadores para que estén sí o sí en la plantilla. Con fijos, la química 33 deja de ser
-          obligatoria: se busca la máxima posible y, con la misma química, la que más gana.
-        </p>
+        <p className="gen-help">{t('generator.locked.help', { max: MAX_LOCKED })}</p>
       )}
     </div>
   );
