@@ -1,5 +1,7 @@
 import type { StandardEvo } from '../../data/types';
 import type { EvolvedPair } from '../../lib/evo/evoView';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
 
 interface Props {
   evo: StandardEvo;
@@ -11,19 +13,18 @@ interface Props {
 
 /** Inside a "a tu elección" evo: the picked card and the button that saves it, evolved, in "Mis evos". */
 export function EvoAddPanel({ evo, picked, onAdd, isAdded }: Props) {
+  const t = useT();
   const added = picked ? isAdded(picked) : false;
   return (
-    <section className="evo-mine-add panel reveal" aria-label="Añadir a mis evos">
+    <section className="evo-mine-add panel reveal" aria-label={t('evos.add.label')}>
       {picked ? (
-        <p>
-          Carta elegida: <b>{picked.base.name}</b> ({picked.base.rating} → {picked.evolved.rating}) con «{evo.name}».
-        </p>
+        <p><Rich k="evos.add.picked" params={{ name: picked.base.name, from: picked.base.rating, to: picked.evolved.rating, evo: evo.name }} /></p>
       ) : (
-        <p>Elige una carta en la tabla de cartas elegibles (o añade una del ranking) para usarla evolucionada en el generador.</p>
+        <p>{t('evos.add.pick')}</p>
       )}
       {picked && onAdd && (
         <button type="button" className="pl-btn" disabled={added} onClick={() => onAdd(picked)}>
-          {added ? 'Ya está en mis evos' : 'Añadir a mis evos'}
+          {t(added ? 'evos.add.already' : 'evos.add.add')}
         </button>
       )}
     </section>

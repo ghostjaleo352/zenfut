@@ -2,6 +2,8 @@ import { useMemo } from 'react';
 import type { LtmData } from '../../data/types';
 import { costTable } from '../../engine/ltm';
 import { formatPoints } from '../../lib/cards/ltmView';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
 
 interface Props {
   data: LtmData;
@@ -12,21 +14,19 @@ interface Props {
 
 /** The game's points table: cost of each +1 OVR and each card's running total (click a total to jump there). */
 export function LtmCostTable({ data, ratings, onRating }: Props) {
+  const t = useT();
   const rows = useMemo(() => costTable(data), [data]);
   return (
     <section className="ltm-table-panel panel reveal" aria-labelledby="ltm-table-title">
-      <h2 id="ltm-table-title" className="gen-h2">Puntos por cada punto de media</h2>
-      <p className="evo-note">
-        Coste de cada subida y <b>acumulado</b> desde la media inicial de cada carta. Pulsa un acumulado para poner la carta en esa media.
-        En gris, subidas que el juego tiene definidas pero que ninguna de estas cartas usa.
-      </p>
+      <h2 id="ltm-table-title" className="gen-h2">{t('ltm.table.title')}</h2>
+      <p className="evo-note"><Rich k="ltm.table.note" /></p>
       <div className="ltm-table-scroll">
         <table className="ltm-table" aria-labelledby="ltm-table-title">
           <thead>
             <tr>
-              <th scope="col">Subida</th>
-              <th scope="col">Puntos</th>
-              {data.cards.map((c) => <th key={c.id} scope="col">{c.name}<small>acumulado</small></th>)}
+              <th scope="col">{t('ltm.table.step')}</th>
+              <th scope="col">{t('ltm.table.points')}</th>
+              {data.cards.map((c) => <th key={c.id} scope="col">{c.name}<small>{t('ltm.table.total')}</small></th>)}
             </tr>
           </thead>
           <tbody>
@@ -43,7 +43,7 @@ export function LtmCostTable({ data, ratings, onRating }: Props) {
                       <button
                         type="button"
                         aria-pressed={on}
-                        aria-label={`${c.name} a media ${row.to}: ${formatPoints(total)} puntos`}
+                        aria-label={t('ltm.table.cell', { name: c.name, rating: row.to, points: formatPoints(total) })}
                         onClick={() => onRating(c.id, row.to)}
                       >
                         {formatPoints(total)}

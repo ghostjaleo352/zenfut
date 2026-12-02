@@ -1,4 +1,5 @@
 import type { LtmCard, LtmData, LtmStatKey, Player } from '../data/types';
+import { t } from '../lib/i18n';
 
 /**
  * LTM cards [R5/d]: the owner spends points to raise the card one OVR at a time, up to `maxRating`.
@@ -43,13 +44,14 @@ export function upgradeCost(costToNext: Readonly<Record<string, number>>, from: 
 function cardProblems(card: LtmCard, byId: ReadonlyMap<string, Player>): string[] {
   const problems: string[] = [];
   const base = byId.get(card.id);
-  if (!base) problems.push(`${card.name}: no está en la lista de jugadores`);
-  else if (base.rating !== card.startRating) problems.push(`${card.name}: la carta tiene media ${base.rating}, no ${card.startRating}`);
-  if (!(card.startRating < card.maxRating)) problems.push(`${card.name}: rango de media no válido (${card.startRating}–${card.maxRating})`);
+  const name = card.name;
+  if (!base) problems.push(t('ltm.problems.missing', { name }));
+  else if (base.rating !== card.startRating) problems.push(t('ltm.problems.rating', { name, actual: base.rating, expected: card.startRating }));
+  if (!(card.startRating < card.maxRating)) problems.push(t('ltm.problems.range', { name, start: card.startRating, max: card.maxRating }));
   for (let r = card.startRating + 1; r <= card.maxRating; r += 1) {
     const stats = card.statsByRating[r];
-    if (!stats) problems.push(`${card.name}: faltan las stats con media ${r}`);
-    else if (!LTM_STATS.every((k) => isCount(stats[k]))) problems.push(`${card.name}: stats no válidas con media ${r}`);
+    if (!stats) problems.push(t('ltm.problems.stats', { name, rating: r }));
+    else if (!LTM_STATS.every((k) => isCount(stats[k]))) problems.push(t('ltm.problems.badStats', { name, rating: r }));
   }
   return problems;
 }
@@ -59,7 +61,7 @@ export function ltmDataProblems(data: LtmData, byId: ReadonlyMap<string, Player>
   return data.cards.flatMap((card) => {
     const problems = cardProblems(card, byId);
     for (let r = card.startRating; r < card.maxRating; r += 1) {
-      if (!isCount(data.costToNext[r])) problems.push(`${card.name}: falta el coste de ${r} a ${r + 1}`);
+      if (!isCount(data.costToNext[r])) problems.push(t('ltm.problems.cost', { name: card.name, from: r, to: r + 1 }));
     }
     return problems;
   });

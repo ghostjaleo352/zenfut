@@ -1,5 +1,6 @@
 import type { EliteEvo, EvoCondition, EvoData, Player, SbcReward, StandardEvo } from '../../data/types';
 import { eliteStages, evolveCard } from '../../engine/evolutions';
+import { t, type TKey } from '../../lib/i18n';
 
 /** Standard and elite evolutions behind one shape for the page. */
 export interface EvoEntry {
@@ -44,16 +45,16 @@ export const statTotal = (p: Player): number => p.att + p.ctl + p.def;
 
 /** What "most OP" means: all three duel stats together, just one of them, or the best two ("OP Focus"). */
 export type EvoMetric = 'general' | 'att' | 'ctl' | 'def' | 'op';
-export const EVO_METRICS: readonly { key: EvoMetric; label: string; short: string }[] = [
-  { key: 'general', label: 'General', short: 'ATA + CON + DEF' },
-  { key: 'att', label: 'Ataque', short: 'ATA' },
-  { key: 'ctl', label: 'Control', short: 'CON' },
-  { key: 'def', label: 'Defensa', short: 'DEF' },
-  { key: 'op', label: 'OP Focus', short: 'la mejor suma de 2 stats' },
-];
+/** `label` and `short` are read in the interface language each time they are shown. */
+const metric = (key: EvoMetric): { key: EvoMetric; readonly label: string; readonly short: string } => ({
+  key,
+  get label() { return t(`evos.metrics.${key}.label`); },
+  get short() { return t(`evos.metrics.${key}.short`); },
+});
+export const EVO_METRICS: readonly { key: EvoMetric; readonly label: string; readonly short: string }[] =
+  (['general', 'att', 'ctl', 'def', 'op'] as const).map(metric);
 
 type DuelStat = 'att' | 'ctl' | 'def';
-const DUEL_LABEL: Readonly<Record<DuelStat, string>> = { att: 'ATA', ctl: 'CON', def: 'DEF' };
 const DUEL_PAIRS: readonly (readonly [DuelStat, DuelStat])[] = [['att', 'ctl'], ['att', 'def'], ['ctl', 'def']];
 
 /** OP Focus: the two duel stats that add up the most for this card (the pair is chosen per card). */
@@ -62,7 +63,7 @@ export function bestPair(p: Player): BestPair {
   let best: BestPair | null = null;
   for (const stats of DUEL_PAIRS) {
     const sum = p[stats[0]] + p[stats[1]];
-    if (!best || sum > best.sum) best = { stats, sum, label: `${DUEL_LABEL[stats[0]]}+${DUEL_LABEL[stats[1]]}` };
+    if (!best || sum > best.sum) best = { stats, sum, label: `${t(`stats.${stats[0]}`)}+${t(`stats.${stats[1]}`)}` };
   }
   return best as BestPair;
 }
@@ -97,11 +98,13 @@ export function withPicked(top: readonly EvolvedPair[], picked: EvolvedPair | nu
 export interface StatRow { key: string; label: string; before: number; after: number }
 
 type NumericStat = 'rating' | 'PAC' | 'SHO' | 'PAS' | 'DRI' | 'DEF' | 'PHY' | 'att' | 'ctl' | 'def';
-const ROWS: readonly [NumericStat, string][] = [
-  ['rating', 'Media'], ['PAC', 'PAC'], ['SHO', 'SHO'], ['PAS', 'PAS'], ['DRI', 'DRI'], ['DEF', 'DEF'], ['PHY', 'PHY'],
-  ['att', 'Ataque'], ['ctl', 'Control'], ['def', 'Defensa'],
-];
+const ROWS: readonly NumericStat[] = ['rating', 'PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY', 'att', 'ctl', 'def'];
+const ROW_LABEL: Partial<Record<NumericStat, TKey>> = { rating: 'players.rating', att: 'stats.attLong', ctl: 'stats.ctlLong', def: 'stats.defLong' };
 
+/** Every stat before and after, labelled in the interface language (the FC ones keep the game's abbreviation). */
 export function statRows(before: Player, after: Player): StatRow[] {
-  return ROWS.map(([key, label]) => ({ key, label, before: before[key], after: after[key] }));
+  return ROWS.map((key) => {
+    const label = ROW_LABEL[key];
+    return { key, label: label ? t(label) : key, before: before[key], after: after[key] };
+  });
 }

@@ -6,8 +6,9 @@ import { home, players } from './players';
 import { draft, objectives } from './objectives';
 import { sbc } from './sbc';
 import { rewards } from './rewards';
+import { evos, ltm } from './evos';
 
-export const es = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards };
+export const es = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards, ltm, evos };
 
 /** Shape every other language must have (see ../en). */
 export type Messages = typeof es;

@@ -5,6 +5,7 @@ import { evoIconUrl } from '../../lib/cards/assets';
 import { levelLines, requirementChips } from '../../lib/evo/evoBox';
 import { eligibleLabel, eliteSummary, pointsLabel } from '../../lib/evo/evoTiles';
 import type { EvoEntry, EvolvedPair } from '../../lib/evo/evoView';
+import { useT } from '../../lib/i18n/useT';
 
 const TILE_CARD_WIDTH = 184;
 
@@ -25,11 +26,12 @@ function finalPair(entry: EvoEntry, pair: EvolvedPair | undefined, data: DataBun
 }
 
 function Stage({ entry, eligibleCount, pair, data }: { entry: EvoEntry; eligibleCount: number; pair: EvolvedPair | undefined; data: DataBundle }) {
+  const t = useT();
   const { base, final } = finalPair(entry, pair, data);
   if (!final) {
     return (
       <div className="evo-box-stage empty">
-        <p className="evo-box-none">{entry.kind === 'elite' ? 'Cartas no disponibles en los datos actuales' : 'Ninguna carta puede hacer esta evolución ahora'}</p>
+        <p className="evo-box-none">{t(entry.kind === 'elite' ? 'evos.tile.noEliteCards' : 'evos.tile.noneEligible')}</p>
       </div>
     );
   }
@@ -38,7 +40,7 @@ function Stage({ entry, eligibleCount, pair, data }: { entry: EvoEntry; eligible
       <div className="evo-box-stage">
         <Card player={final} style={data.cardStyles[final.cardBg]} width={TILE_CARD_WIDTH} interactive={false} />
       </div>
-      <p className="evo-box-change" title="Carta base y carta final de la evolución">
+      <p className="evo-box-change" title={t('evos.tile.change')}>
         <span className="evo-box-from">{base?.name ?? final.name}</span>
         <b>{base?.rating ?? '?'} <i aria-hidden="true">→</i> <em>{final.rating}</em></b>
       </p>
@@ -50,11 +52,12 @@ function Stage({ entry, eligibleCount, pair, data }: { entry: EvoEntry; eligible
 
 /** One evolution as a big box: name and points, its final card with ATA / CON / DEF, requirements and upgrades per level. */
 export function EvoTile({ entry, eligibleCount, pair, data, onOpen }: Props) {
+  const t = useT();
   const reqs = requirementChips(entry, data.lookups, data.byId);
   const levels = levelLines(entry, data.byId);
   return (
     <div className={`evo-tile evo-box ${entry.kind}`}>
-      <button type="button" className="evo-box-hit" aria-label={`${entry.name}, ${pointsLabel(entry)}. Ver detalles`} onClick={() => onOpen(entry.key)} />
+      <button type="button" className="evo-box-hit" aria-label={t('evos.tile.open', { name: entry.name, points: pointsLabel(entry) })} onClick={() => onOpen(entry.key)} />
       <header className="evo-tile-head">
         {entry.fullChem && (
           <img className="evo-tile-icon" src={evoIconUrl('evos_list_spcial_chem')} alt="" width={20} height={20} onError={(e) => { e.currentTarget.hidden = true; }} />
@@ -64,8 +67,8 @@ export function EvoTile({ entry, eligibleCount, pair, data, onOpen }: Props) {
       </header>
       <Stage entry={entry} eligibleCount={eligibleCount} pair={pair} data={data} />
       {reqs.length > 0 && (
-        <section className="evo-box-sec" aria-label="Requisitos">
-          <h4 className="evo-box-h">Requisitos</h4>
+        <section className="evo-box-sec" aria-label={t('evos.tile.requirements')}>
+          <h4 className="evo-box-h">{t('evos.tile.requirements')}</h4>
           <ul className="evo-box-chips">
             {reqs.map((r) => (
               <li key={`${r.label}-${r.value}`}><span>{r.label}</span> <b>{r.value}</b></li>
@@ -74,12 +77,12 @@ export function EvoTile({ entry, eligibleCount, pair, data, onOpen }: Props) {
         </section>
       )}
       {levels.length > 0 && (
-        <section className="evo-box-sec" aria-label="Mejoras por nivel">
-          <h4 className="evo-box-h">Mejoras por nivel</h4>
+        <section className="evo-box-sec" aria-label={t('evos.tile.levels')}>
+          <h4 className="evo-box-h">{t('evos.tile.levels')}</h4>
           <ol className="evo-box-levels">
             {levels.map((l) => (
               <li key={l.level}>
-                <span className="evo-box-lv"><span className="sr-only">Nivel </span>{l.level}</span>
+                <span className="evo-box-lv"><span className="sr-only">{t('evos.tile.level')}</span>{l.level}</span>
                 <span className="evo-box-parts">{l.parts.join(' · ')}</span>
                 <span className="evo-box-lpts">{l.points}</span>
               </li>

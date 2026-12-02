@@ -7,6 +7,7 @@ import { EligibleCards } from './EligibleCards';
 import { EvoAddPanel } from './EvoAddPanel';
 import { EvoHowToEarn, EvoInfo } from './EvoInfo';
 import { EvoTopCards } from './EvoTopCards';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props {
   entry: EvoEntry;
@@ -24,6 +25,7 @@ interface Props {
 
 /** Full-width detail of one evolution: top cards, add panel (standard), how to earn, info and eligible cards. */
 export function EvoDetail({ entry, list, pickedId, metric, evo, data, backLabel, onBack, onMetric, onPick }: Props) {
+  const t = useT();
   const { key } = entry;
   const top = useMemo(() => topEvolved(entry, list, data.byId, TOP_EVOLVED, metric), [entry, list, data.byId, metric]);
   const pickedCard = pickedId ? list.find((p) => p.id === pickedId) : undefined;
@@ -49,7 +51,7 @@ export function EvoDetail({ entry, list, pickedId, metric, evo, data, backLabel,
           onAdd={evoAdd} isAdded={evoAdded}
         />
       ) : (
-        <div className="gen-warning panel" role="status">Ninguna carta del juego cumple los requisitos de esta evolución.</div>
+        <div className="gen-warning panel" role="status">{t('evos.none')}</div>
       )}
       {entry.standard && <EvoAddPanel evo={entry.standard} picked={pickedPair} onAdd={evoAdd} isAdded={evoAdded} />}
       <div className="evo-layout reveal">
