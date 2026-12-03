@@ -19,6 +19,7 @@ export const home: Messages['home'] = {
 
 export const players: Messages['players'] = {
   title: 'Players',
+  gridLabel: 'Player list',
   count: { one: '<b>{n}</b> card', other: '<b>{n}</b> cards' },
   ofTotal: ' of {total}',
   clearFilters: 'Clear filters',

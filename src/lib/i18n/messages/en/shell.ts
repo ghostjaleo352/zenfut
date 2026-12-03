@@ -44,5 +44,6 @@ export const shell: Messages['shell'] = {
     reload: 'New data · reload',
     updateFailed: 'Could not update: {error}',
     dataDate: 'Data from {date}',
+    fileFailed: 'Could not load {file} ({status})',
   },
 };

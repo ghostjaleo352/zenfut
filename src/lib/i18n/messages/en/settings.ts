@@ -118,6 +118,14 @@ export const settings: Messages['settings'] = {
     shareHint: 'Public link, without your code. Everyone has their own data.',
     shareCopied: 'Web app link copied (without code).',
     shareCopy: 'Copy web app link',
+    saveFailed: 'Could not save the code',
+    errors: {
+      auth: 'The sync code is not valid.',
+      network: 'Offline: it will retry on its own.',
+      rejected: 'The server rejected the data.',
+      server: 'The server is not responding properly: it will retry on its own.',
+      clock: 'This PC’s date and time do not match the server’s: correct them in Windows.',
+    },
     status: {
       off: 'Sync off',
       idle: 'Getting sync ready…',

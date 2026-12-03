@@ -98,7 +98,7 @@ export function PlayersTable({ rows, cardStyles, sort, onSort, selectedId, onOpe
 
   return (
     <div ref={scrollRef} className={`pl-scroll${stale ? ' stale' : ''}`}>
-      <div role="grid" className="pl-grid" aria-label="Lista de jugadores" aria-rowcount={rows.length + 1} aria-colcount={COLUMNS.length}>
+      <div role="grid" className="pl-grid" aria-label={t('players.gridLabel')} aria-rowcount={rows.length + 1} aria-colcount={COLUMNS.length}>
         <div role="row" aria-rowindex={1} className="pl-head" style={{ height: HEADER_HEIGHT }}>
           {COLUMNS.map((col) => <SortHeader key={col.key} col={col} sort={sort} onSort={onSort} />)}
         </div>

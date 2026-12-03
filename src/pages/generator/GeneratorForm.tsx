@@ -43,7 +43,7 @@ export function GeneratorForm({ form, formations, options, ltmCards, lock, run, 
           />
           {ltmCards.length > 0 && (
             <p className="gen-help">
-              Cartas LTM con tu media: {ltmCards.map((p) => `${p.name} ${p.rating}`).join(' · ')}. Se cambian en Cartas LTM.
+              {t('generator.form.ltmCards', { list: ltmCards.map((p) => `${p.name} ${p.rating}`).join(' · ') })}
             </p>
           )}
         </div>

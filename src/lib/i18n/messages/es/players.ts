@@ -18,6 +18,7 @@ export const home = {
 
 export const players = {
   title: 'Jugadores',
+  gridLabel: 'Lista de jugadores',
   count: { one: '<b>{n}</b> carta', other: '<b>{n}</b> cartas' },
   ofTotal: ' de {total}',
   clearFilters: 'Limpiar filtros',

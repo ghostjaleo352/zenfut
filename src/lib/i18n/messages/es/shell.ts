@@ -43,5 +43,6 @@ export const shell = {
     reload: 'Datos nuevos · recargar',
     updateFailed: 'No se pudo actualizar: {error}',
     dataDate: 'Datos del {date}',
+    fileFailed: 'No se pudo cargar {file} ({status})',
   },
 };

@@ -2,6 +2,7 @@ import {
   MAX_CLOCK_SKEW_MS, SYNC_KEYS, SYNC_VERSION, hasItems, parseSyncDoc, reconcile, type SyncDoc, type SyncItem, type SyncItems, type SyncKey,
 } from './syncDoc';
 import { entriesEqual, fromEntries, mergeEntries, toEntries } from './syncMerge';
+import { t } from '../../lib/i18n';
 
 /**
  * Cloud sync engine: pure logic, every side effect injected (storage, network, clock), so it is unit-tested without a
@@ -75,13 +76,8 @@ export const DEFAULT_DEBOUNCE_MS = 1500;
 export const DEFAULT_POLL_MS = 120_000;
 export const DEFAULT_RETRY_MS = 15_000;
 
-const MESSAGES: Record<SyncErrorKind, string> = {
-  auth: 'El código de sincronización no es válido.',
-  network: 'Sin conexión: se reintentará solo.',
-  rejected: 'El servidor ha rechazado los datos.',
-  server: 'El servidor no responde bien: se reintentará solo.',
-  clock: 'La fecha y hora de este equipo no coinciden con las del servidor: corrígelas en Windows.',
-};
+/** What the sync panel says for each kind of error, in the interface language. */
+const errorMessage = (kind: SyncErrorKind): string => t(`settings.sync.errors.${kind}`);
 
 /** Local stamps further ahead of the server's clock than this are pulled back before sending (the server allows 10 min). */
 const STAMP_TOLERANCE_MS = MAX_CLOCK_SKEW_MS / 2;
@@ -280,7 +276,7 @@ export function createCloudSync(options: CloudSyncOptions): CloudSync {
         const kind: SyncErrorKind = err instanceof SyncError ? err.kind : 'network';
         const detail = err instanceof SyncError && kind === 'rejected' && err.message ? ` (${err.message})` : '';
         failures += 1;
-        setState({ status: kind === 'auth' ? 'badcode' : kind === 'network' ? 'offline' : 'error', error: MESSAGES[kind] + detail });
+        setState({ status: kind === 'auth' ? 'badcode' : kind === 'network' ? 'offline' : 'error', error: errorMessage(kind) + detail });
         schedule(Math.min(retryMs * 2 ** (failures - 1), pollMs));
       }
     } while (again);

@@ -18,6 +18,8 @@ export const generator = {
     },
     formation: 'Formación',
     autoFormation: 'Mejor formación (automática)',
+    formationHelp: 'Se prueban las {n} formaciones y se queda la que más partidos gana.',
+    ltmCards: 'Cartas LTM con tu media: {list}. Se cambian en Cartas LTM.',
     formationPreview: 'Vista previa de la formación {name}',
   },
   bonus: {
@@ -86,6 +88,7 @@ export const generator = {
     searchLabel: 'Buscar jugador para fijarlo',
     results: 'Resultados de la búsqueda',
     unused: 'fuera del rango: no se usa',
+    noMatch: 'Ningún jugador con «{query}».',
     remove: 'Quitar a {name} de los fijos',
     help: 'Marca hasta {max} jugadores para que estén sí o sí en la plantilla. Con fijos, la química 33 deja de ser obligatoria: se busca la máxima posible y, con la misma química, la que más gana.',
   },
@@ -96,6 +99,7 @@ export const generator = {
     run: 'Generar plantilla',
     progress: 'Progreso de la generación',
     stopped: 'El generador se detuvo de forma inesperada.',
+    failed: 'No se pudo generar la plantilla: {error}',
   },
   results: {
     failTitle: 'No se pudo generar una plantilla',
@@ -126,6 +130,7 @@ export const generator = {
   slot: {
     reserve: 'Carta 11 (relleno): la más floja, no hace falta en los 10 duelos; guárdala para el final. ',
     locked: 'Jugador fijo. ',
+    card11: 'Carta 11',
     label: '{reserve}{locked}Química {chem} de 3. Valores en duelo: ataque {att}, control {ctl}, defensa {def}.',
   },
   /** The optimizer (engine/optimizer*.ts) writes these in Spanish, also into the precomputed squads: see lib/generator/engineText.ts. */
@@ -147,6 +152,7 @@ export const generator = {
     noCardFor: 'Ninguna carta con valoración {min}–{max} puede jugar de {slot}.',
     noLockedSquad: 'No se pudo completar la plantilla alrededor de tus jugadores fijos.',
     noSquad: 'No existe ninguna plantilla con química 33 que cumpla la formación y el rango de valoración.',
+    notStarted: 'El cálculo no se inició.',
   },
   missing: {
     note: 'El generador, los Fatal automáticos, las sustituciones y los packs <b>no usan</b> estas cartas. Los SBC sí las siguen usando. También puedes marcar una carta desde el campo con «No la tengo».',

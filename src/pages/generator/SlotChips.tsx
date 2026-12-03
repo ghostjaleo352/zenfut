@@ -20,7 +20,7 @@ export function SlotChips({ chem, card, locked = false, duel11 = false }: Props)
   const label = t('generator.slot.label', { reserve, locked: locked ? t('generator.slot.locked') : '', chem: chem.chem, att: card.att, ctl: card.ctl, def: card.def });
   return (
     <div className={`gen-chips${locked ? ' locked' : ''}${duel11 ? ' duel11' : ''}`} role="group" aria-label={label} title={label}>
-      {duel11 && <span className="gen-duel11" aria-hidden="true">Carta 11</span>}
+      {duel11 && <span className="gen-duel11" aria-hidden="true">{t('generator.slot.card11')}</span>}
       {locked && (
         <span className="gen-check on" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5" /></svg></span>
       )}

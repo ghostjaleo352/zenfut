@@ -56,7 +56,7 @@ export function FormationPicker({ formations, value, onChange }: Props) {
         {selected ? <FormationDots formation={selected} /> : <span className="gen-auto" aria-hidden="true">AUTO</span>}
       </div>
       {!selected && (
-        <p id={helpId} className="gen-help">Se prueban las {formations.length} formaciones y se queda la que más partidos gana.</p>
+        <p id={helpId} className="gen-help">{t('generator.form.formationHelp', { n: formations.length })}</p>
       )}
     </div>
   );

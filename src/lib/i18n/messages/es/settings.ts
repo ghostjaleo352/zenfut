@@ -118,6 +118,14 @@ export const settings = {
     shareHint: 'Enlace público, sin tu código. Cada persona tiene sus propios datos.',
     shareCopied: 'Enlace de la web copiado (sin código).',
     shareCopy: 'Copiar enlace de la web',
+    saveFailed: 'No se pudo guardar el código',
+    errors: {
+      auth: 'El código de sincronización no es válido.',
+      network: 'Sin conexión: se reintentará solo.',
+      rejected: 'El servidor ha rechazado los datos.',
+      server: 'El servidor no responde bien: se reintentará solo.',
+      clock: 'La fecha y hora de este equipo no coinciden con las del servidor: corrígelas en Windows.',
+    },
     status: {
       off: 'Sincronización desactivada',
       idle: 'Preparando la sincronización…',

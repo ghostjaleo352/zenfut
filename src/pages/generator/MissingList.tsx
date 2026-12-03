@@ -51,7 +51,7 @@ export function MissingList({ ids, byId, cardStyles, onRemove, onClear }: Props)
           </ul>
           {shown < cards.length && (
             <button type="button" className="mc-more" onClick={() => setShown((n) => n + LIST_PAGE)}>
-              Mostrar más <small>({cards.length - shown} restantes)</small>
+              {t('generator.missing.more')} <small>{t('generator.missing.left', { n: cards.length - shown })}</small>
             </button>
           )}
         </>

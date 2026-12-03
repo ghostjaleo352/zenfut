@@ -19,6 +19,8 @@ export const generator: Messages['generator'] = {
     },
     formation: 'Formation',
     autoFormation: 'Best formation (automatic)',
+    formationHelp: 'All {n} formations are tried and the one that wins the most matches is kept.',
+    ltmCards: 'LTM cards at your rating: {list}. Change them in LTM cards.',
     formationPreview: 'Preview of the {name} formation',
   },
   bonus: {
@@ -86,6 +88,7 @@ export const generator: Messages['generator'] = {
     searchLabel: 'Search a player to lock',
     results: 'Search results',
     unused: 'outside the range: not used',
+    noMatch: 'No player with “{query}”.',
     remove: 'Unlock {name}',
     help: 'Lock up to {max} players so they are in the squad no matter what. With locked players 33 chemistry is no longer required: it looks for the highest possible and, at the same chemistry, the one that wins the most.',
   },
@@ -96,6 +99,7 @@ export const generator: Messages['generator'] = {
     run: 'Generate squad',
     progress: 'Generation progress',
     stopped: 'The generator stopped unexpectedly.',
+    failed: 'The squad could not be generated: {error}',
   },
   results: {
     failTitle: 'No squad could be generated',
@@ -126,6 +130,7 @@ export const generator: Messages['generator'] = {
   slot: {
     reserve: 'Card 11 (filler): the weakest, not needed in the 10 duels; keep it for the end. ',
     locked: 'Locked player. ',
+    card11: 'Card 11',
     label: '{reserve}{locked}Chemistry {chem} of 3. Duel values: attack {att}, control {ctl}, defence {def}.',
   },
   engine: {
@@ -146,6 +151,7 @@ export const generator: Messages['generator'] = {
     noCardFor: 'No card rated {min}–{max} can play {slot}.',
     noLockedSquad: 'The squad could not be completed around your locked players.',
     noSquad: 'No 33-chemistry squad meets the formation and the rating range.',
+    notStarted: 'The calculation did not start.',
   },
   missing: {
     note: 'The generator, the automatic Fatal squads, the replacements and the packs <b>do not use</b> these cards. SBCs still do. You can also mark a card from the pitch with “Don’t have it”.',

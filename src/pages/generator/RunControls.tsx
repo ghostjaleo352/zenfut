@@ -45,7 +45,7 @@ export function RunControls({ status, progress, error, onRun, onCancel, hasLocks
           </div>
         </div>
       )}
-      {error && <p className="gen-error" role="alert">No se pudo generar la plantilla: {error}</p>}
+      {error && <p className="gen-error" role="alert">{t('generator.run.failed', { error: engineLabel(error) })}</p>}
     </div>
   );
 }

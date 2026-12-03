@@ -25,7 +25,7 @@ function buildRules(): readonly Rule[] {
   const simple: TKey[] = [
     'generator.engine.rivals', 'generator.engine.tryFormations', 'generator.engine.prepare', 'generator.engine.optimizeFormations',
     'generator.engine.optimize', 'generator.engine.done', 'generator.engine.noFormation', 'generator.engine.noLockedSquad',
-    'generator.engine.noSquad',
+    'generator.engine.noSquad', 'generator.engine.notStarted',
   ];
   return [
     ...simple.map((key): Rule => [exact(key), fixed(key)]),

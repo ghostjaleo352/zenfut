@@ -85,7 +85,7 @@ export function LockedPlayers({ index, locked, outside, range, lookups, onChange
         </ul>
       )}
       {query.trim().length >= 2 && results.length === 0 && (
-        <p className="gen-help" role="status">Ningún jugador con «{query.trim()}».</p>
+        <p className="gen-help" role="status">{t('generator.locked.noMatch', { query: query.trim() })}</p>
       )}
       {locked.length > 0 ? (
         <ul className="gen-locked" aria-labelledby={labelId}>
