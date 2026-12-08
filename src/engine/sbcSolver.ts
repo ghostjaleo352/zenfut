@@ -93,7 +93,12 @@ const CHEM_KINDS: readonly Kind[] = ['league', 'club', 'nation'];
 
 interface Index { slots: string[]; all: Player[]; bySlot: Player[][]; cache: Map<string, Player[]> }
 
-const byRating = (a: Player, b: Player) => a.rating - b.rating || cardCost(a) - cardCost(b) || (a.id < b.id ? -1 : 1);
+/** Base Icon / Hero cards are not seasonal releases: they never count as old or new specials. */
+const BASE_LEGENDS: ReadonlySet<string> = new Set(['icon', 'hero']);
+/** How recent a special card is (its release day in the game, higher = newer); 0 for plain and base Icon / Hero cards. */
+export const specialAge = (p: Player): number => (isSpecialCard(p) && !BASE_LEGENDS.has(p.color) ? (p.date ?? 0) + 1 : 0);
+
+const byRating = (a: Player, b: Player) => a.rating - b.rating || cardCost(a) - cardCost(b) || specialAge(a) - specialAge(b) || (a.id < b.id ? -1 : 1);
 
 function buildIndex(pool: readonly Player[], slots: readonly string[], chem: boolean): Index {
   const all = [...pool].sort(byRating);
@@ -353,11 +358,13 @@ const toSolution = (slots: readonly string[], squad: Squad, kind: SolutionKind, 
 
 /**
  * Order of the squads of an option: the lowest team rating, then the lowest total card cost (balanced squads, special cards
- * as low as possible, see sbcModel `cardCost`), then the lowest top card (fewer peaks).
+ * as low as possible, see sbcModel `cardCost`), then the lowest top card (fewer peaks), then the oldest special cards
+ * (user's decision 08-12-2026: between equal options, spend the specials that came out first; base Icons and Heroes aside).
  */
 const COST_PRECISION = 1000;
-const lowKey = (e: { squad: Squad; cost: number }): [number, number, number] => [
+const lowKey = (e: { squad: Squad; cost: number }): [number, number, number, number] => [
   teamRating(e.squad.map((p) => p.rating)), Math.round(e.cost * COST_PRECISION), Math.max(...e.squad.map((p) => p.rating)),
+  e.squad.reduce((n, p) => n + specialAge(p), 0),
 ];
 const compareKeys = (a: readonly number[], b: readonly number[]): number => {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return a[i] - b[i];
