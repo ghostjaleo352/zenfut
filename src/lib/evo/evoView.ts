@@ -14,12 +14,15 @@ export interface EvoEntry {
   elite: EliteEvo | null;
 }
 
+/** Newest first: the game numbers new evolutions upwards (user's decision 08-12-2026: newest to oldest in every tab). */
+const newestFirst = <T extends { id: number }>(list: readonly T[]): T[] => [...list].sort((a, b) => b.id - a.id);
+
 export function evoEntries(data: EvoData): EvoEntry[] {
-  const standard = data.standard.map((e): EvoEntry => ({
+  const standard = newestFirst(data.standard).map((e): EvoEntry => ({
     key: `s${e.id}`, kind: 'standard', name: e.name, points: e.points, conditions: e.conditions, rewards: e.rewards,
     fullChem: e.fullChem, standard: e, elite: null,
   }));
-  const elite = data.elite.map((e): EvoEntry => ({
+  const elite = newestFirst(data.elite).map((e): EvoEntry => ({
     key: `e${e.id}`, kind: 'elite', name: e.name, points: e.points, conditions: e.conditions, rewards: e.rewards,
     fullChem: false, standard: null, elite: e,
   }));

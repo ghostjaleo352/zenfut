@@ -1,4 +1,6 @@
 import { Card } from '../../components/Card';
+import { StatTriplet } from '../../components/StatTriplet';
+import '../../styles/packs.css';
 import type { DataBundle } from '../../data/types';
 import { choiceEvo, evolvedCardFor, type EvoChoice, type EvoChoices } from '../../lib/evo/evoChoices';
 
@@ -27,6 +29,7 @@ function MyCard({ choice, data, onRemove, onOpenEvo }: CardProps) {
         <p className="evo-mine-stale">Carta no disponible en los datos actuales ({choice.cardId}).</p>
       )}
       <p className="evo-mine-name">{card?.name ?? choice.cardId}</p>
+      {card && <StatTriplet att={card.att} ctl={card.ctl} def={card.def} />}
       {live ? (
         <button type="button" className="evo-mine-link" onClick={() => onOpenEvo(choice.evoId)}>{evoName}</button>
       ) : (
@@ -36,6 +39,10 @@ function MyCard({ choice, data, onRemove, onOpenEvo }: CardProps) {
     </li>
   );
 }
+
+/** Newest first: the newest evolution, then the card added last (the list is kept in the order the cards were added). */
+const newestFirst = (choices: readonly EvoChoice[]): EvoChoice[] =>
+  choices.map((c, i) => ({ c, i })).sort((a, b) => b.c.evoId - a.c.evoId || b.i - a.i).map(({ c }) => c);
 
 /** "Mis evos" tab: the evolved cards the user owns (all levels done). The generators use them besides the originals. */
 export function MyEvoCards({ evo, data, onBrowse, onOpenEvo }: Props) {
@@ -55,7 +62,7 @@ export function MyEvoCards({ evo, data, onBrowse, onOpenEvo }: Props) {
     <section className="evo-mine panel reveal">
       <p className="evo-mine-note">El generador las usa además de las originales (nunca las dos a la vez en una plantilla).</p>
       <ul className="evo-mine-list">
-        {evo.choices.map((c) => (
+        {newestFirst(evo.choices).map((c) => (
           <MyCard key={`${c.evoId}:${c.cardId}`} choice={c} data={data} onRemove={() => evo.remove(c)} onOpenEvo={onOpenEvo} />
         ))}
       </ul>
