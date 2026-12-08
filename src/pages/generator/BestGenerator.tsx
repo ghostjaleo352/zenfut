@@ -5,17 +5,13 @@ import { scrollMainTop } from '../../components/MobileBack';
 import { DotsLoader } from '../../components/popart/PopLoaders';
 import '../../styles/popart.css';
 import type { DataBundle } from '../../data/types';
-import { bestSquadsKey, chooseBest, resolveBest } from '../../engine/bestFile';
 import type { FatalMode } from '../../engine/fatal';
 import { FATAL_MODES } from '../../engine/fatalSquads';
 import { useEscapeBack } from '../../hooks/useEscapeBack';
 import { uploadSquads } from '../../lib/squads/squadsCloud';
 import { BestPlantillaView } from './BestPlantilla';
-import { bestProgressNotice } from './bestText';
-import { useBestCandidates } from './useBestCandidates';
-import { usePersonalBestFloor } from './usePersonalBestFloor';
+import { bestKeyFor, useBestShown } from './bestTracker';
 import { FatalGrid } from './FatalGrid';
-import { baseKeyOf } from './fatalSquadsService';
 import '../../styles/evoTiles.css';
 import '../../styles/best.css';
 
@@ -26,34 +22,27 @@ const NO_MINE: readonly boolean[] = [];
 const MODE_TITLE: Record<FatalMode, string> = { sim: 'Fatal Sim', myclub: 'My Club' };
 
 /**
- * "Best": the best squad possible for each of the week's 14 plantillas (7 Sim + 7 My Club) with every card of the game,
- * LTM at their max and evos at their last level. Computed ahead of time (data/fatal_best.json), never here, and it
- * ignores the user's cards. A tile opens a read-only detail.
+ * "Best": the best squad possible for each of the week's 14 plantillas (7 Sim + 7 My Club) with every card of the game and
+ * LTM at their max (no evos). Computed ahead of time (data/fatal_best.json), never here, and it ignores the user's cards.
+ * Only a complete set is shown: while a new day's set is computed the previous one stays (the page header says so).
+ * A tile opens a read-only detail.
  */
 export function BestGenerator({ data }: Props) {
-  const key = useMemo(() => bestSquadsKey(baseKeyOf(data), data.evos, data.ltm), [data]);
-  const best = useMemo(
-    () => resolveBest(data.fatalBest, key, data.fatal, data.byId, data.formations),
-    [data.fatalBest, key, data.fatal, data.byId, data.formations],
-  );
-  const candidates = useBestCandidates(key, best.status !== 'ready');
-  const shown = useMemo(
-    () => chooseBest(best, candidates, key, data.fatal, data.byId, data.formations),
-    [best, candidates, key, data.fatal, data.byId, data.formations],
-  );
-  // Desktop: this week's Best, once it exists, also goes to the cloud (the phone may not have it yet; the main process throttles).
+  const key = useMemo(() => bestKeyFor(data), [data]);
+  const shown = useBestShown();
+  const complete = shown?.complete ?? null;
+  // Desktop: this data's Best, once it exists, also goes to the cloud (the phone may not have it yet; the main process throttles).
   useEffect(() => {
-    if (best.status === 'ready') uploadSquads('best', key, data.fatalBest, false);
-  }, [best.status, key, data.fatalBest]);
+    if (complete) uploadSquads('best', key, complete, false);
+  }, [complete, key]);
   const [open, setOpen] = useState<Open | null>(null);
   const show = useCallback((mode: FatalMode, index: number) => { setOpen({ mode, index }); scrollMainTop(); }, []);
   const close = useCallback(() => { setOpen(null); scrollMainTop(); }, []);
   const detailRef = useRef<HTMLDivElement>(null);
   const askingToLeave = useEscapeBack(open !== null, close, detailRef);
 
-  // Never below a squad the user already has with no evolved card (engine/bestPersonalFloor.ts).
-  const floored = usePersonalBestFloor(data, shown);
-  const { squads, tags, progress } = floored;
+  const squads = shown?.squads ?? null;
+  const tags = shown?.tags ?? null;
   if (open && squads && tags) {
     const plantilla = data.fatal[open.mode].plantillas[open.index];
     const result = squads[open.mode][open.index];
@@ -75,27 +64,16 @@ export function BestGenerator({ data }: Props) {
         Las mejores plantillas posibles con todas las cartas del juego y las LTM a su media máxima (sin evos).
         No tienen en cuenta tus cartas.
       </p>
-      {shown.status === 'old' && (
+      {shown?.status === 'old' && (
         <p className="fg-status warn best-note" role="status">
-          De la semana anterior: las de esta semana se calculan con la actualización diaria de datos y aparecerán aquí al terminar.
+          Son las del día anterior: las nuevas se están calculando y aparecerán todas a la vez cuando estén listas.
         </p>
       )}
-      {shown.status === 'missing' && (
+      {shown?.status === 'missing' && (
         <div className="gen-empty panel" role="status">
           <DotsLoader size={88} />
-          <h2 className="gen-h2">Aún no hay plantillas Best de esta semana</h2>
-          <p>Se calculan con la actualización diaria de datos (puede tardar un buen rato). Vuelve más tarde.</p>
-        </div>
-      )}
-      {progress && (
-        <div className="fg-status" role="status">
-          <p>{bestProgressNotice(progress.done, progress.total, progress.computing)}</p>
-          <div
-            className="sbc-progress" role="progressbar" aria-label="Progreso de las plantillas Best" aria-valuemin={0} aria-valuemax={100}
-            aria-valuenow={Math.round((progress.done / progress.total) * 100)}
-          >
-            <span style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }} />
-          </div>
+          <h2 className="gen-h2">Calculando las plantillas Best de esta semana</h2>
+          <p>Aparecerán todas a la vez cuando estén listas. Arriba a la derecha ves cuánto falta.</p>
         </div>
       )}
       {squads && (
@@ -104,7 +82,7 @@ export function BestGenerator({ data }: Props) {
           {FATAL_MODES.map((mode) => (
             <section key={mode} className="best-section" aria-labelledby={`best-${mode}`}>
               <h2 id={`best-${mode}`} className="sr-only">{MODE_TITLE[mode]}: {data.fatal[mode].plantillas.length} plantillas</h2>
-              <FatalGrid mode={mode} squads={squads} mine={NO_MINE} data={data} onOpen={(index) => show(mode, index)} pendingLabel={progress?.computing === false ? 'Pendiente' : undefined} scope="best" />
+              <FatalGrid mode={mode} squads={squads} mine={NO_MINE} data={data} onOpen={(index) => show(mode, index)} scope="best" />
             </section>
           ))}
         </div>

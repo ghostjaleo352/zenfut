@@ -1,0 +1,42 @@
+/** Pure helpers of the "recalculating" badge of the generator (Best and Fatal squads of a new day). */
+
+const MINUTE_MS = 60_000;
+const HOUR_MIN = 60;
+
+export interface RunProgress {
+  done: number;
+  total: number;
+  /** When this run began (ms) and how many plantillas were already done then; null = unknown. */
+  startedAt: number | null;
+  startDone: number | null;
+}
+
+/**
+ * Estimated time left (ms) at this run's pace: the time spent per plantilla finished in this run, times the ones left.
+ * Null until this run has finished one (no pace yet); 0 once all are done.
+ */
+export function remainingMs(p: RunProgress, now: number): number | null {
+  const left = Math.max(0, p.total - p.done);
+  if (left === 0) return 0;
+  if (p.startedAt === null) return null;
+  const doneHere = p.done - (p.startDone ?? 0);
+  if (doneHere <= 0) return null;
+  return Math.round(((now - p.startedAt) / doneHere) * left);
+}
+
+/** "faltan ~12 min" / "faltan ~1 h 35 min" / "menos de 1 min"; unknown → "calculando el tiempo restante…". */
+export function etaText(ms: number | null): string {
+  if (ms === null) return 'calculando el tiempo restante…';
+  if (ms < MINUTE_MS) return 'menos de 1 min';
+  const minutes = Math.round(ms / MINUTE_MS);
+  if (minutes < HOUR_MIN) return `faltan ~${minutes} min`;
+  return `faltan ~${Math.floor(minutes / HOUR_MIN)} h ${minutes % HOUR_MIN} min`;
+}
+
+const two = (n: number): string => String(n).padStart(2, '0');
+
+/** The day as the badge names it: dd/mm/yy (local time). */
+export function recalcDay(at: number): string {
+  const d = new Date(at);
+  return `${two(d.getDate())}/${two(d.getMonth() + 1)}/${two(d.getFullYear() % 100)}`;
+}

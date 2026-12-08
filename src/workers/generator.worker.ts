@@ -2,6 +2,7 @@ import { planFatalSquads, type FatalSquadEntry, type FatalSquadsFile } from '../
 import { serveSquadTask } from '../engine/parallelSquads';
 import type { SquadPlan } from '../engine/squadPlan';
 import { generate } from '../engine/optimizer';
+import { bestFieldableLookup } from '../engine/bestFloor';
 import type { WorkerMessage, WorkerRequest } from './generatorProtocol';
 
 /** Minimal typing of the dedicated worker scope (the project only loads the DOM lib). */
@@ -23,8 +24,11 @@ scope.addEventListener('message', (event) => {
       });
       scope.postMessage({ type: 'result', result });
     } else if (request.type === 'initFatal') {
-      fatalPlan = planFatalSquads(request.players, request.formations, request.fatal, request.ltm, {
-        evoCards: request.evoCards, missingIds: request.missingIds, baseKey: request.baseKey, defaults: request.defaults,
+      const { players, formations, fatal, ltm = null, evoCards = [], missingIds = [] } = request;
+      const byId = new Map(players.map((p) => [p.id, p]));
+      const bestFieldable = bestFieldableLookup(request.best, request.bestKey, fatal, byId, formations, ltm, evoCards, missingIds);
+      fatalPlan = planFatalSquads(players, formations, fatal, ltm, {
+        evoCards, missingIds, baseKey: request.baseKey, defaults: request.defaults, bestFieldable,
       });
     } else if (request.type === 'poolTask') {
       if (!fatalPlan) throw new Error('El cálculo no se inició.');

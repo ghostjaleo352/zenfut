@@ -1,4 +1,6 @@
 import { rowsToPlayers } from '../data/store';
+import { bestSquadsKey } from '../engine/bestFile';
+import { bestFieldableLookup } from '../engine/bestFloor';
 import type { EvoData, LtmData } from '../data/types';
 import {
   computeFatalSquads, fatalSquadsKey, planFatalSquads, userCardsSignature, withLtmKey, type FatalSquadEntry, type FatalSquadsFile, type LtmChoice,
@@ -24,6 +26,8 @@ export interface PersonalFatalJob extends FatalSquadsJob {
   defaults?: unknown;
   /** A partial file of the same key from an earlier run. */
   resume?: unknown;
+  /** The Best file of these data: the squads start from the Best squads the user can field (complete files only). */
+  best?: unknown;
 }
 
 const toText = (value: unknown): string | null => (value === undefined ? null : JSON.stringify(value));
@@ -34,7 +38,9 @@ function inputsOf(job: PersonalFatalJob) {
   const byId = new Map(players.map((p) => [p.id, p]));
   const evoCards = resolveEvoCards(parseStoredEvoChoices(toText(job.userData.evoChoices)), job.evos, byId);
   const missingIds = parseStoredMissing(toText(job.userData.missingCards));
-  return { players, choice, evoCards, missingIds, sig: userCardsSignature(choice, evoCards, missingIds) };
+  const bestKey = bestSquadsKey(fatalSquadsKey(players, job.fatal), job.evos, job.ltm);
+  const bestFieldable = bestFieldableLookup(job.best, bestKey, job.fatal, byId, job.formations, choice, evoCards, missingIds);
+  return { players, choice, evoCards, missingIds, bestFieldable, sig: userCardsSignature(choice, evoCards, missingIds) };
 }
 
 /** The key the personalized file must carry, or null when the user has no cards that change the pool (nothing to precompute). */
@@ -47,14 +53,14 @@ export function planPersonalFatal(job: PersonalFatalJob): { key: string } | null
 export function computePersonalFatal(
   job: PersonalFatalJob, onEntry?: (mode: FatalMode, index: number, entry: FatalSquadEntry) => void,
 ): FatalSquadsFile {
-  const { players, choice, evoCards, missingIds } = inputsOf(job);
+  const { players, choice, evoCards, missingIds, bestFieldable } = inputsOf(job);
   return computeFatalSquads(players, job.formations, job.fatal, undefined, choice, {
-    evoCards, missingIds, defaults: job.defaults, resume: job.resume, onEntry,
+    evoCards, missingIds, defaults: job.defaults, resume: job.resume, onEntry, bestFieldable,
   });
 }
 
 /** The plan of the personalized squads (resume / defaults of the job decide which plantillas are already known). */
 export function planPersonalFatalJob(job: PersonalFatalJob): SquadPlan<FatalSquadEntry, FatalSquadsFile> {
-  const { players, choice, evoCards, missingIds } = inputsOf(job);
-  return planFatalSquads(players, job.formations, job.fatal, choice, { evoCards, missingIds, defaults: job.defaults, resume: job.resume });
+  const { players, choice, evoCards, missingIds, bestFieldable } = inputsOf(job);
+  return planFatalSquads(players, job.formations, job.fatal, choice, { evoCards, missingIds, defaults: job.defaults, resume: job.resume, bestFieldable });
 }

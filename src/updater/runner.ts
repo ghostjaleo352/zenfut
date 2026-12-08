@@ -60,6 +60,7 @@ export interface RunnerIO {
 }
 
 const FATAL_SQUADS_FILE = 'fatal_squads.json';
+const BEST_FILE = 'fatal_best.json';
 const FIRST_SEEN_FILE = 'first_seen.json';
 const SBC_SOLUTIONS_FILE = 'sbc_solutions.json';
 /** first_seen.json entries older than this are dropped (the home screen only needs the last 7 days). */
@@ -344,9 +345,23 @@ export async function completeFatalSquads(io: RunnerIO): Promise<FatalCompletion
  * Without this a local update (no GitHub package) left the new version without any solution. Nothing to carry: no file.
  */
 export async function carrySbcSolutions(io: RunnerIO, dir: string, inUse: string | null): Promise<void> {
-  const inUseFile = inUse ? await io.store.readJson(`versions/${inUse}/${SBC_SOLUTIONS_FILE}`) : null;
-  const file = inUseFile ?? (await tryRead(() => io.bundled.readJson(SBC_SOLUTIONS_FILE)));
-  if (file && typeof file === 'object') await io.store.writeJson(`${dir}/${SBC_SOLUTIONS_FILE}`, file);
+  await carryForward(io, dir, inUse, SBC_SOLUTIONS_FILE);
+}
+
+/**
+ * The Best squads a new data version starts with: the complete set of the update in use (else the installed one). It
+ * carries the previous key, so the app shows it as the previous day's set while the new one is computed (user's decision
+ * 08-12-2026: keep yesterday's squads until all of today's are ready); the Best precompute then writes the new file over it.
+ */
+export async function carryBestSquads(io: RunnerIO, dir: string, inUse: string | null): Promise<void> {
+  await carryForward(io, dir, inUse, BEST_FILE);
+}
+
+/** Copies `name` from the update in use (else the installed data) into `dir`; nothing to carry, no file. */
+async function carryForward(io: RunnerIO, dir: string, inUse: string | null, name: string): Promise<void> {
+  const inUseFile = inUse ? await io.store.readJson(`versions/${inUse}/${name}`) : null;
+  const file = inUseFile ?? (await tryRead(() => io.bundled.readJson(name)));
+  if (file && typeof file === 'object') await io.store.writeJson(`${dir}/${name}`, file);
 }
 
 /** Reads a first_seen.json map; anything that is not a map of id -> string is ignored. */
@@ -475,6 +490,7 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
       await io.store.writeJson(`versions/${current}/meta.json`, { ...meta, update: { configId: latest.id, builtAt: io.now().toISOString() } });
       await saveFirstSeen(io, `versions/${current}`, result.bundle, active ? state.current : null);
       await carrySbcSolutions(io, `versions/${current}`, active ? state.current : null);
+      await carryBestSquads(io, `versions/${current}`, active ? state.current : null);
       const reused = await reuseFatalSquads(io, `versions/${current}`, result.bundle, active ? state.current : null);
       fatalPending = !reused && io.computeFatalSquads !== undefined;
     }

@@ -25,7 +25,7 @@ export interface BestSquadsFile {
  * The file with the plantillas done so far (null = not done yet): the work saved between two runs. `updatedAt` (ms) is
  * written by the precompute into the local copy only: it says when the work last moved (never part of the cloud document).
  */
-export interface PartialBestFile { version: number; bestVersion: number; key: string; sim: (BestEntry | null)[]; myclub: (BestEntry | null)[]; updatedAt?: number }
+export interface PartialBestFile { version: number; bestVersion: number; key: string; sim: (BestEntry | null)[]; myclub: (BestEntry | null)[]; updatedAt?: number; startedAt?: number }
 
 /** Tags per plantilla: card id to why it is special. */
 export type BestTags = Record<FatalMode, Map<string, BestTag>[]>;
@@ -132,42 +132,59 @@ export function readPartialBestSlots(file: PartialBestFile, byId: ReadonlyMap<st
 
 /** A file that may hold Best squads (the update folder's partial copy, or what the cloud has) and whether its author is still computing. */
 export interface BestCandidate { file: unknown; computing: boolean }
-/** What the Best tab shows: this week's complete set, last week's, the plantillas done so far, or nothing. */
+/** How far the Best squads of the data in use are: plantillas done, whether somebody is computing them now, and when it started / last moved (ms). */
+export interface BestProgress {
+  done: number; total: number; computing: boolean; startedAt: number | null; updatedAt: number | null;
+  /** Plantillas already done when the run of `startedAt` began (resumed work): the rate only counts this run's. */
+  startDone: number | null;
+}
+
+/**
+ * What the Best tab shows. Never a partial set (user's decision 08-12-2026: no squads appearing one by one and replacing
+ * each other): this data's complete set ('ready'), or the previous complete set ('old') / nothing ('missing') while this
+ * data's set is computed, with its progress.
+ */
 export interface BestShown {
-  status: BestStatus | 'partial';
-  /** Per plantilla; null = "Generando…". Null as a whole = nothing to show. */
+  status: BestStatus;
   squads: SlotSquads | null;
   tags: BestTags | null;
-  /** Only while `status` is 'partial': how many are done and whether somebody is computing the rest right now. */
-  progress: { done: number; total: number; computing: boolean } | null;
+  /** Null when `status` is 'ready'; otherwise how far this data's Best squads are. */
+  progress: BestProgress | null;
+  /** The complete Best file of this key as read (the Fatal squads start from it); null until it exists. */
+  complete: unknown;
 }
 
 const slotCount = (f: PartialBestFile): number => f.sim.length + f.myclub.length;
 const doneSlots = (f: PartialBestFile): number => f.sim.concat(f.myclub).filter((e) => e !== null).length;
+const stamp = (file: unknown, field: 'startedAt' | 'updatedAt' | 'startDone'): number | null => {
+  const at = (file as Record<string, unknown> | null)?.[field];
+  return typeof at === 'number' && Number.isFinite(at) ? at : null;
+};
 
 /**
- * Picks what to show from the shipped file and the extra candidates (cloud / update-folder partial): a complete file of this
- * key wins, then the candidate with most plantillas done (a partial of this key is shown as soon as one plantilla is done,
- * or while its author is computing), then last week's file, then nothing.
+ * Picks what to show from the shipped file and the extra candidates (cloud / update-folder files): a complete file of this
+ * key wins; otherwise the shipped set when it is the previous one of this week ('old') or nothing ('missing'), plus the
+ * progress of the candidate with most plantillas done (0 done when nobody has started).
  */
 export function chooseBest(
-  shipped: BestState, candidates: readonly BestCandidate[], key: string, fatal: FatalData,
+  shippedFile: unknown, candidates: readonly BestCandidate[], key: string, fatal: FatalData,
   byId: ReadonlyMap<string, Player>, formations: readonly Formation[],
 ): BestShown {
-  const ready = (state: BestState): BestShown | null =>
-    state.status === 'ready' && state.view ? { status: 'ready', squads: state.view.squads, tags: state.view.tags, progress: null } : null;
-  const complete = ready(shipped) ?? candidates.map((c) => ready(resolveBest(c.file, key, fatal, byId, formations))).find((s) => s !== null);
-  if (complete) return complete;
-
-  let best: { file: PartialBestFile; computing: boolean } | null = null;
+  const shipped = resolveBest(shippedFile, key, fatal, byId, formations);
+  const files = [{ file: shippedFile, state: shipped }, ...candidates.map((c) => ({ file: c.file, state: resolveBest(c.file, key, fatal, byId, formations) }))];
+  const complete = files.find((f) => f.state.status === 'ready' && f.state.view);
+  if (complete?.state.view) {
+    return { status: 'ready', squads: complete.state.view.squads, tags: complete.state.view.tags, progress: null, complete: complete.file };
+  }
+  let best: { file: PartialBestFile; raw: unknown; computing: boolean } | null = null;
   for (const c of candidates) {
     const file = readPartialBest(c.file, key, fatal);
-    if (!file || (doneSlots(file) === 0 && !c.computing)) continue;
-    if (!best || doneSlots(file) > doneSlots(best.file) || (doneSlots(file) === doneSlots(best.file) && c.computing && !best.computing)) best = { file, computing: c.computing };
+    if (!file) continue;
+    if (!best || doneSlots(file) > doneSlots(best.file) || (doneSlots(file) === doneSlots(best.file) && c.computing && !best.computing)) best = { file, raw: c.file, computing: c.computing };
   }
-  if (best) {
-    const { squads, tags } = readPartialBestSlots(best.file, byId, formations);
-    return { status: 'partial', squads, tags, progress: { done: doneSlots(best.file), total: slotCount(best.file), computing: best.computing } };
-  }
-  return { status: shipped.status, squads: shipped.view?.squads ?? null, tags: shipped.view?.tags ?? null, progress: null };
+  const total = fatal.sim.plantillas.length + fatal.myclub.plantillas.length;
+  const progress: BestProgress = best
+    ? { done: doneSlots(best.file), total: slotCount(best.file), computing: best.computing, startedAt: stamp(best.raw, 'startedAt'), updatedAt: stamp(best.raw, 'updatedAt'), startDone: stamp(best.raw, 'startDone') }
+    : { done: 0, total, computing: false, startedAt: null, updatedAt: null, startDone: null };
+  return { status: shipped.status, squads: shipped.view?.squads ?? null, tags: shipped.view?.tags ?? null, progress, complete: null };
 }

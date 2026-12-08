@@ -9,6 +9,22 @@
 .gen-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; }
 .gen-head .page-title { margin: 0; font-size: 22px; }
 .gen-sub { margin: 0; color: var(--text-2); font-size: 13px; }
+
+/* ---- "Recalculando las plantillas del dd/mm/yy": top right of the page while a new day's squads are computed ---- */
+.recalc-badge {
+  margin-left: auto; align-self: center; display: flex; align-items: center; gap: 10px; padding: 7px 14px 7px 9px;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--neon-soft); box-shadow: var(--glow);
+  animation: recalc-in 0.3s ease-out both;
+}
+@keyframes recalc-in { from { opacity: 0; } to { opacity: 1; } }
+.recalc-ring { flex: none; transform: rotate(-90deg); }
+.recalc-ring circle { fill: none; stroke-width: 3.5; }
+.recalc-ring-track { stroke: var(--line); }
+.recalc-ring-fill { stroke: var(--neon); stroke-linecap: round; transition: stroke-dashoffset 0.8s ease-out; }
+.recalc-text { display: grid; gap: 1px; line-height: 1.25; }
+.recalc-text b { font-size: 12.5px; color: var(--text); font-weight: 700; }
+.recalc-text span { font-size: 11.5px; color: var(--text-2); }
+@media (prefers-reduced-motion: reduce) { .recalc-badge { animation: none; } .recalc-ring-fill { transition: none; } }
 .gen-layout { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 20px; align-items: start; }
 .gen-results { min-width: 0; }
 

@@ -7,7 +7,6 @@ import { bestSquadsKey, type BestSquadsFile } from './bestFile';
 import { withBestFloor } from './bestFloor';
 import { buildBestPool } from './bestPool';
 import { FATAL_MODES, fatalSquadsKey, fromEntry, plantillaCards, type FatalSquadsFile, type LtmChoice, type PartialFatalSquadsFile } from './fatalSquads';
-import { resultScore } from './squadRank';
 
 const dataDir = resolve(__dirname, '../../data');
 const read = (f: string) => JSON.parse(readFileSync(resolve(dataDir, f), 'utf-8'));
@@ -28,26 +27,26 @@ const atMax: LtmChoice = { ltm: ltmData, ratings: buildBestPool(players, evos, l
 const asPartial = (f: FatalSquadsFile): PartialFatalSquadsFile => ({ version: f.version, key: f.key, sim: [...f.sim], myclub: [...f.myclub] });
 const floorOf = (file: PartialFatalSquadsFile, ltm: LtmChoice | null = null, missing: string[] = []) =>
   withBestFloor(file, best, bestKey, fatal, byId, formations, ltm, [], missing);
-/** Score of a plantilla with the cards as the user plays them (LTM at the given ratings). */
+/** Shown win rate (tenths of %) of a plantilla with the cards as the user plays them: the floor decides on it (a tie goes to Best). */
 const score = (file: PartialFatalSquadsFile, mode: (typeof FATAL_MODES)[number], i: number, ltm: LtmChoice | null = null) => {
   const result = fromEntry(file[mode][i]!, plantillaCards(byId, ltm, [], fatal[mode].plantillas[i].cap), formations);
-  return result ? resultScore(mode, fatal[mode].plantillas[i].bonuses, result) : Number.NEGATIVE_INFINITY;
+  return result?.option ? Math.round(result.option.stats.win * 1000) : Number.NEGATIVE_INFINITY;
 };
-/** Plantillas whose Best squad uses only plain game cards (no LTM, no elite stage) and scores above the default one. */
+/** Plantillas whose Best squad uses only plain game cards (no LTM, no elite stage), differs from the default one and wins at least as often. */
 const plainBetter = FATAL_MODES.flatMap((mode) => best[mode].flatMap((e, i) => {
   const plain = e.custom.length === 0 && !e.ids.some((id) => ltmIds.has(id));
   const b = fromEntry(e, byId, formations);
-  const better = b && resultScore(mode, fatal[mode].plantillas[i].bonuses, b) > score(asPartial(shipped), mode, i);
+  const better = b?.option && e.ids.join() !== shipped[mode][i].ids.join() && Math.round(b.option.stats.win * 1000) >= score(asPartial(shipped), mode, i);
   return plain && better ? [{ mode, i }] : [];
 }));
 
 describe('withBestFloor: a squad is never below the Best one when the user can field it', () => {
-  it('takes the Best squad of a plantilla when it is better and made of cards the user plays the same way', () => {
+  it('takes the Best squad of a plantilla when it wins as often or more and is made of cards the user plays the same way', () => {
     expect(plainBetter.length).toBeGreaterThan(0); // the real data has such plantillas (searches differ)
     const out = floorOf(asPartial(shipped));
     for (const { mode, i } of plainBetter) {
       expect(out[mode][i]!.ids).toEqual(best[mode][i].ids);
-      expect(score(out, mode, i)).toBeGreaterThan(score(asPartial(shipped), mode, i));
+      expect(score(out, mode, i)).toBeGreaterThanOrEqual(score(asPartial(shipped), mode, i));
     }
   });
 

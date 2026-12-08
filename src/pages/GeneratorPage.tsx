@@ -16,6 +16,9 @@ import { GeneratorForm } from './generator/GeneratorForm';
 import { MissingCardsTab } from './generator/MissingCardsTab';
 import { ResultsPanel } from './generator/ResultsPanel';
 import { useGenerator } from './generator/useGenerator';
+import { RecalcBadge, bestRecalc, fatalRecalc, useNow, type RecalcInfo } from './generator/RecalcBadge';
+import { useBestShown } from './generator/bestTracker';
+import { useFatalSquads } from './generator/fatalSquadsService';
 import { buildFilterOptions } from './players/filterOptions';
 import '../styles/generator.css';
 import '../styles/generatorResults.css';
@@ -75,6 +78,14 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
     { id: 'missing', label: `Cartas faltantes · ${missing.ids.length}` },
   ];
 
+  // Top-right notice while a new day's squads are recalculated (Best first, then the Fatal ones that start from it).
+  const now = useNow();
+  const bestShown = useBestShown();
+  const fatalState = useFatalSquads();
+  let recalc: RecalcInfo | null = null;
+  if (tab === 'best') recalc = bestRecalc(bestShown, now);
+  else if (tab === 'sim' || tab === 'myclub') recalc = fatalRecalc(fatalState, now);
+
   const running = status === 'running';
   let results;
   if (outcome) results = <ResultsPanel key={outcome.runId} outcome={outcome} data={data} stale={running} />;
@@ -102,6 +113,7 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
       <header className="gen-head reveal">
         <h1 className="page-title">Generador</h1>
         <p className="gen-sub">La plantilla con más victorias simuladas en Fatal, con química 33 y los bonuses de la semana aplicados.</p>
+        {recalc && <RecalcBadge info={recalc} />}
       </header>
 
       <PillTabs idPrefix={TAB_PREFIX} ariaLabel="Modo del generador" tabs={tabs} active={tab} onSelect={setTab} />

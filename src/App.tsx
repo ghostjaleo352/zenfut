@@ -21,6 +21,7 @@ import { useLtmRatings } from './lib/cards/ltmRatings';
 import { useEvoChoices } from './lib/evo/evoChoices';
 import { useMissingCards } from './lib/generator/missingCards';
 import { configureFatalSquads } from './pages/generator/fatalSquadsService';
+import { bestPendingOf, useBestTracker } from './pages/generator/bestTracker';
 import { SettingsPage } from './pages/SettingsPage';
 import { fatalSquadsArrived, needsReload, resultText, sbcSolutionsArrived, type ScheduleInfo, type UpdateStatus } from './lib/updates/updates';
 import type { RunResult } from './updater/runner';
@@ -58,10 +59,14 @@ export function App() {
   const { evoCards } = evo;
   const { ids: missingIds } = useMissingCards();
   const fatalPending = updateStatus?.fatalPending === true;
+  // The Best squads come first: the Fatal squads wait for the complete set and start from it.
+  const bestShown = useBestTracker(data);
+  const best = bestShown?.complete ?? null;
+  const bestPending = bestPendingOf(bestShown);
   useEffect(() => {
     if (!statusKnown) return;
-    configureFatalSquads(data ? { data, ltmRatings, evoCards, missingIds, fatalPending } : null);
-  }, [data, ltmRatings, evoCards, missingIds, fatalPending, statusKnown]);
+    configureFatalSquads(data ? { data, ltmRatings, evoCards, missingIds, fatalPending, best, bestPending } : null);
+  }, [data, ltmRatings, evoCards, missingIds, fatalPending, statusKnown, best, bestPending]);
 
   useEffect(() => {
     let cancelled = false;

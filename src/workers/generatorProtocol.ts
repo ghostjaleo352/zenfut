@@ -31,6 +31,9 @@ export interface InitFatalRequest {
   missingIds?: string[];
   /** The default squads file: a plantilla's own squad never ends below the default one when the user can field it. */
   defaults?: unknown;
+  /** The complete Best file of these data and its key: the squads start from (and never end below) the Best squads the user can field. */
+  best?: unknown;
+  bestKey?: string;
 }
 
 export type WorkerRequest = RunRequest | InitFatalRequest | PoolRequest<SquadTask>;

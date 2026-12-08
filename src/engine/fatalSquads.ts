@@ -1,9 +1,13 @@
 import type { FatalData, FatalPlantilla, Formation, LtmData, Player } from '../data/types';
 import type { FatalMode, WinStats } from './fatal';
 import { ltmCardsForCap } from './ltm';
-import { generate, type GeneratorResult } from './optimizer';
+import { generate, type GeneratorResult, type WarmStart } from './optimizer';
 import { runPlanSequential, type SquadPlan } from './squadPlan';
-import { betterOf, resultScore } from './squadRank';
+import { betterOf, preferBest, resultScore } from './squadRank';
+import type { BestFieldable } from './bestFloor';
+
+const warmOf = (r: GeneratorResult | null): WarmStart[] =>
+  (r?.option && r.formation ? [{ formation: r.formation.name, players: r.option.players }] : []);
 
 /**
  * The 14 automatic Fatal squads (7 caps × Sim / My Club), computed once per data version instead of on every visit:
@@ -96,9 +100,17 @@ export function fnv(text: string, basis: number): number {
   return h;
 }
 
-/** Fingerprint of everything the squads depend on: engine version, cards (all fields) and the week's plantillas. */
+/**
+ * The card fields a squad depends on (who can play where, chemistry, rating, stats, evo eligibility). Image, design, dates,
+ * trade and pack-pick flags are left out: a day that only changes those (no new card) recomputes nothing (user's decision
+ * 08-12-2026: "si ese día no se han añadido cartas, no se toca nada").
+ */
+const SQUAD_FIELDS = ['id', 'rating', 'pos', 'alt', 'color', 'nationId', 'leagueId', 'clubId', 'PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY', 'att', 'ctl', 'def', 'baseId', 'packable', 'specialChem'] as const;
+const squadFields = (p: Player): unknown[] => SQUAD_FIELDS.map((k) => p[k]);
+
+/** Fingerprint of everything the squads depend on: engine version, the cards' squad fields and the week's plantillas. */
 export function fatalSquadsKey(players: readonly Player[], fatal: FatalData, ltmSig = ''): string {
-  const text = `${FATAL_SQUADS_VERSION}|${JSON.stringify(fatal)}|${JSON.stringify(players)}`;
+  const text = `${FATAL_SQUADS_VERSION}|${JSON.stringify(fatal)}|${JSON.stringify(players.map(squadFields))}`;
   return withLtmKey(`${FATAL_SQUADS_VERSION}-${fnv(text, 0x811c9dc5).toString(16)}${fnv(text, 0x01000193).toString(16)}-${players.length}`, ltmSig);
 }
 
@@ -140,11 +152,11 @@ export function fromEntry(e: FatalSquadEntry, byId: CardLookup, formations: read
 export function fatalSquad(
   players: readonly Player[], formations: readonly Formation[], mode: FatalMode, p: FatalPlantilla,
   onProgress?: (phase: string, fraction: number) => void, poolOverrides: readonly Player[] = [],
-  poolAdditions: readonly Player[] = [], excludeIds: readonly string[] = [],
+  poolAdditions: readonly Player[] = [], excludeIds: readonly string[] = [], warmStarts: readonly WarmStart[] = [],
 ): GeneratorResult {
   return generate(players, formations, {
     formation: null, ovrMin: 0, ovrMax: p.cap, bonuses: p.bonuses, mode, opponentMaxOvr: p.cap, seed: SEED,
-    maxIcons: fatalMaxIcons(mode, p.cap), poolOverrides, poolAdditions, excludeIds,
+    maxIcons: fatalMaxIcons(mode, p.cap), poolOverrides, poolAdditions, excludeIds, ...(warmStarts.length ? { warmStarts } : {}),
   }, onProgress);
 }
 
@@ -173,6 +185,11 @@ export interface ComputeOptions {
   resume?: unknown;
   /** Called as soon as each plantilla is done (computed or reused), so a caller can save the work done so far. */
   onEntry?: (mode: FatalMode, index: number, entry: FatalSquadEntry) => void;
+  /**
+   * The Best squads the user can field (bestFloor.bestFieldableLookup): a plantilla the user's cards cannot improve takes
+   * its Best squad at once; otherwise the search starts from it and ends on it when the user's squad does not win more.
+   */
+  bestFieldable?: BestFieldable | null;
 }
 
 /** True when the default squad uses a card the user does not own (so it must be recomputed without it). */
@@ -225,16 +242,22 @@ export function planFatalSquads(
       if (resumed) return resumed;
       const reusable = reusableDefaults(defaults, fatal, mode);
       const cap = fatal[mode].plantillas[i].cap;
-      const reuse = reusable && !userCardsChangePool(byId, overridesFor(cap), evoCards, cap) && !squadUsesMissing(reusable[i], missing);
+      const untouched = !userCardsChangePool(byId, overridesFor(cap), evoCards, cap);
+      // Nothing of the user's can beat the Best squad they can field: it is their squad, no search.
+      const best = untouched ? options.bestFieldable?.(mode, i) ?? null : null;
+      if (best?.option) return toEntry(best);
+      const reuse = reusable && untouched && !squadUsesMissing(reusable[i], missing);
       return reuse ? reusable[i] : null;
     },
     compute: (mode, i, onProgress) => {
       const p = fatal[mode].plantillas[i];
       const overrides = overridesFor(p.cap);
-      const found = fatalSquad(players, formations, mode, p, onProgress, overrides, evoCards, missingIds);
       // The bigger pool (evos, LTM) can make the search land below the default squad: keep that one when the user can field it.
       const fallback = fieldableDefault(reusableDefaults(defaults, fatal, mode)?.[i], missing, overrides, byId, formations);
-      return toEntry(betterOf(found, fallback, (r) => resultScore(mode, p.bonuses, r)));
+      const best = options.bestFieldable?.(mode, i) ?? null;
+      // The search starts from the Best and default squads the user can field (the work already done for Best).
+      const found = fatalSquad(players, formations, mode, p, onProgress, overrides, evoCards, missingIds, [...warmOf(best), ...warmOf(fallback)]);
+      return toEntry(preferBest(betterOf(found, fallback, (r) => resultScore(mode, p.bonuses, r)), best));
     },
     assemble: (entries) => ({ version: FATAL_SQUADS_VERSION, key, sim: [...entries.sim], myclub: [...entries.myclub] }),
   };

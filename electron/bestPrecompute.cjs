@@ -93,7 +93,8 @@ function createBestPrecompute({ core, runWorker, readData, store, activeVersion,
     if (cancelled) throw new Error('cancelado');
     const started = Date.now();
     let saveFailed = false;
-    const saver = createLatestSaver((file) => store.writeJson(partialRel, { ...file, updatedAt: Date.now() }), (err) => {
+    // startedAt / startDone: when this run began and how many plantillas it found done, so the app can estimate the time left.
+    const saver = createLatestSaver((file) => store.writeJson(partialRel, { ...file, updatedAt: Date.now(), startedAt: started, startDone: resumed }), (err) => {
       if (saveFailed) return; // one line per run is enough
       saveFailed = true;
       void Promise.resolve(note(`no se pudo guardar el progreso (${err instanceof Error ? err.message : String(err)})`)).catch(() => undefined);

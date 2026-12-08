@@ -4,8 +4,8 @@ import {
   FATAL_MODES, fromEntry, plantillaCards, toEntry, type CardLookup, type FatalSquadEntry, type LtmChoice, type PartialFatalSquadsFile,
 } from './fatalSquads';
 import type { GeneratorResult } from './optimizer';
-import { resultScore } from './squadRank';
 import type { FatalMode } from './fatal';
+import { preferBest } from './squadRank';
 
 /**
  * The Best floor: the Best squads (fatal_best.json) are searched apart, with every card of the game, LTM at their max and
@@ -50,8 +50,30 @@ function floorMode(
     const own = fromEntry(entry, mine, ctx.formations);
     const theirs = fieldableBest(bestEntry, ctx.missing, mine, ctx.byId, ctx.formations);
     if (!own || !theirs) return entry;
-    return resultScore(mode, p.bonuses, theirs) > resultScore(mode, p.bonuses, own) ? toEntry(theirs) : entry;
+    return preferBest(own, theirs) === theirs ? toEntry(theirs) : entry;
   });
+}
+
+/** For one plantilla: its Best squad as the user can field it exactly (their own versions of the cards), or null. */
+export type BestFieldable = (mode: FatalMode, index: number) => GeneratorResult | null;
+
+/**
+ * Lookup of the Best squads the user can field, built once per computation (worker or page). null when `best` is not the
+ * Best file of these data (`bestKey`), or is not complete: the Fatal squads wait for the whole Best set.
+ */
+export function bestFieldableLookup(
+  best: unknown, bestKey: string | undefined, fatal: FatalData, byId: ReadonlyMap<string, Player>, formations: readonly Formation[],
+  ltm: LtmChoice | null, evoCards: readonly Player[], missingIds: readonly string[],
+): BestFieldable | null {
+  const file = bestKey ? readPartialBest(best, bestKey, fatal) : null;
+  if (!file || FATAL_MODES.some((mode) => file[mode].some((e) => e === null))) return null;
+  const missing = new Set(missingIds);
+  return (mode, index) => {
+    const entry = file[mode][index];
+    const p = fatal[mode].plantillas[index];
+    if (!entry || !p) return null;
+    return fieldableBest(entry, missing, plantillaCards(byId, ltm, evoCards, p.cap), byId, formations);
+  };
 }
 
 /**

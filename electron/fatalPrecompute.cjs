@@ -31,7 +31,9 @@ function createFatalPrecompute({ core, runWorker, readData, getUserData, fatalCa
     let partial = c.readPartialFatal(cached, plan.key, fatal) ?? c.emptyPartialFatal(plan.key, fatal);
     const resumed = partial.sim.concat(partial.myclub).filter(Boolean).length;
     if (cancelled) throw new Error('cancelado');
-    running = runWorker({ ...job, defaults, resume: partial }, {
+    // The squads start from the Best set of these data (computed before them by the same headless run).
+    const best = await readData('fatal_best.json', true);
+    running = runWorker({ ...job, defaults, resume: partial, ...(best ? { best } : {}) }, {
       personal: true,
       onEntry: ({ mode, index, entry }) => {
         if (JSON.stringify(partial[mode][index]) === JSON.stringify(entry)) return;
