@@ -19,8 +19,8 @@ describe('colour helpers', () => {
 
 describe('theme list', () => {
   it('has the original gold plus the 14 palettes, with unique ids, the original first and as default', () => {
-    expect(THEMES).toHaveLength(15);
-    expect(new Set(THEME_IDS).size).toBe(15);
+    expect(THEMES).toHaveLength(7);
+    expect(new Set(THEME_IDS).size).toBe(7);
     expect(THEMES[0].id).toBe(DEFAULT_THEME_ID);
     for (const id of THEME_IDS) expect(id).toMatch(/^[a-z][a-z-]{1,30}$/);
   });

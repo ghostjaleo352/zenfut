@@ -36,8 +36,8 @@ describe('theme preference', () => {
     const storage = memoryStorage();
     expect(saveThemePreference(storage, 'nope')).toBe(false);
     expect(storage.data.size).toBe(0);
-    expect(saveThemePreference(blocked, 'gold')).toBe(false);
-    expect(saveThemePreference(null, 'gold')).toBe(false);
+    expect(saveThemePreference(blocked, 'volcanic')).toBe(false);
+    expect(saveThemePreference(null, 'volcanic')).toBe(false);
   });
 
   it('applies the theme on the root element and tints the theme-color meta', () => {
@@ -73,7 +73,7 @@ describe('theme boot script', () => {
   });
 
   it('sets a saved known theme before the app starts', () => {
-    expect(run('peacock')).toBe('peacock');
+    expect(run('cherry-cola')).toBe('cherry-cola');
   });
 
   it('leaves the default theme for nothing saved, unknown values or a blocked storage', () => {
