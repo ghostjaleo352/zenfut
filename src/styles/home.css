@@ -52,8 +52,19 @@
 .home-day-skeleton { border-radius: 10px; background: rgba(42, 168, 255, 0.04); }
 .home-note { color: var(--text-3); }
 .home-chip-type { margin-left: 0; }
-.home-day-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: #2aa8ff; font-size: 14px; font-weight: 800; letter-spacing: 0.06em; }
-.home-day-title span { padding: 0 9px; border: 1px solid rgba(42, 168, 255, 0.45); border-radius: 999px; color: var(--text-2); font-size: 11px; line-height: 18px; font-variant-numeric: tabular-nums; }
+/* "Nuevos": red, beside "Por tipo" (blue). */
+.home-chip-new { border-color: rgba(255, 64, 72, 0.55); background: rgba(255, 64, 72, 0.1); color: #ff8a8f; }
+.home-chip-new:hover { border-color: #ff4048; color: #fff; }
+.home-chip-new:focus-visible { outline-color: #ff4048; }
+.home-chip-new[aria-pressed='true'] { border-color: #ff4048; background: rgba(255, 64, 72, 0.24); color: #fff; box-shadow: 0 0 16px rgba(255, 64, 72, 0.45); }
+.home-chip-new + .home-chip-type { margin-left: 0; }
+.home-day-title { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--tile-c, #2aa8ff); font-size: 19px; font-weight: 800; letter-spacing: 0.04em; }
+.home-day-title span { padding: 1px 11px; border: 1px solid color-mix(in srgb, var(--tile-c, #2aa8ff) 50%, transparent); border-radius: 999px; color: var(--text); font-size: 14px; line-height: 22px; font-variant-numeric: tabular-nums; }
+/* By type: the type's own colour, made readable on the dark panel; its card design as the icon. */
+.home-day.by-type .home-day-title { color: color-mix(in srgb, var(--tile-c, #2aa8ff) 72%, #fff); }
+.home-day-icon { flex: none; width: 26px; height: 32px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)); }
+/* By day ("Nuevos"): red titles. */
+.home-day.by-day { --tile-c: #ff4048; }
 .home-day-cards { display: flex; flex-wrap: wrap; gap: 14px; margin: 0; padding: 0; list-style: none; }
 @media (max-width: 640px) {
   .home-chip-day { margin-left: 0; }

@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Card } from '../components/Card';
 import { StatsPanel } from '../components/StatsPanel';
 import type { DataBundle, Player } from '../data/types';
 import { isSpecialCard } from '../engine/sbcConditions';
 import { releaseOf } from '../lib/cards/cardRelease';
 import { BIG_COUNT, NEW_DAYS, homeSections, newCards, rarityChips } from '../lib/cards/newPlayers';
-import { EXCLUDED_TYPES, groupByType } from '../lib/cards/newPlayersByType';
+import { EXCLUDED_TYPES, groupByDay, groupByType } from '../lib/cards/newPlayersByType';
+import { cardBgUrl, hideOnError } from '../lib/cards/assets';
 import { buildIndex, type IndexedPlayer } from '../lib/cards/playerFilters';
 import { useCardFlight } from '../lib/motion/useCardFlight';
 import { useElementWidth } from '../lib/platform/useElementWidth';
@@ -37,9 +38,10 @@ export function bigWidth(rowWidth: number): number {
   return Math.max(MIN_BIG_WIDTH, Math.min(MAX_BIG_WIDTH, Math.floor((rowWidth - gap * (columns - 1)) / columns)));
 }
 
-type View = 'rating' | 'type';
+type View = 'rating' | 'type' | 'new';
 
-interface Tile { key: string; title: string; players: Player[] }
+/** A boxed group of cards; by type it carries the type's card design (icon) and colour, by day neither. */
+interface Tile { key: string; title: string; players: Player[]; cardBg?: string; color?: string }
 
 /** Generic evolution-stage cards and base Icon/Hero cards are not seasonal releases: left out of the by-type view. */
 const isCollectible = (p: Player) => isSpecialCard(p) && p.color !== 'evo' && !EXCLUDED_TYPES.includes(p.color);
@@ -68,9 +70,11 @@ function LazyTile({ tile, children }: { tile: Tile; children: () => ReactNode })
   }, [seen]);
   const id = `home-tile-${tile.key}`;
   const rows = Math.ceil(tile.players.length / EST_PER_ROW);
+  const style = tile.color ? ({ '--tile-c': tile.color } as CSSProperties) : undefined;
   return (
-    <section ref={ref} className="panel home-day" aria-labelledby={id}>
+    <section ref={ref} className={`panel home-day${tile.cardBg ? ' by-type' : ' by-day'}`} aria-labelledby={id} style={style}>
       <h2 id={id} className="home-day-title">
+        {tile.cardBg && <img className="home-day-icon" src={cardBgUrl(tile.cardBg)} alt="" width={26} height={32} loading="lazy" onError={hideOnError} />}
         {tile.title} <span>{tile.players.length}</span>
       </h2>
       {seen ? children() : <div className="home-day-skeleton" style={{ height: rows * EST_ROW_PX }} aria-hidden="true" />}
@@ -84,20 +88,26 @@ export function HomePage({ data }: { data: DataBundle }) {
   const specials = useMemo(() => data.players.filter(isCollectible), [data.players]);
   const evoSkipped = useMemo(() => data.players.filter((p) => isSpecialCard(p) && p.color === 'evo').length, [data.players]);
   const [view, setView] = useState<View>('rating');
-  const source = view === 'rating' ? list.players : specials;
+  const source = view === 'type' ? specials : list.players;
   const chips = useMemo(() => rarityChips(source), [source]);
   const [promo, setPromo] = useState<string | null>(null);
   const active = chips.some((c) => c.color === promo) ? promo : null;
   const sections = useMemo(() => homeSections(list.players, active), [list.players, active]);
   const shown = useMemo(() => (active === null ? specials : specials.filter((p) => p.color === active)), [specials, active]);
   const rarityName = useCallback((color: string) => data.lookups.rarities[color]?.name ?? color, [data.lookups]);
+  const newShown = useMemo(() => (active === null ? list.players : list.players.filter((p) => p.color === active)), [list.players, active]);
   const tiles = useMemo<Tile[]>(() => {
+    const when = (p: Player) => releaseOf(p, data.releaseDates ?? null, data.firstSeen)?.at ?? null;
     if (view === 'type') {
-      const when = (p: Player) => releaseOf(p, data.releaseDates ?? null, data.firstSeen)?.at ?? null;
-      return groupByType(shown, when, rarityName).map((g) => ({ key: `t-${g.key}`, title: g.title, players: g.players }));
+      // Each type in its own colour (its card design's accent) with the design as icon (user, 08-12-2026).
+      return groupByType(shown, when, rarityName).map((g) => {
+        const cardBg = g.players[0]?.cardBg;
+        return { key: `t-${g.key}`, title: g.title, players: g.players, cardBg, color: cardBg ? data.cardStyles[cardBg]?.accent : undefined };
+      });
     }
+    if (view === 'new') return groupByDay(newShown, when).map((g) => ({ key: `d-${g.key}`, title: g.title, players: g.players }));
     return [];
-  }, [view, shown, data.releaseDates, data.firstSeen, rarityName]);
+  }, [view, shown, newShown, data.releaseDates, data.firstSeen, data.cardStyles, rarityName]);
   const index = useMemo(() => {
     const entries = buildIndex(source, data.lookups);
     return new Map(entries.map((e) => [e.p.id, e]));
@@ -115,7 +125,11 @@ export function HomePage({ data }: { data: DataBundle }) {
 
   let subtitle: ReactNode;
   if (view === 'type') {
-    subtitle = <><b>{shownCount}</b> cartas especiales de la temporada, de la más nueva a la más antigua (sin Icon ni Hero).</>;
+    subtitle = <><b>{shownCount}</b> cartas especiales de la temporada por tipo, de mejor a peor media (sin Icon ni Hero).</>;
+  } else if (view === 'new') {
+    subtitle = list.fallback
+      ? <>No ha llegado ninguna carta en los últimos {NEW_DAYS} días: aquí van las <b>{shownCount}</b> más recientes, por el día en que salieron.</>
+      : <><b>{shownCount}</b> cartas de los últimos {NEW_DAYS} días, agrupadas por el día en que salieron.</>;
   } else if (list.fallback) {
     subtitle = <>No ha llegado ninguna carta en los últimos {NEW_DAYS} días: aquí van las <b>{total}</b> más recientes.</>;
   } else {
@@ -130,10 +144,10 @@ export function HomePage({ data }: { data: DataBundle }) {
 
       <header className="home-head reveal">
         <p className="home-kicker">ZENFUT · Novedades</p>
-        <h1 id="home-title" className="home-title">{tiled ? 'Cartas especiales' : 'Cartas nuevas'}</h1>
+        <h1 id="home-title" className="home-title">{view === 'type' ? 'Cartas especiales' : 'Cartas nuevas'}</h1>
         <p className="home-sub">
           {subtitle} Pulsa una para ver su ficha.
-          {tiled && evoSkipped > 0 && <span className="home-note"> ({evoSkipped} cartas de evolución genéricas no se cuentan.)</span>}
+          {view === 'type' && evoSkipped > 0 && <span className="home-note"> ({evoSkipped} cartas de evolución genéricas no se cuentan.)</span>}
         </p>
       </header>
 
@@ -148,6 +162,9 @@ export function HomePage({ data }: { data: DataBundle }) {
                 {rarityName(c.color)} <span>{c.count}</span>
               </button>
             ))}
+            <button type="button" className="home-chip home-chip-day home-chip-new" aria-pressed={view === 'new'} onClick={() => toggle('new')}>
+              Nuevos
+            </button>
             <button type="button" className="home-chip home-chip-day home-chip-type" aria-pressed={view === 'type'} onClick={() => toggle('type')}>
               Por tipo
             </button>
@@ -168,7 +185,7 @@ export function HomePage({ data }: { data: DataBundle }) {
                   )}
                 </LazyTile>
               ))}
-              {tiles.length === 0 && <p className="home-empty panel" role="status">No hay cartas especiales para mostrar.</p>}
+              {tiles.length === 0 && <p className="home-empty panel" role="status">{view === 'new' ? `No hay cartas de los últimos ${NEW_DAYS} días.` : 'No hay cartas especiales para mostrar.'}</p>}
             </div>
           )}
 
