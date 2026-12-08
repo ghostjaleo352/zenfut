@@ -4,6 +4,8 @@ import { groupsForTab, useObjectivesDone, type ObjectivesTab } from '../lib/obje
 import { MobileBack, scrollMainTop } from '../components/MobileBack';
 import { ObjectiveDetail } from './objectives/ObjectiveDetail';
 import { ObjectiveList } from './objectives/ObjectiveList';
+import { ObjectivesEmpty } from './objectives/ObjectivesEmpty';
+import '../styles/fatalPreview.css';
 import '../styles/generator.css';
 import '../styles/generatorResults.css';
 import '../styles/sbcs.css';
@@ -48,6 +50,8 @@ export function ObjectivesPage({ data }: { data: DataBundle }) {
           <MobileBack label="Objetivos" onBack={() => setShowDetail(false)} />
           {selected ? (
             <ObjectiveDetail key={selected.id} group={selected} data={data} done={done} onToggle={toggle} />
+          ) : visible.length === 0 ? (
+            <ObjectivesEmpty tab={tab} counts={counts} onTab={openTab} />
           ) : (
             <div className="gen-empty panel reveal"><p>Elige un grupo de la lista.</p></div>
           )}
