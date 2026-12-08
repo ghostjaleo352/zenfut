@@ -1,10 +1,13 @@
 import { memo, type CSSProperties } from 'react';
+import { Card } from '../../components/Card';
+import type { CardStyle } from '../../data/types';
 import type { IndexedPlayer } from '../../lib/cards/playerFilters';
-import { clubUrl, faceUrl, hideOnError, leagueUrl, nationUrl, silhouetteOnError } from '../../lib/cards/assets';
 import { OriginTag } from './OriginTag';
 import { StatBox } from './StatBox';
 
-export const ROW_HEIGHT = 52;
+export const ROW_HEIGHT = 66;
+/** The whole card, small (user's decision 08-12-2026: the card with its design, not only the face). */
+const ROW_CARD_WIDTH = 50;
 const FC_KEYS = ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'] as const;
 const MF_KEYS = ['att', 'ctl', 'def'] as const;
 const DEFAULT_RARITY_COLOR = '#8e7e60';
@@ -15,13 +18,15 @@ interface Props {
   index: number;
   /** Rarity colour of the card background (cardStyles[cardBg].accent). */
   accent: string | undefined;
+  /** Design of the card (cardStyles[cardBg]). */
+  cardStyle: CardStyle | undefined;
   selected: boolean;
   offset: number;
   onOpen: (e: IndexedPlayer, row: HTMLElement) => void;
 }
 
 
-function PlayerRowView({ entry, index, accent, selected, offset, onOpen }: Props) {
+function PlayerRowView({ entry, index, accent, cardStyle, selected, offset, onOpen }: Props) {
   const { p } = entry;
   const style = {
     height: ROW_HEIGHT, transform: `translateY(${offset}px)`, '--rar': accent ?? DEFAULT_RARITY_COLOR,
@@ -35,14 +40,7 @@ function PlayerRowView({ entry, index, accent, selected, offset, onOpen }: Props
       onClick={(ev) => onOpen(entry, ev.currentTarget)}
     >
       <div role="gridcell" className="pl-cell pl-cardcell">
-        <span className="pl-face">
-          <img src={faceUrl(p.face)} alt="" loading="lazy" decoding="async" draggable={false} onError={silhouetteOnError} />
-        </span>
-        <span className="pl-badges">
-          <img src={nationUrl(p.nationId)} alt="" loading="lazy" draggable={false} onError={hideOnError} />
-          <img src={leagueUrl(p.leagueId)} alt="" loading="lazy" draggable={false} onError={hideOnError} />
-          <img src={clubUrl(p.clubId)} alt="" loading="lazy" draggable={false} onError={hideOnError} />
-        </span>
+        <Card player={p} style={cardStyle} width={ROW_CARD_WIDTH} interactive={false} />
       </div>
       <div role="gridcell" className="pl-cell pl-namecell">
         <b title={p.name}>{p.name}</b>

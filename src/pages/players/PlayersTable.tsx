@@ -106,7 +106,7 @@ export function PlayersTable({ rows, cardStyles, sort, onSort, selectedId, onOpe
             return (
               <PlayerRow
                 key={v.key} entry={entry} index={v.index} offset={v.start - virtualizer.options.scrollMargin}
-                accent={cardStyles[entry.p.cardBg]?.accent} selected={entry.p.id === selectedId} onOpen={onOpen}
+                accent={cardStyles[entry.p.cardBg]?.accent} cardStyle={cardStyles[entry.p.cardBg]} selected={entry.p.id === selectedId} onOpen={onOpen}
               />
             );
           })}
