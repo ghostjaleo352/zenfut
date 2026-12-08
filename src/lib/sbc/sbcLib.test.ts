@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Lookups, Player, RewardInfo, Sbc, SbcData } from '../../data/types';
 import { rewardView } from './rewardText';
 import {
-  buildSections, filterSections, foldReducer, INITIAL_FOLD, isUnfolded, locateSbc, STANDALONE_TITLE, type FoldState,
+  buildSections, filterSections, locateSbc, STANDALONE_TITLE,
 } from './sbcList';
 import { conditionText, sbcSummary, sbcTags, targetText } from './sbcText';
 
@@ -108,43 +108,3 @@ describe('SBC list', () => {
   });
 });
 
-describe('SBC list folding', () => {
-  const toggle = (state: FoldState, key: string, query = '') => foldReducer(state, { type: 'toggle', key, query });
-
-  it('starts with every group folded; the arrow opens and closes a group while browsing', () => {
-    expect(isUnfolded(INITIAL_FOLD, 'g6', '')).toBe(false);
-    const opened = toggle(INITIAL_FOLD, 'g6');
-    expect(isUnfolded(opened, 'g6', '')).toBe(true);
-    expect(isUnfolded(opened, 'g7', '')).toBe(false);
-    expect(isUnfolded(toggle(opened, 'g6'), 'g6', '')).toBe(false);
-    expect(INITIAL_FOLD.open.size).toBe(0);
-  });
-
-  it('while searching every group with results is open; one folded by hand stays folded until the query changes', () => {
-    expect(isUnfolded(INITIAL_FOLD, 'g6', 'mad')).toBe(true);
-    const folded = toggle(INITIAL_FOLD, 'g6', 'mad');
-    expect(isUnfolded(folded, 'g6', 'mad')).toBe(false);
-    expect(isUnfolded(folded, 'g6', ' MÁD ')).toBe(false);
-    expect(isUnfolded(folded, 'g7', 'mad')).toBe(true);
-    expect(isUnfolded(folded, 'g6', '')).toBe(false);
-    expect(isUnfolded(folded, 'g6', 'madr')).toBe(true);
-    expect(isUnfolded(toggle(folded, 'g7', 'madr'), 'g6', 'madr')).toBe(true);
-    expect(isUnfolded(INITIAL_FOLD, 'g6', 'mad')).toBe(true);
-  });
-
-  it('a query made only of accents or spaces is no search, like the filter', () => {
-    expect(isUnfolded(INITIAL_FOLD, 'g6', '¨')).toBe(false);
-    expect(isUnfolded(INITIAL_FOLD, 'g6', '  ')).toBe(false);
-    expect(isUnfolded(INITIAL_FOLD, 'g6', 'é')).toBe(true);
-    expect(filterSections(buildSections({ groups: [], standalone: [sbc(1, 'A')] }), '´')).toHaveLength(1);
-  });
-
-  it('picking an SBC keeps its group open once the search is cleared, even if it had been folded in that search', () => {
-    const folded = toggle(INITIAL_FOLD, 'g7', 'rap');
-    const picked = foldReducer(folded, { type: 'reveal', key: 'g7' });
-    expect(isUnfolded(picked, 'g7', 'rap')).toBe(true);
-    expect(isUnfolded(picked, 'g7', '')).toBe(true);
-    expect(isUnfolded(picked, 'g6', '')).toBe(false);
-    expect(foldReducer(picked, { type: 'reveal', key: 'g7' })).toBe(picked);
-  });
-});

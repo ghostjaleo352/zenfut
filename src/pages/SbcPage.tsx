@@ -1,55 +1,110 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
-import type { DataBundle, Sbc } from '../data/types';
-import { buildSections, filterSections, locateSbc } from '../lib/sbc/sbcList';
-import { MobileBack, scrollMainTop } from '../components/MobileBack';
+import { useCallback, useMemo, useState } from 'react';
+import type { DataBundle } from '../data/types';
+import { BackHeader } from '../components/BackHeader';
+import { scrollMainTop } from '../components/MobileBack';
+import { useEscapeBack } from '../hooks/useEscapeBack';
+import { buildSections, filterSections } from '../lib/sbc/sbcList';
+import { apartadoItems, isNewSeen, newestFirst, sbcItems, type BrowseItem } from '../lib/sbc/sbcBrowse';
+import { buildApartados, type ApartadoKey } from '../lib/sbc/sbcSections';
 import { SbcDetail } from './sbcs/SbcDetail';
-import { SbcList } from './sbcs/SbcList';
+import { SbcHome } from './sbcs/SbcHome';
+import { SbcTileGrid } from './sbcs/SbcTile';
 import { useSbcSolver } from './sbcs/useSbcSolver';
 import '../styles/generator.css';
 import '../styles/generatorResults.css';
 import '../styles/sbcs.css';
+import '../styles/sbcBrowse.css';
+import '../styles/evoTiles.css';
 
-/** Apartado 3: every SBC of the game with translated requirements, rewards and the cheapest valid squads. */
+/** Where the browser is: the four apartados, one apartado's groups, one group's SBCs, or one SBC. */
+interface Place { apt: ApartadoKey | null; group: string | null; sbc: number | null; fromSearch?: boolean }
+const HOME: Place = { apt: null, group: null, sbc: null };
+
+/**
+ * Apartado 3: every SBC of the game. No folding lists (user's decision 08-12-2026): the four apartados as boxes, then
+ * the groups / SBCs as tiles (4 per row, newest first, red NEW for 2 days), then the SBC with its solution. A back
+ * button (and Escape) goes up one level at any time.
+ */
 export function SbcPage({ data, active }: { data: DataBundle; active: boolean }) {
-  const ref = useRef<HTMLElement>(null);
   const sections = useMemo(() => buildSections(data.sbcs), [data.sbcs]);
+  const apartados = useMemo(() => buildApartados(sections), [sections]);
   const total = useMemo(() => sections.reduce((n, s) => n + s.sbcs.length, 0), [sections]);
+  const [place, setPlace] = useState<Place>(HOME);
   const [query, setQuery] = useState('');
-  // Phones show the list or the detail, not both: tapping an SBC opens it, "‹ SBCs" goes back.
-  const [showDetail, setShowDetail] = useState(false);
-  const [selectedId, setSelectedId] = useState<number | null>(sections[0]?.sbcs[0]?.id ?? null);
-  const visible = useMemo(() => filterSections(sections, query), [sections, query]);
-  const located = selectedId === null ? null : locateSbc(sections, selectedId);
-  // The page stays mounted while hidden; it only starts solving while it is on screen.
-  const state = useSbcSolver(data, located?.sbc ?? null, active);
+  const [now] = useState(() => Date.now());
+  const go = useCallback((next: Place) => { setPlace(next); scrollMainTop(); }, []);
 
-  const select = useCallback((sbc: Sbc, viaKeyboard: boolean) => {
-    setSelectedId(sbc.id);
-    setShowDetail(true);
-    scrollMainTop();
-    ref.current?.closest('.app-main')?.scrollTo({ top: 0 });
-    // Keyboard users land on the chosen SBC instead of tabbing through the rest of the long list.
-    if (viaKeyboard) window.requestAnimationFrame(() => document.getElementById('sbc-title')?.focus({ preventScroll: true }));
-  }, []);
+  const apartado = apartados.find((a) => a.key === place.apt) ?? null;
+  const section = sections.find((s) => s.key === place.group) ?? null;
+  const sbc = section?.sbcs.find((s) => s.id === place.sbc) ?? null;
+  // The page stays mounted while hidden; it only starts solving while it is on screen.
+  const state = useSbcSolver(data, sbc, active);
+
+  const isNew = useCallback((it: BrowseItem) => isNewSeen(data.firstSeen, it.seenKey, now), [data.firstSeen, now]);
+  const open = useCallback((it: BrowseItem) => {
+    if (it.sbc) go({ ...place, group: it.section.key, sbc: it.sbc.id });
+    else if (it.section.sbcs.length === 1) go({ ...place, group: it.section.key, sbc: it.section.sbcs[0].id });
+    else go({ ...place, group: it.section.key, sbc: null });
+  }, [go, place]);
+
+  const back = useCallback(() => {
+    if (place.sbc !== null && place.fromSearch) go(HOME);
+    else if (place.sbc !== null && section && !section.group) go({ ...place, group: null, sbc: null }); // a loose SBC
+    else if (place.sbc !== null && section && section.sbcs.length > 1) go({ ...place, sbc: null });
+    else if (place.group !== null || place.sbc !== null) go({ ...place, group: null, sbc: null });
+    else go(HOME);
+  }, [go, place, section]);
+  useEscapeBack(place.apt !== null || place.sbc !== null, back);
+
+  const searching = query.trim() !== '';
+  const found = useMemo(() => (searching
+    ? newestFirst(filterSections(sections, query).flatMap((s) => sbcItems(s, data.firstSeen)), data.firstSeen)
+    : []), [searching, sections, query, data.firstSeen]);
+
+  let body;
+  if (sbc && section) {
+    const backLabel = place.fromSearch ? 'SBCs' : section.group && section.sbcs.length > 1 ? section.title : apartado?.title ?? 'SBCs';
+    body = (
+      <>
+        <BackHeader backLabel={backLabel} onBack={back} />
+        <SbcDetail key={sbc.id} sbc={sbc} section={section} data={data} state={state} />
+      </>
+    );
+  } else if (section) {
+    body = (
+      <>
+        <BackHeader backLabel={apartado?.title ?? 'SBCs'} title={section.title} onBack={back} />
+        <SbcTileGrid items={sbcItems(section, data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty="Este grupo no tiene SBCs." />
+      </>
+    );
+  } else if (apartado) {
+    body = (
+      <>
+        <BackHeader backLabel="SBCs" title={apartado.title} onBack={back} />
+        <SbcTileGrid items={newestFirst(apartadoItems(apartado), data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty="No hay SBCs en este apartado." />
+      </>
+    );
+  } else {
+    body = (
+      <>
+        <div className="sbc-search sbcb-search reveal">
+          <input type="search" value={query} placeholder="Buscar SBC o grupo…" aria-label="Buscar SBC o grupo" onChange={(e) => setQuery(e.target.value)} />
+          <span className="sbc-count" aria-live="polite">{searching ? `${found.length} de ${total}` : `${total} SBCs`}</span>
+        </div>
+        {searching
+          ? <SbcTileGrid items={found} data={data} isNew={isNew} onOpen={(it) => go({ apt: null, group: it.section.key, sbc: it.sbc?.id ?? null, fromSearch: true })} empty={`Ningún SBC coincide con «${query}».`} />
+          : <SbcHome apartados={apartados} data={data} now={now} onOpen={(key) => go({ apt: key, group: null, sbc: null })} />}
+      </>
+    );
+  }
 
   return (
-    <section ref={ref} className="sbc-page">
+    <section className="sbc-page sbcb-page">
       <header className="gen-head reveal">
         <h1 className="page-title">SBCs</h1>
         <p className="gen-sub">Los {total} SBCs de ZENFUT: requisitos, recompensas y la solución con las cartas más bajas.</p>
       </header>
-      <div className={`sbc-layout${showDetail ? ' is-detail' : ''}`}>
-        <SbcList
-          className="reveal" sections={visible} total={total} query={query} selectedId={selectedId}
-          onQuery={setQuery} onSelect={select}
-        />
-        <MobileBack label="SBCs" onBack={() => setShowDetail(false)} />
-        {located ? (
-          <SbcDetail key={located.sbc.id} sbc={located.sbc} section={located.section} data={data} state={state} />
-        ) : (
-          <div className="gen-empty panel reveal"><p>Elige un SBC de la lista.</p></div>
-        )}
-      </div>
+      {body}
     </section>
   );
 }

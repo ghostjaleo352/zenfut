@@ -32,39 +32,3 @@ export function locateSbc(sections: readonly SbcSection[], id: number): { sectio
   }
   return null;
 }
-
-/**
- * Which groups of the SBC list are unfolded. While browsing: the ones opened by hand (none at first). While searching:
- * every group with results, except the ones folded by hand during that same search (`searchedFor`).
- */
-export interface FoldState { readonly open: ReadonlySet<string>; readonly foldedInSearch: ReadonlySet<string>; readonly searchedFor: string }
-export type FoldAction =
-  | { type: 'toggle'; key: string; query: string }
-  | { type: 'reveal'; key: string }; // an SBC of this group was picked
-
-export const INITIAL_FOLD: FoldState = { open: new Set(), foldedInSearch: new Set(), searchedFor: '' };
-
-const flip = (set: ReadonlySet<string>, key: string): Set<string> => {
-  const next = new Set(set);
-  if (!next.delete(key)) next.add(key);
-  return next;
-};
-
-export function isUnfolded(state: FoldState, key: string, query: string): boolean {
-  const q = searchKey(query);
-  if (!q) return state.open.has(key);
-  return state.searchedFor !== q || !state.foldedInSearch.has(key);
-}
-
-export function foldReducer(state: FoldState, action: FoldAction): FoldState {
-  if (action.type === 'reveal') {
-    if (state.open.has(action.key) && !state.foldedInSearch.has(action.key)) return state;
-    const foldedInSearch = new Set(state.foldedInSearch);
-    foldedInSearch.delete(action.key);
-    return { ...state, open: new Set(state.open).add(action.key), foldedInSearch };
-  }
-  const q = searchKey(action.query);
-  if (!q) return { ...state, open: flip(state.open, action.key) };
-  const current = state.searchedFor === q ? state.foldedInSearch : new Set<string>();
-  return { ...state, searchedFor: q, foldedInSearch: flip(current, action.key) };
-}

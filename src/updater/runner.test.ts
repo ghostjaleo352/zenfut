@@ -344,7 +344,9 @@ describe('first-seen dates of the cards (home screen "Cartas nuevas")', () => {
       const map = store.get(`versions/${state.current}/first_seen.json`) as Record<string, string>;
       const stamp = Date.parse(map[NEW_ID]);
       expect(Math.abs(stamp - Date.UTC(2026, 9, 25, 19, 0, 3))).toBeLessThan(DAY);
-      expect(Object.keys(map).filter((id) => map[id] === map[NEW_ID]).length).toBe(10);
+      expect(Object.keys(map).filter((id) => !id.includes(':') && map[id] === map[NEW_ID]).length).toBe(10);
+      // The new SBC group of the snapshot is stamped too (SBC page "NEW"), under its prefixed key.
+      expect(map['sbcg:14']).toBe(map[NEW_ID]);
       expect(map[known]).toBe(fresh);
       expect(OLD_ID in map).toBe(false);
       // Next update on top of this one: the new cards keep the first date, they do not get "now" again.
@@ -394,7 +396,7 @@ describe('first-seen dates of the cards (home screen "Cartas nuevas")', () => {
     await runUpdate(io);
     const state = await readState(io);
     const map = store.get(`versions/${state.current}/first_seen.json`) as Record<string, string>;
-    expect(Object.keys(map)).toHaveLength(10);
+    expect(Object.keys(map).filter((id) => !id.includes(':'))).toHaveLength(10);
   });
 });
 

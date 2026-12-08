@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Sbc, SbcGroup } from '../../data/types';
 import type { SbcSection } from './sbcList';
-import { apartadoOfGroup, buildApartados, groupColour, loadCollapsed, saveCollapsed, toggleKey } from './sbcSections';
+import { apartadoOfGroup, buildApartados } from './sbcSections';
 import { BRAND } from '../../brand';
 
 const group = (id: number, over: Partial<SbcGroup>): SbcGroup =>
@@ -36,32 +36,5 @@ describe('buildApartados', () => {
     expect(a.map((x) => x.sbcCount)).toEqual([4, 2, 3, 5]);
     expect(buildApartados([section(group(2, {}))]).map((x) => x.key)).toEqual(['upgrades']);
     expect(buildApartados([])).toEqual([]);
-  });
-});
-
-describe('groupColour', () => {
-  it('maps names and falls back to gold', () => {
-    expect(groupColour('Purple')).toBe('#b784ff');
-    expect(groupColour(null)).toBe('#e3b04b');
-    expect(groupColour('weird')).toBe('#e3b04b');
-  });
-});
-
-describe('collapsed persistence', () => {
-  it('round-trips and survives broken storage', () => {
-    const mem: Record<string, string> = {};
-    const store = { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; } };
-    saveCollapsed(store, new Set(['leagues']));
-    expect([...loadCollapsed(store)]).toEqual(['leagues']);
-    expect(loadCollapsed({ getItem: () => '{bad' }).size).toBe(0);
-    expect(loadCollapsed({ getItem: () => { throw new Error('x'); } }).size).toBe(0);
-    expect(loadCollapsed(null).size).toBe(0);
-    expect(() => saveCollapsed({ setItem: () => { throw new Error('x'); } }, new Set(['a']))).not.toThrow();
-  });
-  it('toggleKey is immutable', () => {
-    const a = new Set(['x']);
-    expect([...toggleKey(a, 'y')]).toEqual(['x', 'y']);
-    expect([...toggleKey(a, 'x')]).toEqual([]);
-    expect([...a]).toEqual(['x']);
   });
 });

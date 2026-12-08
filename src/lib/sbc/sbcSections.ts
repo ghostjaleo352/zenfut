@@ -2,7 +2,6 @@ import type { SbcGroup } from '../../data/types';
 import type { SbcSection } from './sbcList';
 import { BRAND } from '../../brand';
 import { LEGENDS_CATEGORY } from '../../updater/safeInput';
-import { readStored, writeStoredJson } from '../storage/browserStorage';
 
 /** The four "apartados" of the SBC list, in display order. */
 export type ApartadoKey = 'players' | 'leagues' | 'upgrades' | 'loose';
@@ -31,35 +30,4 @@ export function buildApartados(sections: readonly SbcSection[]): Apartado[] {
       return { key, title: TITLES[key], sections: list, sbcCount: list.reduce((n, s) => n + s.sbcs.length, 0) };
     })
     .filter((a) => a.sections.length > 0);
-}
-
-const COLOURS: Readonly<Record<string, string>> = {
-  purple: '#b784ff', gold: '#e3b04b', yellow: '#e3b04b', blue: '#5aa9ff', green: '#62e083', red: '#ff6b5e', orange: '#ffa23c',
-  pink: '#ff7ac6', silver: '#c5ccd6', bronze: '#c98a55', cyan: '#4fd6e6', teal: '#3fd0b0', white: '#f0ece4',
-};
-const FALLBACK_COLOUR = '#e3b04b';
-
-/** CSS colour for a group's `cellColor` (a game colour name); gold when unknown or absent. */
-export function groupColour(cellColor: string | null | undefined): string {
-  return COLOURS[(cellColor ?? '').trim().toLowerCase()] ?? FALLBACK_COLOUR;
-}
-
-const STORAGE_KEY = `${BRAND.gameId}.sbc.apartadosCerrados`;
-
-/** Apartados the user collapsed (persisted; any storage failure just means "none"). */
-export function loadCollapsed(storage: Pick<Storage, 'getItem'> | null): ReadonlySet<string> {
-  return readStored(storage, STORAGE_KEY, (raw) => {
-    const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : []);
-  }, new Set<string>());
-}
-
-export function saveCollapsed(storage: Pick<Storage, 'setItem'> | null, collapsed: ReadonlySet<string>): void {
-  writeStoredJson(storage, STORAGE_KEY, [...collapsed]); // storage unavailable: not persisted
-}
-
-export function toggleKey(set: ReadonlySet<string>, key: string): Set<string> {
-  const next = new Set(set);
-  if (!next.delete(key)) next.add(key);
-  return next;
 }

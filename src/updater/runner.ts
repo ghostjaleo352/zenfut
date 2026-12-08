@@ -1,4 +1,5 @@
 import type { CardStyle } from '../data/types';
+import { sbcSeenKeys } from '../lib/sbc/sbcSeen';
 import { buildUpdate, changeSummary, diffBundles, titleCase, type Bundle, type Changes } from './buildUpdate';
 import { missingDesigns, pixelStats, styleFromDesign } from './cardStyle';
 import { faceUrl } from './convert';
@@ -383,14 +384,16 @@ async function saveFirstSeen(io: RunnerIO, dir: string, bundle: Bundle, inUse: s
   const inUseMap = inUse ? await io.store.readJson(`versions/${inUse}/${FIRST_SEEN_FILE}`) : null;
   const previous = asFirstSeen(inUseMap ?? (await tryRead(() => io.bundled.readJson(FIRST_SEEN_FILE))));
   const installed = (await io.bundled.readJson('players.json')) as Bundle['players'];
-  const installedIds = new Set(installed.rows.map((r) => r[0] as string));
+  // SBCs and SBC groups are stamped the same way (prefixed keys, see lib/sbc/sbcSeen.ts): the SBC page marks the new ones.
+  const installedSbcs = (await tryRead(() => io.bundled.readJson('sbcs.json'))) as Bundle['sbcs'] | null;
+  const installedIds = new Set([...installed.rows.map((r) => r[0] as string), ...(installedSbcs ? sbcSeenKeys(installedSbcs) : [])]);
+  const bundleIds = [...bundle.players.rows.map((r) => r[0] as string), ...sbcSeenKeys(bundle.sbcs)];
   const merged: Record<string, string> = { ...previous };
-  for (const row of bundle.players.rows) {
-    const id = row[0] as string;
+  for (const id of bundleIds) {
     if (!(id in merged) && !installedIds.has(id)) merged[id] = now.toISOString();
   }
   const oldest = now.getTime() - FIRST_SEEN_KEEP_DAYS * 86_400_000;
-  const inBundle = new Set(bundle.players.rows.map((r) => r[0] as string));
+  const inBundle = new Set(bundleIds);
   const kept = Object.entries(merged).filter(([id, at]) => Date.parse(at) >= oldest || (inBundle.has(id) && !installedIds.has(id)));
   await io.store.writeJson(`${dir}/${FIRST_SEEN_FILE}`, Object.fromEntries(kept));
 }

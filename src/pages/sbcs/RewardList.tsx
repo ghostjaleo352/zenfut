@@ -1,6 +1,5 @@
-import { Card } from '../../components/Card';
 import type { DataBundle, Player, SbcReward } from '../../data/types';
-import { cardBgUrl, hideOnError, rewardUrl } from '../../lib/cards/assets';
+import { RewardArt } from './RewardArt';
 import { rewardView } from '../../lib/sbc/rewardText';
 
 const REWARD_CARD_WIDTH = 64;
@@ -25,13 +24,7 @@ export function RewardList({ title, note, rewards, data, compact = false, onOpen
           return (
             <li key={`${r.type}-${i}`} className="sbc-reward">
               <span className="sbc-reward-art">
-                {v.cards[0] ? (
-                  <Card player={v.cards[0]} style={data.cardStyles[v.cards[0].cardBg]} width={compact ? COMPACT_CARD_WIDTH : REWARD_CARD_WIDTH} interactive={false} onClick={onOpenCard} />
-                ) : v.img ? (
-                  <img src={rewardUrl(v.img)} alt="" loading="lazy" onError={hideOnError} />
-                ) : v.cardBg ? (
-                  <img className="sbc-reward-bg" src={cardBgUrl(v.cardBg)} alt="" loading="lazy" onError={hideOnError} />
-                ) : null}
+                <RewardArt reward={r} data={data} cardWidth={compact ? COMPACT_CARD_WIDTH : REWARD_CARD_WIDTH} onOpenCard={onOpenCard} />
               </span>
               <span className="sbc-reward-text">
                 <b>{v.title}{v.amount && <em> {v.amount}</em>}</b>
