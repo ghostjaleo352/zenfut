@@ -82,6 +82,7 @@ function dispose(run: Run): void {
   run.timeline?.kill();
   run.layers.stage.remove();
   run.layers.backdrop.remove();
+  run.layers.tunnel.root.remove();
   releasePageLayer(run.root);
   if (run.source.isConnected) run.source.style.visibility = run.prevVisibility;
 }
@@ -115,7 +116,7 @@ function start(source: HTMLElement, open: () => void): boolean {
     stopListening: () => undefined,
   };
   holdPageLayer(root);
-  document.body.append(layers.backdrop, layers.stage);
+  document.body.append(layers.backdrop, layers.stage, layers.tunnel.root);
   source.style.visibility = 'hidden';
   current = run;
   const debug = window.__AURORA_DEBUG === true;

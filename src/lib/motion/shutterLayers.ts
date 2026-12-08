@@ -18,6 +18,8 @@ import { shutterLayout, type Strip } from './shutterGeometry';
 export interface ShutterLayers {
   room: HTMLElement;
   roomGlow: HTMLElement;
+  /** The light at the end of the room: it floods the opening when the curtain rolls up (the way into the tunnel). */
+  roomLight: HTMLElement;
   rails: HTMLElement[];
   curtainBox: HTMLElement;
   curtain: HTMLElement;
@@ -66,7 +68,8 @@ export function buildShutter(cardW: number, cardH: number): ShutterLayers {
   const lay = shutterLayout(cardW, cardH);
   const room = el('div', 'sh-room');
   const roomGlow = el('i', 'sh-room-glow');
-  room.append(roomGlow);
+  const roomLight = el('i', 'sh-room-light');
+  room.append(roomGlow, roomLight);
 
   const rails = [withImage(el('i', 'sh-rail sh-rail-l'), railLeftUrl), withImage(el('i', 'sh-rail sh-rail-r'), railRightUrl)];
 
@@ -97,5 +100,5 @@ export function buildShutter(cardW: number, cardH: number): ShutterLayers {
   const housing = withImage(el('div', 'sh-housing'), housingUrl);
   const housingGlint = el('i', 'sh-housing-glint');
   housing.append(housingGlint);
-  return { room, roomGlow, rails, curtainBox, curtain, glow, glint, shade, housing, housingGlint, rigid: [housing, curtainBox, ...rails], clipChildren: [room, ...rails, curtainBox] };
+  return { room, roomGlow, roomLight, rails, curtainBox, curtain, glow, glint, shade, housing, housingGlint, rigid: [housing, curtainBox, ...rails], clipChildren: [room, ...rails, curtainBox] };
 }

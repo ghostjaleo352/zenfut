@@ -8,6 +8,12 @@
   background: radial-gradient(ellipse 60% 55% at 50% 100%, rgba(var(--neon-rgb), 0.38), rgba(var(--neon-2-rgb), 0.14) 48%, transparent 75%);
 }
 
+/* The light at the end of the room (opening → tunnel): pre-softened, only opacity / scale move. */
+.sh-room-light {
+  position: absolute; left: 50%; top: 50%; width: 120%; aspect-ratio: 1; margin: -60% 0 0 -60%; opacity: 0; will-change: transform, opacity;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95) 0%, rgba(var(--flash-rgb), 0.85) 18%, rgba(var(--neon-rgb), 0.4) 45%, transparent 72%);
+}
+
 /* Guide rails: fixed posts at both sides; the curtain slides between them. */
 .sh-rail { position: absolute; top: 0; bottom: 0; width: 5.9%; background-size: 100% 100%; opacity: 0; transform-origin: 50% 0; }
 .sh-rail-l { left: 0; }

@@ -15,8 +15,9 @@ import { clunkShake, pulseCycles, type ShutterTimes } from './shutterGeometry';
  *                  bottom: short rebound, 2-3 px metal shake (once), gold glint across the slats, the ring of the logo lights up.
  *   hold (1.5 s)   the ring breathes, a second glint, the tilt breathes, the page recedes a little more.
  *   open           the curtain rolls up (power2.in, slats compress) revealing the dark room and a warm light from the floor.
- *   dolly          the camera pushes through the opening (expo.inOut, continuous): the frame grows past the viewport edges and the
- *                  tilt relaxes, the room fades into the real detail and the blurred backdrop clears; no landing is needed.
+ *   tunnel         the opening floods with light, the camera accelerates into it (the frame flies past the viewport edges, the
+ *                  tilt relaxes) and the screen becomes a tunnel: rings and streaks of light rush past; under it the backdrop
+ *                  clears; then the light fades and the detail is there. The page is never seen half-blurred behind the frame.
  */
 
 export type AuroraTimeline = gsap.core.Timeline;
@@ -134,15 +135,52 @@ export function addHandOver(tl: AuroraTimeline, l: Layers, plan: LiftPlan, root:
   tl.to(s.housingGlint, { opacity: 1, duration: 0.2, ease: 'sine.out' }, open);
   tl.to(s.housingGlint, { opacity: 0, duration: 0.4, ease: 'sine.in' }, open + 0.3);
 
-  // ---- dolly: continuous push through the opening (expo.inOut); the room fades into the detail, the backdrop clears.
-  const d = open + t.openS - t.dollyLeadS;
-  const D = t.dollyS;
-  tl.to(l.card, { scale: h.dollyTo, duration: D, ease: 'expo.inOut' }, d);
-  if (plan.tilt) tl.to(l.card, { rotationX: 0, rotationY: 0, z: 0, duration: D, ease: 'expo.inOut' }, d);
-  tl.to(l.rim, { opacity: 0, duration: D * 0.3, ease: 'sine.in' }, d);
-  tl.to(l.shadow, { opacity: 0, duration: D * 0.5, ease: 'power2.in' }, d);
-  tl.to(s.room, { opacity: 0, duration: D * 0.4, ease: 'power1.inOut' }, d + D * 0.18);
-  tl.to(l.backdrop, { opacity: 0, duration: D * 0.7, ease: 'power2.out' }, d + D * 0.2);
-  if (root) tl.to(root, { scale: 1, duration: D, ease: 'power3.out' }, d);
-  tl.to(l.card, { opacity: 0, duration: D * 0.3, ease: 'sine.in' }, d + D * 0.6);
+  addTunnel(tl, l, plan, root, open + t.openS - t.dollyLeadS, t.dollyS, h.dollyTo);
+}
+
+/** Tunnel timings, as shares of the dolly time D (see the header). */
+const TUNNEL = { coverAt: 0.32, coverS: 0.22, ringS: 0.55, ringGap: 0.13, clearAt: 0.62, fadeAt: 1.0, fadeS: 0.45 };
+/** The card flies this much past its "covers the viewport" scale: the frame leaves the screen fast. */
+const FLY_PAST = 2.4;
+
+/** The camera accelerates through the opening into a tunnel of light; the detail appears when the light fades. */
+function addTunnel(tl: AuroraTimeline, l: Layers, plan: LiftPlan, root: HTMLElement | null, d: number, D: number, dollyTo: number): void {
+  const s = l.shutter;
+  const tn = l.tunnel;
+  gsap.set(tn.root, { opacity: 0 });
+  gsap.set(tn.light, { scale: 0.35, opacity: 0 });
+  gsap.set(tn.streaks, { scale: 0.5, opacity: 0, rotation: 0 });
+  tn.rings.forEach((r) => gsap.set(r, { scale: 0.1, opacity: 0 }));
+
+  // The opening floods with light while the curtain finishes rolling up and the camera starts to move (pulled in).
+  gsap.set(s.roomLight, { scale: 0.3 });
+  tl.to(s.roomLight, { opacity: 1, scale: 1.1, duration: D * 0.55, ease: 'power2.out' }, d - D * 0.15);
+  tl.to(s.roomGlow, { opacity: 1, scale: 1.25, duration: D * 0.4, ease: 'power2.in' }, d);
+  tl.to(l.card, { scale: dollyTo * FLY_PAST, duration: D * 0.75, ease: 'expo.in' }, d);
+  if (plan.tilt) tl.to(l.card, { rotationX: 0, rotationY: 0, z: 0, duration: D * 0.5, ease: 'power2.inOut' }, d);
+  tl.to(l.rim, { opacity: 0, duration: D * 0.25, ease: 'sine.in' }, d);
+  tl.to(l.shadow, { opacity: 0, duration: D * 0.3, ease: 'power2.in' }, d);
+
+  // Inside: the tunnel covers the screen (the frame is past the edges by then), rings and streaks rush past.
+  const cover = d + D * TUNNEL.coverAt;
+  tl.to(tn.root, { opacity: 1, duration: D * TUNNEL.coverS, ease: 'power1.in' }, cover);
+  tl.to(tn.light, { opacity: 1, scale: 1, duration: D * 0.45, ease: 'power2.out' }, cover);
+  tl.to(tn.streaks, { opacity: 1, duration: D * 0.2, ease: 'none' }, cover);
+  tl.to(tn.streaks, { scale: 2.6, rotation: 14, duration: D * 1.1, ease: 'power1.in' }, cover);
+  tn.rings.forEach((r, i) => {
+    const at = cover + i * D * TUNNEL.ringGap;
+    tl.to(r, { opacity: 1, duration: D * 0.12, ease: 'none' }, at);
+    tl.to(r, { scale: 4.2, duration: D * TUNNEL.ringS, ease: 'power2.in' }, at);
+    tl.to(r, { opacity: 0, duration: D * 0.2, ease: 'sine.in' }, at + D * (TUNNEL.ringS - 0.2));
+  });
+  // Hidden under the tunnel: the card goes, the backdrop clears and the page comes back to its size.
+  const clear = d + D * TUNNEL.clearAt;
+  tl.set(l.card, { opacity: 0 }, clear);
+  tl.set(l.backdrop, { opacity: 0 }, clear);
+  if (root) tl.to(root, { scale: 1, duration: D * 0.3, ease: 'power2.out' }, clear);
+
+  // Out of the tunnel: the light swells and fades, the detail is there.
+  const out = d + D * TUNNEL.fadeAt;
+  tl.to(tn.light, { scale: 2.2, duration: D * TUNNEL.fadeS, ease: 'power2.in' }, out);
+  tl.to(tn.root, { opacity: 0, duration: D * TUNNEL.fadeS, ease: 'power2.inOut' }, out);
 }

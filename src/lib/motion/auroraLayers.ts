@@ -11,6 +11,8 @@ import '../../styles/shutter.css';
  *                                                         room / rails / curtain (see shutterLayers.ts)
  *                                                       > housing of the shutter (top box, outside the clip)
  *                                                       > rim (rotating gold ring)
+ *   tunnel (above everything: dark vignette > streaks > rings > light) — the camera goes through the opening into it, and
+ *   the detail appears when it fades (user, 08-12-2026: "como meterse en un túnel").
  * The copy is made once; nothing here animates a blur value.
  */
 
@@ -23,6 +25,23 @@ export interface Layers {
   sheen: HTMLElement;
   shutter: ShutterLayers;
   rim: HTMLElement;
+  tunnel: TunnelLayers;
+}
+
+/** The tunnel: `root` (fixed, full screen) holds the dark vignette, the streaks, the rings and the central light. */
+export interface TunnelLayers { root: HTMLElement; streaks: HTMLElement; rings: HTMLElement[]; light: HTMLElement }
+
+/** How many light rings rush past the camera in the tunnel. */
+export const TUNNEL_RINGS = 5;
+
+function buildTunnel(): TunnelLayers {
+  const root = el('div', 'aurora-tunnel');
+  root.setAttribute('aria-hidden', 'true');
+  const streaks = el('span', 'tn-streaks');
+  const rings = Array.from({ length: TUNNEL_RINGS }, () => el('span', 'tn-ring'));
+  const light = el('span', 'tn-light');
+  root.append(streaks, ...rings, light);
+  return { root, streaks, rings, light };
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] => {
@@ -91,5 +110,5 @@ export function buildLayers(source: HTMLElement, from: Box, top: number): Layers
   rim.appendChild(document.createElement('i'));
   card.append(shadow, clip, shutter.housing, rim);
   stage.appendChild(card);
-  return { backdrop, stage, card, sharp, shadow, sheen, shutter, rim };
+  return { backdrop, stage, card, sharp, shadow, sheen, shutter, rim, tunnel: buildTunnel() };
 }
