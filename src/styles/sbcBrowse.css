@@ -16,7 +16,7 @@
 }
 .sbcb-apt:hover, .sbcb-apt:focus-within { transform: translateY(-3px); box-shadow: var(--glow-strong); border-color: var(--neon); }
 .sbcb-collage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 0; height: 100%; }
-.sbcb-collage-item { display: grid; place-items: center; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)); }
+.sbcb-collage-item { display: grid; place-items: center; }
 .sbcb-collage-item > img { width: auto; height: min(190px, 26vh); max-width: 160px; object-fit: contain; }
 .sbcb-collage-item.n0 { order: 2; z-index: 2; }
 .sbcb-collage-item.n1 { order: 1; margin-right: -26px; transform: rotate(-7deg) translateY(8px); }

@@ -64,7 +64,9 @@ function freezeLayout(source: HTMLElement, copy: HTMLElement): void {
       target.gridTemplateColumns = cs.gridTemplateColumns;
       target.gridTemplateRows = cs.gridTemplateRows;
     }
-    if (cs.maxWidth !== 'none') target.maxWidth = cs.maxWidth;
+    // Always, 'none' included: a scoped rule may lift a default cap (Sim / My Club pitch: 380px unless inside `.fpn`).
+    target.maxWidth = cs.maxWidth;
+    target.maxHeight = cs.maxHeight;
   });
 }
 

@@ -78,12 +78,12 @@
 :is(.fg-tabs, .home-chips, .obj-tabs) > :nth-child(6) { --pm-i: 5; }
 :is(.fg-tabs, .home-chips, .obj-tabs) > :nth-child(7) { --pm-i: 6; }
 :is(.fg-tabs, .home-chips, .obj-tabs) > :nth-child(n + 8) { --pm-i: 7; }
-@keyframes pm-enter { from { opacity: 0; transform: translateY(6px); filter: blur(8px); } }
+@keyframes pm-enter { from { opacity: 0; transform: translateY(6px); } }
 
 /* ---------- Content swap: new content blurs in (a changed tab remounts its panel; changed home cards mount fresh). ---------- */
 .gen-panel, .home-big-item { animation: pm-swap 0.3s var(--ease) backwards; }
 .home-item { animation: pm-swap-lite 0.3s var(--ease) backwards; }
-@keyframes pm-swap { from { opacity: 0; transform: translateX(8px); filter: blur(6px); } }
+@keyframes pm-swap { from { opacity: 0; transform: translateX(8px); } }
 @keyframes pm-swap-lite { from { opacity: 0; transform: translateX(8px); } }
 
 /* ---------- Reduced motion: instant state changes, a short opacity fade for the fill, no scale / blur / bloom. ---------- */
