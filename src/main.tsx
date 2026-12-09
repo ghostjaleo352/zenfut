@@ -14,6 +14,7 @@ import './styles/pressMotion.css';
 import './styles/boxMotion.css';
 import { initBoxMotion } from './lib/motion/boxMotion';
 import { initPressMotion } from './lib/motion/pressMotion';
+import { initScrollGuard } from './lib/motion/scrollGuard';
 import { initFatalCache } from './lib/fatal/fatalCache';
 import { initUserData } from './lib/storage/userData';
 import { IS_WEB } from './lib/platform/platform';
@@ -25,6 +26,7 @@ import { applyTheme, readThemePreference } from './lib/theme/themePreference';
 applyTheme(readThemePreference(browserStorage()));
 initPressMotion();
 initBoxMotion();
+initScrollGuard();
 
 // The PWA keeps the app shell and the data for offline use (web/sw.template.js, emitted by vite.web.config.ts).
 if (IS_WEB && 'serviceWorker' in navigator) {

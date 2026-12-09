@@ -12,7 +12,6 @@ body {
   /* Subtle Inter features (round quotes/commas) so Inter reads closer to SF where SF Pro is not installed. */
   font-feature-settings: 'calt', 'ss03';
   font-optical-sizing: auto;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
   user-select: none;

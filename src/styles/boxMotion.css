@@ -76,6 +76,10 @@
 }
 @keyframes row-rim-spin { to { --rim-a: 360deg; } }
 
+/* While the page scrolls (lib/motion/scrollGuard.ts): no hover reaction on the boxes sliding under the cursor, rims paused. */
+.is-scrolling :is([data-rim], .sbc-row, .sbc-fold, .pl-row, .evo-tile, .ltm-card) { pointer-events: none; }
+.is-scrolling :is(.box-rim > i, .sbc-row::before, .sbc-fold::before, .pl-row::before) { animation-play-state: paused; }
+
 /* ---------- Reduced motion: still ring, light only while hovered ---------- */
 @media (prefers-reduced-motion: reduce) {
   .box-rim > i, :is(.sbc-row.on, .sbc-section.open > .sbc-section-head > .sbc-fold, .pl-row.selected, .pl-row:hover)::before { animation: none; }
