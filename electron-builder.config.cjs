@@ -18,10 +18,15 @@ module.exports = {
   extraMetadata: { productName: brand.productName },
   // Shown in the Windows file properties of the installer and the app's .exe.
   copyright: '© 2026 ZENFUT',
+  // No electron-updater: app and data updates come from the app's own signed packages (electron/packageSource.cjs), so no
+  // app-update.yml / update feed is written.
+  publish: null,
   directories: {
     output: 'release',
     buildResources: 'build',
   },
+  // electron-builder 27: files / extraResources live under fileOptions, asar unpacking under asar.unpack.
+  fileOptions: {
   files: [
     'dist/**/*',
     'electron/**/*',
@@ -35,8 +40,8 @@ module.exports = {
     { from: 'data', to: 'data', filter: ['**/*.json'] },
     { from: 'assets', to: 'assets' },
   ],
-  asar: true,
-  asarUnpack: ['dist/updater.cjs', 'electron/fatalSquadsWorker.cjs'],
+  },
+  asar: { unpack: ['dist/updater.cjs', 'electron/fatalSquadsWorker.cjs'] },
   electronFuses: {
     runAsNode: false,
     enableNodeOptionsEnvironmentVariable: false,
