@@ -5,7 +5,7 @@ import { DIFFICULTY_LABELS, sbcSummary } from '../../lib/sbc/sbcText';
 import { rewardView } from '../../lib/sbc/rewardText';
 import { RewardArt } from './RewardArt';
 
-const TILE_CARD_WIDTH = 92;
+const TILE_CARD_WIDTH = 124;
 
 interface Props { item: BrowseItem; data: DataBundle; isNew: boolean; onOpen: (item: BrowseItem) => void }
 

@@ -23,9 +23,7 @@ export function ObjectivesEmpty({ tab, counts, onTab }: Props) {
     <div className="obj-empty panel reveal" role="status">
       <svg className="obj-empty-icon" viewBox="0 0 64 64" aria-hidden="true">
         <circle cx="32" cy="32" r="26" />
-        <circle cx="32" cy="32" r="16" />
-        <circle cx="32" cy="32" r="6" />
-        {tab === 'pending' && <path d="M22 33l7 7 14-15" />}
+        <path d="M20 33l8 8 16-17" />
       </svg>
       <h2 className="obj-empty-title">{title}</h2>
       <p className="obj-empty-text">{text}</p>

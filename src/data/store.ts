@@ -55,7 +55,7 @@ export function asDraft(raw: unknown): DraftData | null {
 }
 
 export async function loadData(): Promise<DataBundle> {
-  const [players, lookups, cardStyles, formations, sbcs, rewards, evos, ltm, fatal, fatalSquads, fatalBest, firstSeen, objectives, draft, releaseDates, sbcSolutions] = await Promise.all([
+  const [players, lookups, cardStyles, formations, sbcs, rewards, evos, ltm, fatal, fatalSquads, fatalBest, firstSeen, objectives, draft, releaseDates, sbcSolutions, sbcSeen] = await Promise.all([
     getJson<{ cols: string[]; rows: unknown[][] }>('players.json'),
     getJson<Lookups>('lookups.json'),
     getJson<Record<string, CardStyle>>('card_styles.json'),
@@ -72,11 +72,13 @@ export async function loadData(): Promise<DataBundle> {
     getOptionalJson('draft.json'),
     getOptionalJson('release_dates.json'),
     getOptionalJson('sbc_solutions.json'),
+    // When each SBC / group first came out, from the published data packages (installed with the app; the updater stamps newer ones).
+    getOptionalJson('sbc_seen.json'),
   ]);
   const list = rowsToPlayers(players.cols, players.rows);
   return {
     players: list, byId: new Map(list.map((p) => [p.id, p])), lookups, cardStyles, formations, sbcs, rewards, evos, ltm,
-    fatal, fatalSquads, fatalBest, firstSeen: { ...parseFirstSeen(firstSeen) }, objectives: asObjectives(objectives),
+    fatal, fatalSquads, fatalBest, firstSeen: { ...parseFirstSeen(sbcSeen), ...parseFirstSeen(firstSeen) }, objectives: asObjectives(objectives),
     draft: asDraft(draft), releaseDates: parseReleaseDates(releaseDates), sbcSolutions,
   };
 }

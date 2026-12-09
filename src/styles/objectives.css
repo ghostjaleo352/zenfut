@@ -84,7 +84,7 @@
 /* Empty tab: big friendly notice with a shortcut to a tab that has groups. */
 .obj-empty { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 340px; padding: 40px 24px; text-align: center; }
 .obj-empty-icon { width: 84px; height: 84px; fill: none; stroke: var(--neon); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 14px rgba(var(--neon-rgb), 0.45)); }
-.obj-empty-icon circle:nth-child(2) { opacity: 0.6; } .obj-empty-icon circle:nth-child(3) { fill: var(--neon); stroke: none; opacity: 0.8; }
+.obj-empty-icon path { stroke-width: 3.5; }
 .obj-empty-title { margin: 4px 0 0; font-size: 26px; font-weight: 900; font-style: italic; color: var(--text); }
 .obj-empty-text { margin: 0; max-width: 440px; color: var(--text-2); font-size: 15px; line-height: 1.5; }
 .obj-empty-btn { margin-top: 8px; }
