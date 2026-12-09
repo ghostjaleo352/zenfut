@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { MIN_HOLD_S, clunkShake, dollyScale, holdRemaining, pulseCycles, shutterLayout, shutterTimes, slatTileHeight, totalSeconds } from './shutterGeometry';
 
 describe('shutterTimes', () => {
-  it('holds 1.5 s on desktop and less on phones', () => {
-    expect(shutterTimes(false).holdS).toBe(1.5);
-    expect(shutterTimes(true).holdS).toBeLessThan(1.5);
+  it('holds 0.85 s on desktop and less on phones', () => {
+    expect(shutterTimes(false).holdS).toBe(0.85);
+    expect(shutterTimes(true).holdS).toBeLessThan(0.85);
   });
-  it('keeps the whole run between 4 and 5.2 s on desktop', () => {
+  it('keeps the whole run between 3.5 and 4.8 s on desktop', () => {
     const total = totalSeconds(shutterTimes(false));
-    expect(total).toBeGreaterThanOrEqual(4);
-    expect(total).toBeLessThanOrEqual(5.2);
+    expect(total).toBeGreaterThanOrEqual(3.5);
+    expect(total).toBeLessThanOrEqual(4.8);
   });
   it('lets the curtain land before the swap pause', () => {
     const t = shutterTimes(false);

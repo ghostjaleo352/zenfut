@@ -14,21 +14,21 @@ export interface ShutterTimes {
 }
 
 const DESKTOP: ShutterTimes = {
-  housingAt: 0.3, housingS: 0.42, dropAt: 0.62, dropS: 0.62, clunkS: 0.36, swapAt: 1.6, holdS: 1.5, openS: 0.62, dollyLeadS: 0.3, dollyS: 1.0,
+  housingAt: 0.3, housingS: 0.42, dropAt: 0.62, dropS: 0.62, clunkS: 0.36, swapAt: 1.6, holdS: 0.85, openS: 0.62, dollyLeadS: 0.3, dollyS: 1.0,
 };
 /** Phones: same flow, a shorter hold and a slightly quicker camera. */
-const COMPACT: ShutterTimes = { ...DESKTOP, holdS: 1.0, dollyS: 0.95 };
+const COMPACT: ShutterTimes = { ...DESKTOP, holdS: 0.7, dollyS: 0.95 };
 
 export const shutterTimes = (compact: boolean): ShutterTimes => (compact ? COMPACT : DESKTOP);
 
 /** Never shorter than this, so a slow mount does not eat the whole hold. */
-export const MIN_HOLD_S = 0.6;
+export const MIN_HOLD_S = 0.45;
 
 /** Hold left after the view swap took `waited` seconds (the hold counts from the moment the curtain stopped). */
 export const holdRemaining = (holdS: number, waited: number): number => Math.max(MIN_HOLD_S, holdS - Math.max(0, waited));
 
 /** Seconds from the start to the end of the run for a given (remaining) hold. */
-/** The tunnel (auroraTimeline.addTunnel) ends this many dolly times after the camera starts to move. */
+/** The black veil (auroraTimeline.addTunnel) ends this many dolly times after the camera starts to move. */
 export const TUNNEL_END = 1.45;
 export const totalSeconds = (t: ShutterTimes, holdS = t.holdS): number => t.swapAt + holdS + t.openS - t.dollyLeadS + t.dollyS * TUNNEL_END + 0.3;
 

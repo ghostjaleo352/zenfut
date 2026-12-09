@@ -62,28 +62,8 @@
 @keyframes hero-rim-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes aurora-fade-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---- Tunnel (end of the shutter run): full screen above the card; only its layers' opacity / scale / rotation move.
-   Dark vignette, light streaks rushing outwards, rings of light flying past and a central light that swells at the exit. ---- */
-.aurora-tunnel {
-  position: fixed; inset: 0; z-index: 9002; pointer-events: none; overflow: hidden; opacity: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(var(--neon-rgb), 0.22) 0%, rgba(var(--bg-0-rgb), 0.96) 38%, #000 72%);
-}
-.aurora-tunnel > * { position: absolute; left: 50%; top: 50%; will-change: transform, opacity; }
-.tn-streaks {
-  width: 160vmax; height: 160vmax; margin: -80vmax 0 0 -80vmax; border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, transparent 0deg 5deg, rgba(var(--flash-rgb), 0.55) 5.4deg, transparent 6deg 11deg, rgba(var(--neon-rgb), 0.35) 11.3deg, transparent 11.8deg 17deg);
-  -webkit-mask: radial-gradient(circle, transparent 0 9%, #000 30%, #000 62%, transparent 72%);
-  mask: radial-gradient(circle, transparent 0 9%, #000 30%, #000 62%, transparent 72%);
-}
-.tn-ring {
-  width: 34vmin; height: 34vmin; margin: -17vmin 0 0 -17vmin; border-radius: 50%;
-  border: 2px solid rgba(var(--flash-rgb), 0.85);
-  box-shadow: 0 0 22px rgba(var(--neon-rgb), 0.6), inset 0 0 22px rgba(var(--neon-rgb), 0.45);
-}
-.tn-light {
-  width: 70vmin; height: 70vmin; margin: -35vmin 0 0 -35vmin; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95) 0%, rgba(var(--flash-rgb), 0.85) 22%, rgba(var(--neon-rgb), 0.45) 52%, transparent 100%);
-}
+/* ---- Veil (end of the shutter run): plain black, full screen above the card; only its opacity moves. ---- */
+.aurora-tunnel { position: fixed; inset: 0; z-index: 9002; pointer-events: none; opacity: 0; background: #000; will-change: opacity; }
 
 /* ---- Detail entering (AuroraArrive adds .aurora-enter for one mount): everything but the hero emerges (opacity + a small lift).
    In the shutter run it mounts under the closed curtain and has finished long before the camera arrives; after a skip or a

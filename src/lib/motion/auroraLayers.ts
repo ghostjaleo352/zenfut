@@ -11,8 +11,8 @@ import '../../styles/shutter.css';
  *                                                         room / rails / curtain (see shutterLayers.ts)
  *                                                       > housing of the shutter (top box, outside the clip)
  *                                                       > rim (rotating gold ring)
- *   tunnel (above everything: dark vignette > streaks > rings > light) — the camera goes through the opening into it, and
- *   the detail appears when it fades (user, 08-12-2026: "como meterse en un túnel").
+ *   veil (above everything, plain black) — the camera goes through the opening, the screen goes black and the detail
+ *   fades in from it (user, 08-12-2026: no rings or streaks, "fondo negro y se vaya difuminando").
  * The copy is made once; nothing here animates a blur value.
  */
 
@@ -28,20 +28,13 @@ export interface Layers {
   tunnel: TunnelLayers;
 }
 
-/** The tunnel: `root` (fixed, full screen) holds the dark vignette, the streaks, the rings and the central light. */
-export interface TunnelLayers { root: HTMLElement; streaks: HTMLElement; rings: HTMLElement[]; light: HTMLElement }
-
-/** How many light rings rush past the camera in the tunnel. */
-export const TUNNEL_RINGS = 5;
+/** The black veil at the end of the run: `root` is fixed and full screen. */
+export interface TunnelLayers { root: HTMLElement }
 
 function buildTunnel(): TunnelLayers {
   const root = el('div', 'aurora-tunnel');
   root.setAttribute('aria-hidden', 'true');
-  const streaks = el('span', 'tn-streaks');
-  const rings = Array.from({ length: TUNNEL_RINGS }, () => el('span', 'tn-ring'));
-  const light = el('span', 'tn-light');
-  root.append(streaks, ...rings, light);
-  return { root, streaks, rings, light };
+  return { root };
 }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] => {
@@ -50,9 +43,35 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className: string): H
   return node;
 };
 
+/**
+ * The copy lives under <body>, outside the containers whose variables, container queries and scoped rules size the original
+ * (e.g. the Fatal preview inside `.fpn`): without this it would lay out differently (pitch cut, columns shifted). Copies the
+ * inherited custom properties and pins every grid's tracks and every max-width to what the original uses right now (px).
+ */
+function freezeLayout(source: HTMLElement, copy: HTMLElement): void {
+  const rootStyle = getComputedStyle(source);
+  for (let i = 0; i < rootStyle.length; i += 1) {
+    const name = rootStyle.item(i);
+    if (name.startsWith('--')) copy.style.setProperty(name, rootStyle.getPropertyValue(name));
+  }
+  const from = [source, ...Array.from(source.querySelectorAll<HTMLElement>('*'))];
+  const to = [copy, ...Array.from(copy.querySelectorAll<HTMLElement>('*'))];
+  if (from.length !== to.length) return;
+  from.forEach((node, i) => {
+    const cs = getComputedStyle(node);
+    const target = to[i].style;
+    if (cs.display === 'grid' || cs.display === 'inline-grid') {
+      target.gridTemplateColumns = cs.gridTemplateColumns;
+      target.gridTemplateRows = cs.gridTemplateRows;
+    }
+    if (cs.maxWidth !== 'none') target.maxWidth = cs.maxWidth;
+  });
+}
+
 /** Copy of the pressed element that can neither be focused nor clicked, with no ids and none of its entrance/motion helpers. */
 function copyOf(source: HTMLElement): HTMLElement {
   const copy = source.cloneNode(true) as HTMLElement;
+  freezeLayout(source, copy);
   copy.removeAttribute('id');
   copy.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
   copy.querySelectorAll('.box-rim').forEach((n) => n.remove());

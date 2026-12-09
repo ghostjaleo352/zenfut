@@ -21,7 +21,7 @@ const RIM_SKIP = '.fg-hero, .box-rim';
 const SKIP_TAGS = new Set(['UL', 'OL', 'TABLE', 'DL', 'SELECT', 'IMG', 'TR', 'INPUT', 'TEXTAREA']);
 
 /** Rims that rotate at the same time; boxes beyond that stay as a still ring. */
-export const MAX_ACTIVE_RIMS = 16;
+export const MAX_ACTIVE_RIMS = 8;
 /** Seconds of a full turn: slow, so many boxes stay calm. Varied per box (see rimTurnSeconds). */
 const BASE_TURN_S = 8;
 const TAP_HOLD_MS = 700;

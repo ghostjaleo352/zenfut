@@ -16,7 +16,7 @@ import { preloadShutterImages } from './shutterLayers';
  *      blurs, dims and drifts back;
  *   2. in the card's own plane a roller shutter with the ZENFUT logo comes down (housing, rails, curtain with rebound and
  *      metal shake); once it is closed the timeline pauses and the real view is swapped under the layers (`open`);
- *   3. after the hold (1.5 s) the curtain rolls up and the camera dollies through the opening: the frame grows past the viewport
+ *   3. after the hold (0.85 s) the curtain rolls up and the camera dollies through the opening: the frame grows past the viewport
  *      edges while the dark room fades into the detail and the blurred backdrop clears (class `aurora-enter`).
  * Only transform/opacity animate. Navigation is never blocked: any failure, a missing element or reduced motion just calls
  * `open` right away; a click or Escape skips to the end; a hard timer removes the layers whatever happens.
