@@ -76,3 +76,10 @@
   .updates-schedule { align-items: flex-start; }
   .sync-paste > div { flex-wrap: wrap; }
 }
+
+/* Reseñas: the private form opens in place (white card: the form keeps its own light theme so it stays readable). */
+.settings-feedback { display: grid; gap: 14px; margin-top: 10px; }
+.settings-feedback-btn { justify-self: start; }
+.settings-feedback-frame { border-radius: var(--radius-sm); background: #fff; padding: 6px 14px; overflow: hidden; }
+.settings-feedback-frame iframe { display: block; width: 100%; min-height: 520px; border: 0; background: transparent; }
+.settings-hint { margin: 0; color: var(--text-2); font-size: 13.5px; line-height: 1.5; max-width: 620px; }

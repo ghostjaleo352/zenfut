@@ -3,7 +3,7 @@ import { BRAND } from '../../brand';
 import { APP_NAME, COPYRIGHT_LINE, DISCLAIMER_TEXT, LICENCE_TEXT, gameCreditText } from './legal';
 
 /** The running app's version, asked to the main process (desktop only; null in the web build or while unknown). */
-function useAppVersion(): string | null {
+export function useAppVersion(): string | null {
   const [version, setVersion] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;

@@ -6,16 +6,16 @@ const ids = (env: { desktop: boolean; sync: boolean }) => visibleSettingsSection
 
 describe('settings sections', () => {
   it('shows appearance, updates, sync and about in the desktop app with sync', () => {
-    expect(ids({ desktop: true, sync: true })).toEqual(['appearance', 'updates', 'sync', 'about']);
+    expect(ids({ desktop: true, sync: true })).toEqual(['appearance', 'updates', 'sync', 'feedback', 'about']);
   });
 
   it('hides the data updates in the web build (desktop only) but keeps appearance, sync and about', () => {
-    expect(ids({ desktop: false, sync: true })).toEqual(['appearance', 'sync', 'about']);
+    expect(ids({ desktop: false, sync: true })).toEqual(['appearance', 'sync', 'feedback', 'about']);
   });
 
   it('hides sync where it does not exist and always keeps appearance and about', () => {
-    expect(ids({ desktop: true, sync: false })).toEqual(['appearance', 'updates', 'about']);
-    expect(ids({ desktop: false, sync: false })).toEqual(['appearance', 'about']);
+    expect(ids({ desktop: true, sync: false })).toEqual(['appearance', 'updates', 'feedback', 'about']);
+    expect(ids({ desktop: false, sync: false })).toEqual(['appearance', 'feedback', 'about']);
   });
 
   it('puts the theme picker (Apariencia) first', () => {

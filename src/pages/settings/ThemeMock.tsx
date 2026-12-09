@@ -1,11 +1,13 @@
+import type { CSSProperties } from 'react';
 /**
  * A small mock of the app (title bar, sidebar, a panel with a heading, a button and a switch) painted with one theme:
  * data-theme on its root scopes that theme's tokens to the mock only (see styles/themes.css), the app is untouched.
  * `detailed` shows real words (large preview); the tile thumbnails use bars instead of unreadable tiny text.
  */
-export function ThemeMock({ themeId, detailed = false }: { themeId: string; detailed?: boolean }) {
+export function ThemeMock({ themeId, detailed = false, tokens }: { themeId: string; detailed?: boolean; tokens?: Record<string, string> }) {
+  // The custom theme has no stylesheet: its tokens come inline (the [data-theme] composites still resolve from them).
   return (
-    <span className={`tm${detailed ? ' tm--large' : ''}`} data-theme={themeId} aria-hidden="true">
+    <span className={`tm${detailed ? ' tm--large' : ''}`} data-theme={themeId} style={tokens as CSSProperties | undefined} aria-hidden="true">
       <span className="tm-bar"><span className="tm-wordmark">{detailed ? 'ZENFUT' : ''}</span></span>
       <span className="tm-side">
         {[0, 1, 2, 3].map((i) => (

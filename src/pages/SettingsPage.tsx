@@ -6,6 +6,7 @@ import { UpdatesSection, type UpdateControls } from './settings/UpdatesSection';
 import { SyncSection } from './settings/SyncSection';
 import { AboutSection } from './settings/AboutSection';
 import { AppearanceSection } from './settings/AppearanceSection';
+import { FeedbackSection } from './settings/FeedbackSection';
 import './settings/settings.css';
 
 interface Props {
@@ -17,6 +18,7 @@ const SECTION_VIEWS: Record<SettingsSectionId, (props: Props) => ReactNode> = {
   appearance: () => <AppearanceSection />,
   updates: ({ updates }) => <UpdatesSection {...updates} />,
   sync: () => <SyncSection />,
+  feedback: () => <FeedbackSection />,
   about: () => <AboutSection />,
 };
 
