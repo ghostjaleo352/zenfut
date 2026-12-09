@@ -1,36 +1,45 @@
 import type { TableSortKey } from '../../lib/cards/playerTable';
+import { t, type TKey } from '../../lib/i18n';
 
 export type ColumnGroup = 'info' | 'fc' | 'mf' | 'origin';
 
 export interface ColumnDef {
   key: TableSortKey;
-  label: string;
+  /** Header text, in the interface language. */
+  readonly label: string;
   /** Tooltip / accessible description of the column. */
-  title: string;
+  readonly title: string;
   group: ColumnGroup;
   /** Horizontal alignment of header and cells. */
   align: 'left' | 'center';
 }
 
+/** A column whose label and title are read in the interface language each time they are shown. */
+const column = (key: TableSortKey, group: ColumnGroup, align: ColumnDef['align']): ColumnDef => ({
+  key, group, align,
+  get label() { return t(`players.columns.${key}.label` as TKey); },
+  get title() { return t(`players.columns.${key}.title` as TKey); },
+});
+
 /** Table columns in display order; the grid template lives in players.css (--pl-cols). */
 export const COLUMNS: readonly ColumnDef[] = [
-  { key: 'rarity', label: 'Carta', title: 'Carta (ordenar por rareza)', group: 'info', align: 'left' },
-  { key: 'name', label: 'Nombre', title: 'Nombre del jugador', group: 'info', align: 'left' },
-  { key: 'rating', label: 'Media', title: 'Media (GRL)', group: 'info', align: 'center' },
-  { key: 'pos', label: 'Pos', title: 'Posición principal', group: 'info', align: 'center' },
-  { key: 'nation', label: 'Nación', title: 'Nación', group: 'info', align: 'left' },
-  { key: 'league', label: 'Liga', title: 'Liga', group: 'info', align: 'left' },
-  { key: 'club', label: 'Club', title: 'Club', group: 'info', align: 'left' },
-  { key: 'PAC', label: 'PAC', title: 'Ritmo (PAC)', group: 'fc', align: 'center' },
-  { key: 'SHO', label: 'SHO', title: 'Tiro (SHO)', group: 'fc', align: 'center' },
-  { key: 'PAS', label: 'PAS', title: 'Pase (PAS)', group: 'fc', align: 'center' },
-  { key: 'DRI', label: 'DRI', title: 'Regate (DRI)', group: 'fc', align: 'center' },
-  { key: 'DEF', label: 'DEF', title: 'Defensa (DEF)', group: 'fc', align: 'center' },
-  { key: 'PHY', label: 'PHY', title: 'Físico (PHY)', group: 'fc', align: 'center' },
-  { key: 'att', label: 'ATA', title: 'Ataque (estadística ZENFUT)', group: 'mf', align: 'center' },
-  { key: 'ctl', label: 'CON', title: 'Control (estadística ZENFUT)', group: 'mf', align: 'center' },
-  { key: 'def', label: 'DEF', title: 'Defensa (estadística ZENFUT)', group: 'mf', align: 'center' },
-  { key: 'origin', label: 'Origen', title: 'De dónde sale la carta: Packs, LTM o SBC & EVO & CUPS & OBJ', group: 'origin', align: 'center' },
+  column('rarity', 'info', 'left'),
+  column('name', 'info', 'left'),
+  column('rating', 'info', 'center'),
+  column('pos', 'info', 'center'),
+  column('nation', 'info', 'left'),
+  column('league', 'info', 'left'),
+  column('club', 'info', 'left'),
+  column('PAC', 'fc', 'center'),
+  column('SHO', 'fc', 'center'),
+  column('PAS', 'fc', 'center'),
+  column('DRI', 'fc', 'center'),
+  column('DEF', 'fc', 'center'),
+  column('PHY', 'fc', 'center'),
+  column('att', 'mf', 'center'),
+  column('ctl', 'mf', 'center'),
+  column('def', 'mf', 'center'),
+  column('origin', 'origin', 'center'),
 ];
 
 /** Columns whose first cell starts a visually separated group. */

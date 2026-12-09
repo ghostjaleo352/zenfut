@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuroraArrive } from '../../components/AuroraArrive';
-import { BackHeader, UNSAVED_ESCAPE_NOTICE } from '../../components/BackHeader';
+import { BackHeader, unsavedEscapeNotice } from '../../components/BackHeader';
 import { scrollMainTop } from '../../components/MobileBack';
 import { DotsLoader } from '../../components/popart/PopLoaders';
 import '../../styles/popart.css';
@@ -14,6 +14,7 @@ import { bestKeyFor, useBestShown } from './bestTracker';
 import { FatalGrid } from './FatalGrid';
 import '../../styles/evoTiles.css';
 import '../../styles/best.css';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props { data: DataBundle }
 interface Open { mode: FatalMode; index: number }
@@ -28,6 +29,7 @@ const MODE_TITLE: Record<FatalMode, string> = { sim: 'Fatal Sim', myclub: 'My Cl
  * A tile opens a read-only detail.
  */
 export function BestGenerator({ data }: Props) {
+  const t = useT();
   const key = useMemo(() => bestKeyFor(data), [data]);
   const shown = useBestShown();
   const complete = shown?.complete ?? null;
@@ -49,7 +51,7 @@ export function BestGenerator({ data }: Props) {
     if (plantilla && result) {
       return (
         <AuroraArrive className="evo-detail" rootRef={detailRef}>
-          <BackHeader backLabel="Best" onBack={close} notice={askingToLeave ? UNSAVED_ESCAPE_NOTICE : null} />
+          <BackHeader backLabel="Best" onBack={close} notice={askingToLeave ? unsavedEscapeNotice() : null} />
           <BestPlantillaView
             key={`${open.mode}:${open.index}`} result={result} plantilla={plantilla} mode={open.mode} week={data.fatal[open.mode].week}
             data={data} tags={tags[open.mode][open.index]}
@@ -60,20 +62,17 @@ export function BestGenerator({ data }: Props) {
   }
   return (
     <>
-      <p className="best-intro">
-        Las mejores plantillas posibles con todas las cartas del juego y las LTM a su media máxima (sin evos).
-        No tienen en cuenta tus cartas.
-      </p>
+      <p className="best-intro">{t('fatal.best.intro')}</p>
       {shown?.status === 'old' && (
         <p className="fg-status warn best-note" role="status">
-          Son las del día anterior: las nuevas se están calculando y aparecerán todas a la vez cuando estén listas.
+          {t('fatal.best.old')}
         </p>
       )}
       {shown?.status === 'missing' && (
         <div className="gen-empty panel" role="status">
           <DotsLoader size={88} />
-          <h2 className="gen-h2">Calculando las plantillas Best de esta semana</h2>
-          <p>Aparecerán todas a la vez cuando estén listas. Arriba a la derecha ves cuánto falta.</p>
+          <h2 className="gen-h2">{t('fatal.best.missingTitle')}</h2>
+          <p>{t('fatal.best.missing')}</p>
         </div>
       )}
       {squads && (
@@ -81,7 +80,7 @@ export function BestGenerator({ data }: Props) {
         <div className="best-pair">
           {FATAL_MODES.map((mode) => (
             <section key={mode} className="best-section" aria-labelledby={`best-${mode}`}>
-              <h2 id={`best-${mode}`} className="sr-only">{MODE_TITLE[mode]}: {data.fatal[mode].plantillas.length} plantillas</h2>
+              <h2 id={`best-${mode}`} className="sr-only">{t('fatal.best.pairHeading', { mode: MODE_TITLE[mode], n: data.fatal[mode].plantillas.length })}</h2>
               <FatalGrid mode={mode} squads={squads} mine={NO_MINE} data={data} onOpen={(index) => show(mode, index)} scope="best" />
             </section>
           ))}

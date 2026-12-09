@@ -20,6 +20,8 @@ const CSP = [
   "connect-src 'self'",
   "font-src 'self' data:",
   "worker-src 'self' blob:",
+  // Configuración > Reseñas embeds the private feedback form (src/lib/feedback/feedbackForm.ts); nothing else may be framed.
+  "frame-src https://tally.so",
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",

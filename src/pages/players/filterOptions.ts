@@ -5,21 +5,20 @@ import { ORIGIN_LABELS, ORIGINS, type Origin, type StatKey } from '../../lib/car
 import {
   FEATURED_CLUB_IDS, FEATURED_LEAGUE_IDS, FEATURED_NATION_IDS, featuredFirst, representativeCardBgs,
 } from '../../lib/cards/playerFilterOrder';
+import { t } from '../../lib/i18n';
 
 /** Field positions in pitch order. A filter on a position also matches cards that list it as an alternative. */
 export const POSITIONS = ['GK', 'CB', 'LB', 'RB', 'CDM', 'CM', 'CAM', 'LM', 'RM', 'LW', 'RW', 'ST'] as const;
 
-export const STAT_FIELDS: readonly { key: StatKey; label: string }[] = [
-  { key: 'rating', label: 'Media' },
-  { key: 'PAC', label: 'PAC' },
-  { key: 'SHO', label: 'SHO' },
-  { key: 'PAS', label: 'PAS' },
-  { key: 'DRI', label: 'DRI' },
-  { key: 'DEF', label: 'DEF' },
-  { key: 'PHY', label: 'PHY' },
-  { key: 'att', label: 'Ataque' },
-  { key: 'ctl', label: 'Control' },
-  { key: 'def', label: 'Defensa' },
+/** A stat slider: its label is read in the interface language each time it is shown. */
+const statField = (key: StatKey, label: () => string): { key: StatKey; readonly label: string } => ({ key, get label() { return label(); } });
+
+export const STAT_FIELDS: readonly { key: StatKey; readonly label: string }[] = [
+  statField('rating', () => t('players.rating')),
+  ...(['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'] as const).map((k) => statField(k, () => k)),
+  statField('att', () => t('stats.attLong')),
+  statField('ctl', () => t('stats.ctlLong')),
+  statField('def', () => t('stats.defLong')),
 ];
 
 export interface FilterOptions {

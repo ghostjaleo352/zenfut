@@ -4,6 +4,7 @@ import '../../styles/popart.css';
 import { PointsNumeral } from '../../components/PointsNumeral';
 import { capLabel } from './fatalText';
 import { SeriesLogo } from './SeriesLogo';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props {
   plantilla: FatalPlantilla;
@@ -12,8 +13,10 @@ interface Props {
 }
 
 /** A plantilla that is not done yet: same size as a FatalTile, not clickable (it cannot be opened until it is ready). */
-export function GeneratingTile({ plantilla, label = 'Generando…' }: Props) {
-  const points = plantilla.points != null ? `, ${plantilla.points} puntos` : '';
+export function GeneratingTile({ plantilla, label: given }: Props) {
+  const t = useT();
+  const label = given ?? t('fatal.generatingTile');
+  const points = plantilla.points != null ? t('fatal.points', { n: plantilla.points }) : '';
   return (
     <div className="evo-tile fg-tile fg-generating" role="group" aria-busy="true" aria-label={`${capLabel(plantilla.cap)}${points}: ${label}`}>
       <span className="evo-tile-head">

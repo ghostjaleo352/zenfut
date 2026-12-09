@@ -20,6 +20,7 @@ import { keepsCurrentRun, waitsForMainProcess } from '../../lib/fatal/fatalWait'
 import { bestSquadsKey } from '../../engine/bestFile';
 import { withBestFloor } from '../../engine/bestFloor';
 import GeneratorWorker from '../../workers/generator.worker.ts?worker&inline';
+import { t } from '../../lib/i18n';
 
 /** startedAt / startDone: when this computation began and how many plantillas it found done (the badge's time left). */
 export interface FatalSquadsProgressState { done: number; total: number; fraction: number; startedAt: number | null; startDone: number }
@@ -108,7 +109,7 @@ function spawnWorker(init: InitFatalRequest): SpawnPoolWorker<SquadTask, FatalSq
       if (msg.type === 'poolProgress' || msg.type === 'poolDone' || msg.type === 'poolError') events.onReply(msg);
       else if (msg.type === 'error') events.onFailure(msg.message);
     };
-    w.onerror = (event: ErrorEvent) => events.onFailure(event.message || 'El cálculo se detuvo de forma inesperada.');
+    w.onerror = (event: ErrorEvent) => events.onFailure(event.message || t('fatal.status.stopped'));
     w.postMessage(init);
     return { post: (request) => w.postMessage(request), terminate: () => w.terminate() };
   };
@@ -173,7 +174,7 @@ function startWorkers({ inputs, key, baseKey, choice, sig, shipped, resume }: Ru
     const squads = read(file);
     if (sig) uploadSquads('personal', key, file, false, true);
     if (squads) publish({ squads, slots: squads, personalizing: false, personalized: sig !== '', waitingBest: false, progress: state.progress, error: null });
-    else fail('Las plantillas calculadas no corresponden a los datos cargados.');
+    else fail(t('fatal.status.mismatch'));
   }, (err: unknown) => {
     if (mine()) fail(err instanceof Error ? err.message : String(err));
   });

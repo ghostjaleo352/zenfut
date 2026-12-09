@@ -7,6 +7,7 @@ import { doneCount, extraRewards, groupRewardCard, type ObjectivesDone } from '.
 import { usePlayerSheet } from '../players/usePlayerSheet';
 import { RewardList } from '../sbcs/RewardList';
 import { TaskPanel } from './TaskPanel';
+import { useT } from '../../lib/i18n/useT';
 
 const HERO_CARD_WIDTH = 104;
 
@@ -19,6 +20,7 @@ interface Props {
 
 /** One group: reward card, group rewards, progress and one panel per objective. */
 export function ObjectiveDetail({ group, data, done, onToggle }: Props) {
+  const t = useT();
   const ref = useRef<HTMLElement>(null);
   const sheet = usePlayerSheet(data);
   const card = groupRewardCard(group, data.byId);
@@ -40,24 +42,24 @@ export function ObjectiveDetail({ group, data, done, onToggle }: Props) {
           <p className="sbc-crumb">{group.categoryName}</p>
           <h2 id="obj-title" className="sbc-title">{group.name}</h2>
           <p className="sbc-desc">
-            Completa {group.needed} de los {group.tasks.length} objetivos para conseguir la carta y las recompensas del grupo.
+            {t('objectives.completeN', { needed: group.needed, total: group.tasks.length })}
           </p>
           <div className="obj-progress">
             <span className="obj-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (count / group.needed) * 100)}%` }} /></span>
-            <b>{count}/{group.needed} objetivos</b>
+            <b>{t('objectives.progress', { count, needed: group.needed })}</b>
           </div>
         </div>
       </header>
       <div className="sbc-body">
-        <ul className="obj-tasks" aria-label="Objetivos">
-          {group.tasks.map((t) => (
-            <TaskPanel key={t.id} task={t} done={marked.includes(t.id)} data={data} onToggle={() => onToggle(group.id, t.id)} />
+        <ul className="obj-tasks" aria-label={t('objectives.tasksLabel')}>
+          {group.tasks.map((task) => (
+            <TaskPanel key={task.id} task={task} done={marked.includes(task.id)} data={data} onToggle={() => onToggle(group.id, task.id)} />
           ))}
         </ul>
         <aside className="sbc-aside">
           <RewardList
-            title="Recompensas del grupo" rewards={[...group.rewards.filter((r) => r.type === 'card'), ...extraRewards(group)]} data={data}
-            note={`Al completar ${group.needed} objetivos.`} onOpenCard={sheet.open}
+            title={t('objectives.groupRewards')} rewards={[...group.rewards.filter((r) => r.type === 'card'), ...extraRewards(group)]} data={data}
+            note={t('objectives.groupRewardsNote', { n: group.needed })} onOpenCard={sheet.open}
           />
         </aside>
       </div>

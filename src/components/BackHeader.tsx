@@ -1,3 +1,4 @@
+import { t } from '../lib/i18n';
 interface Props {
   /** Text of the back button (where it goes back to). */
   backLabel: string;
@@ -9,7 +10,7 @@ interface Props {
 }
 
 /** The question shown after a first Escape on a detail with unsaved work. */
-export const UNSAVED_ESCAPE_NOTICE = 'Tienes cambios sin guardar (cartas cambiadas o un partido de la guía en curso). Pulsa Esc otra vez para salir y descartarlos.';
+export const unsavedEscapeNotice = (): string => t('components.unsavedEscape');
 
 /** "‹ Back" button plus the title of the opened item: head of a full-width detail that replaces a tile grid. */
 export function BackHeader({ backLabel, title, onBack, notice }: Props) {

@@ -1,7 +1,8 @@
 import { SbcBadge } from '../../components/SbcBadge';
 import type { DataBundle } from '../../data/types';
 import { leadReward, type BrowseItem } from '../../lib/sbc/sbcBrowse';
-import { DIFFICULTY_LABELS, sbcSummary } from '../../lib/sbc/sbcText';
+import { difficultyLabel, sbcSummary } from '../../lib/sbc/sbcText';
+import { useT } from '../../lib/i18n/useT';
 import { rewardView } from '../../lib/sbc/rewardText';
 import { RewardArt } from './RewardArt';
 
@@ -11,16 +12,17 @@ interface Props { item: BrowseItem; data: DataBundle; isNew: boolean; onOpen: (i
 
 /** One box of the SBC browser: a group (its SBCs and group reward) or a single SBC (requirements and reward). */
 export function SbcTile({ item, data, isNew, onOpen }: Props) {
+  const t = useT();
   const { sbc, section } = item;
   const name = sbc ? sbc.name : section.title;
   const reward = leadReward(item);
   const rewardName = reward ? rewardView(reward, data.rewards, data.lookups, data.byId).title : null;
   const lines = sbc
-    ? [sbcSummary(sbc.conditions), sbc.difficulty ? DIFFICULTY_LABELS[sbc.difficulty] ?? sbc.difficulty : ''].filter(Boolean)
-    : [`${section.sbcs.length} ${section.sbcs.length === 1 ? 'SBC' : 'SBCs'}`];
+    ? [sbcSummary(sbc.conditions), sbc.difficulty ? difficultyLabel(sbc.difficulty) : ''].filter(Boolean)
+    : [t.n('sbc.browse.count', section.sbcs.length)];
   return (
     <div className="sbcb-tile">
-      <button type="button" className="sbcb-hit" aria-label={`${name}${isNew ? ' (nuevo)' : ''}. Ver`} onClick={() => onOpen(item)} />
+      <button type="button" className="sbcb-hit" aria-label={t(isNew ? 'sbc.browse.openTileNew' : 'sbc.browse.openTile', { name })} onClick={() => onOpen(item)} />
       {isNew && <span className="sbcb-new" aria-hidden="true">NEW</span>}
       <header className="sbcb-tile-head">
         <SbcBadge badge={sbc ? sbc.badge : section.badge} size={34} lazy />
@@ -30,7 +32,7 @@ export function SbcTile({ item, data, isNew, onOpen }: Props) {
       {rewardName && <p className="sbcb-tile-reward">{rewardName}</p>}
       <ul className="sbcb-tile-meta">{lines.map((l) => <li key={l}>{l}</li>)}</ul>
       {!sbc && section.desc && <p className="sbcb-tile-desc" lang="en">{section.desc}</p>}
-      {sbc && sbc.numAvailable > 1 && <span className="sbc-pill sbcb-repeat" title={`Se puede completar ${sbc.numAvailable} veces`}>×{sbc.numAvailable}</span>}
+      {sbc && sbc.numAvailable > 1 && <span className="sbc-pill sbcb-repeat" title={t('sbc.list.repeatTitle', { n: sbc.numAvailable })}>×{sbc.numAvailable}</span>}
     </div>
   );
 }

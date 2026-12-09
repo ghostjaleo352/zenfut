@@ -6,6 +6,7 @@ import type { GeneratorResult } from '../../engine/optimizer';
 import { bestCard, squadSummary } from '../../lib/fatal/fatalTiles';
 import { capLabel } from './fatalText';
 import { SeriesLogo } from './SeriesLogo';
+import { useT } from '../../lib/i18n/useT';
 
 const TILE_CARD_WIDTH = 90;
 
@@ -22,15 +23,16 @@ interface Props {
 
 /** One plantilla as a box: cap, points, formation and win rate, and the squad's best card. */
 export function FatalTile({ plantilla, result, mine, data, onOpen }: Props) {
+  const t = useT();
   const summary = squadSummary(result);
   const star = result?.option ? bestCard(result.option.players) : null;
-  const points = plantilla.points != null ? `, ${plantilla.points} puntos` : '';
-  const label = `${capLabel(plantilla.cap)}${points}, ${summary}${mine ? ', usa tus cartas' : ''}. Ver plantilla`;
+  const points = plantilla.points != null ? t('fatal.points', { n: plantilla.points }) : '';
+  const label = t('fatal.tileLabel', { cap: capLabel(plantilla.cap), points, summary, mine: mine ? t('fatal.usesMine') : '' });
   const text = (
     <span className="evo-tile-std">
-      {mine && <span className="fg-mine-tag" title="Esta plantilla usa alguna de tus cartas LTM o evolucionadas">Tus cartas</span>}
-      <span className="evo-tile-count" title={result?.option ? 'Formación · victorias simuladas' : undefined}>{summary}</span>
-      {star && <span className="evo-tile-meta">Mejor carta</span>}
+      {mine && <span className="fg-mine-tag" title={t('fatal.mineTitle')}>{t('fatal.mineTag')}</span>}
+      <span className="evo-tile-count" title={result?.option ? t('fatal.summaryTitle') : undefined}>{summary}</span>
+      {star && <span className="evo-tile-meta">{t('fatal.bestCard')}</span>}
       {star && <b className="evo-tile-ovr">{star.name}</b>}
     </span>
   );

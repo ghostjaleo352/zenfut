@@ -3,6 +3,8 @@ import { StatTriplet } from '../../components/StatTriplet';
 import '../../styles/packs.css';
 import type { DataBundle } from '../../data/types';
 import { choiceEvo, evolvedCardFor, type EvoChoice, type EvoChoices } from '../../lib/evo/evoChoices';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
 
 const CARD_WIDTH = 110;
 
@@ -18,15 +20,16 @@ interface Props {
 interface CardProps { choice: EvoChoice; data: DataBundle; onRemove: () => void; onOpenEvo: (evoId: number) => void }
 
 function MyCard({ choice, data, onRemove, onOpenEvo }: CardProps) {
+  const t = useT();
   const card = evolvedCardFor(choice, data.evos, data.byId);
   const live = data.evos.standard.some((e) => e.id === choice.evoId);
-  const evoName = choiceEvo(choice, data.evos)?.name ?? 'Evolución desconocida';
+  const evoName = choiceEvo(choice, data.evos)?.name ?? t('evos.mine.unknownEvo');
   return (
     <li className="evo-mine-item">
       {card ? (
         <Card player={card} style={data.cardStyles[card.cardBg]} width={CARD_WIDTH} interactive={false} />
       ) : (
-        <p className="evo-mine-stale">Carta no disponible en los datos actuales ({choice.cardId}).</p>
+        <p className="evo-mine-stale">{t('evos.mine.stale', { id: choice.cardId })}</p>
       )}
       <p className="evo-mine-name">{card?.name ?? choice.cardId}</p>
       {card && <StatTriplet att={card.att} ctl={card.ctl} def={card.def} />}
@@ -35,7 +38,7 @@ function MyCard({ choice, data, onRemove, onOpenEvo }: CardProps) {
       ) : (
         <p className="evo-mine-evo">{evoName}</p>
       )}
-      <button type="button" className="pl-btn" onClick={onRemove} aria-label={`Quitar ${card?.name ?? choice.cardId} de mis evos`}>Quitar</button>
+      <button type="button" className="pl-btn" onClick={onRemove} aria-label={t('evos.mine.removeLabel', { name: card?.name ?? choice.cardId })}>{t('evos.mine.remove')}</button>
     </li>
   );
 }
@@ -46,21 +49,19 @@ const newestFirst = (choices: readonly EvoChoice[]): EvoChoice[] =>
 
 /** "Mis evos" tab: the evolved cards the user owns (all levels done). The generators use them besides the originals. */
 export function MyEvoCards({ evo, data, onBrowse, onOpenEvo }: Props) {
+  const t = useT();
   if (evo.choices.length === 0) {
     return (
       <section className="evo-mine-empty-box panel reveal">
-        <h2 className="gen-h2">Aún no tienes evos guardadas</h2>
-        <p>
-          Ve a «Evos a tu elección», abre una evolución, elige una carta en la tabla de cartas elegibles (o en el ranking) y pulsa
-          <b> Añadir a mis evos</b>. El generador la usará ya evolucionada.
-        </p>
-        <button type="button" className="pl-btn" onClick={onBrowse}>Ir a Evos a tu elección</button>
+        <h2 className="gen-h2">{t('evos.mine.emptyTitle')}</h2>
+        <p><Rich k="evos.mine.emptyText" /></p>
+        <button type="button" className="pl-btn" onClick={onBrowse}>{t('evos.mine.browse')}</button>
       </section>
     );
   }
   return (
     <section className="evo-mine panel reveal">
-      <p className="evo-mine-note">El generador las usa además de las originales (nunca las dos a la vez en una plantilla).</p>
+      <p className="evo-mine-note">{t('evos.mine.note')}</p>
       <ul className="evo-mine-list">
         {newestFirst(evo.choices).map((c) => (
           <MyCard key={`${c.evoId}:${c.cardId}`} choice={c} data={data} onRemove={() => evo.remove(c)} onOpenEvo={onOpenEvo} />

@@ -10,6 +10,7 @@ import { SbcDetail } from './sbcs/SbcDetail';
 import { SbcHome } from './sbcs/SbcHome';
 import { SbcTileGrid } from './sbcs/SbcTile';
 import { useSbcSolver } from './sbcs/useSbcSolver';
+import { useT } from '../lib/i18n/useT';
 import '../styles/generator.css';
 import '../styles/generatorResults.css';
 import '../styles/sbcs.css';
@@ -26,6 +27,7 @@ const HOME: Place = { apt: null, group: null, sbc: null };
  * button (and Escape) goes up one level at any time.
  */
 export function SbcPage({ data, active }: { data: DataBundle; active: boolean }) {
+  const t = useT();
   const sections = useMemo(() => buildSections(data.sbcs), [data.sbcs]);
   const apartados = useMemo(() => buildApartados(sections), [sections]);
   const total = useMemo(() => sections.reduce((n, s) => n + s.sbcs.length, 0), [sections]);
@@ -74,25 +76,25 @@ export function SbcPage({ data, active }: { data: DataBundle; active: boolean })
     body = (
       <>
         <BackHeader backLabel={apartado?.title ?? 'SBCs'} title={section.title} onBack={back} />
-        <SbcTileGrid items={sbcItems(section, data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty="Este grupo no tiene SBCs." />
+        <SbcTileGrid items={sbcItems(section, data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty={t('sbc.browse.groupEmpty')} />
       </>
     );
   } else if (apartado) {
     body = (
       <>
         <BackHeader backLabel="SBCs" title={apartado.title} onBack={back} />
-        <SbcTileGrid items={newestFirst(apartadoItems(apartado), data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty="No hay SBCs en este apartado." />
+        <SbcTileGrid items={newestFirst(apartadoItems(apartado), data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty={t('sbc.browse.apartadoEmpty')} />
       </>
     );
   } else {
     body = (
       <>
         <div className="sbc-search sbcb-search reveal">
-          <input type="search" value={query} placeholder="Buscar SBC o grupo…" aria-label="Buscar SBC o grupo" onChange={(e) => setQuery(e.target.value)} />
-          <span className="sbc-count" aria-live="polite">{searching ? `${found.length} de ${total}` : `${total} SBCs`}</span>
+          <input type="search" value={query} placeholder={t('sbc.list.searchPlaceholder')} aria-label={t('sbc.list.searchLabel')} onChange={(e) => setQuery(e.target.value)} />
+          <span className="sbc-count" aria-live="polite">{searching ? t('sbc.list.shown', { shown: found.length, total }) : t('sbc.list.total', { n: total })}</span>
         </div>
         {searching
-          ? <SbcTileGrid items={found} data={data} isNew={isNew} onOpen={(it) => go({ apt: null, group: it.section.key, sbc: it.sbc?.id ?? null, fromSearch: true })} empty={`Ningún SBC coincide con «${query}».`} />
+          ? <SbcTileGrid items={found} data={data} isNew={isNew} onOpen={(it) => go({ apt: null, group: it.section.key, sbc: it.sbc?.id ?? null, fromSearch: true })} empty={t('sbc.list.none', { query })} />
           : <SbcHome apartados={apartados} data={data} now={now} onOpen={(key) => go({ apt: key, group: null, sbc: null })} />}
       </>
     );
@@ -101,8 +103,8 @@ export function SbcPage({ data, active }: { data: DataBundle; active: boolean })
   return (
     <section className="sbc-page sbcb-page">
       <header className="gen-head reveal">
-        <h1 className="page-title">SBCs</h1>
-        <p className="gen-sub">Los {total} SBCs de ZENFUT: requisitos, recompensas y la solución con las cartas más bajas.</p>
+        <h1 className="page-title">{t('sbc.title')}</h1>
+        <p className="gen-sub">{t('sbc.sub', { n: total })}</p>
       </header>
       {body}
     </section>

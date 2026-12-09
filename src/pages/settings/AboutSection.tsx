@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { BRAND } from '../../brand';
-import { APP_NAME, COPYRIGHT_LINE, DISCLAIMER_TEXT, LICENCE_TEXT, gameCreditText } from './legal';
+import { useT } from '../../lib/i18n/useT';
+import { APP_NAME, copyrightLine, disclaimerText, gameCreditText, licenceText } from './legal';
 
 /** The running app's version, asked to the main process (desktop only; null in the web build or while unknown). */
 export function useAppVersion(): string | null {
@@ -17,19 +18,20 @@ export function useAppVersion(): string | null {
 
 /** Configuración > Acerca de: name, version, copyright, licence and the non-affiliation notice. */
 export function AboutSection() {
+  const t = useT();
   const version = useAppVersion();
   const credit = gameCreditText(BRAND.gameName);
   return (
     <>
       <dl className="settings-facts">
-        <div><dt>Aplicación</dt><dd className="settings-app-name">{APP_NAME}</dd></div>
-        {version && <div><dt>Versión</dt><dd>{version}</dd></div>}
+        <div><dt>{t('settings.about.app')}</dt><dd className="settings-app-name">{APP_NAME}</dd></div>
+        {version && <div><dt>{t('settings.about.version')}</dt><dd>{version}</dd></div>}
       </dl>
       <div className="settings-legal">
-        <p className="settings-copyright">{COPYRIGHT_LINE}</p>
-        <p>{LICENCE_TEXT}</p>
+        <p className="settings-copyright">{copyrightLine()}</p>
+        <p>{licenceText()}</p>
         {credit && <p className="settings-credit">{credit}</p>}
-        <p>{DISCLAIMER_TEXT}</p>
+        <p>{disclaimerText()}</p>
       </div>
     </>
   );

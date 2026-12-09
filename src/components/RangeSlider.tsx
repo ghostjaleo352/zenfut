@@ -1,5 +1,7 @@
 import type { ChangeEvent, CSSProperties, ReactNode } from 'react';
 import './RangeSlider.css';
+import { useT } from '../lib/i18n/useT';
+import { Rich } from '../lib/i18n/Rich';
 
 export interface RangeValue { min: number; max: number }
 
@@ -20,6 +22,7 @@ const fraction = (v: number, min: number, max: number): number => (max > min ? (
  * (keyboard, screen-reader and touch support for free). Thumbs can touch but never cross.
  */
 export function RangeSlider({ label, min, max, value, onChange, summary }: Props) {
+  const t = useT();
   const lo = Math.min(Math.max(value.min, min), max);
   const hi = Math.max(Math.min(value.max, max), lo);
   const style = { '--from': fraction(lo, min, max), '--to': fraction(hi, min, max) } as CSSProperties;
@@ -31,20 +34,20 @@ export function RangeSlider({ label, min, max, value, onChange, summary }: Props
 
   return (
     <div className="rs" style={style}>
-      <div className="rs-title">Rango de {label}</div>
+      <div className="rs-title">{t('components.range.title', { label })}</div>
       <div className="rs-text" aria-live="polite">
-        {summary ? summary(lo, hi) : <>{label} va de <b>{lo}</b> a <b>{hi}</b></>}
+        {summary ? summary(lo, hi) : <Rich k="components.range.summary" params={{ label, lo, hi }} />}
       </div>
       <div className="rs-track">
         <span className="rs-rail" aria-hidden="true" />
         <span className="rs-active" aria-hidden="true" />
         <input
           type="range" className={`rs-input${minOnTop ? ' rs-top' : ''}`} min={min} max={max} step={1}
-          value={lo} onChange={handleMin} aria-label={`${label}, valor mínimo`}
+          value={lo} onChange={handleMin} aria-label={t('components.range.min', { label })}
         />
         <input
           type="range" className="rs-input" min={min} max={max} step={1}
-          value={hi} onChange={handleMax} aria-label={`${label}, valor máximo`}
+          value={hi} onChange={handleMax} aria-label={t('components.range.max', { label })}
         />
       </div>
     </div>

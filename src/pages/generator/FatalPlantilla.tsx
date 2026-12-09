@@ -16,6 +16,8 @@ import { BonusList } from './BonusList';
 import { capLabel, FATAL_MODE_INFO } from './fatalText';
 import { SeriesLogo } from './SeriesLogo';
 import { PointsNumeral } from '../../components/PointsNumeral';
+import { useT } from '../../lib/i18n/useT';
+import { engineLabel } from '../../lib/generator/engineText';
 
 interface Props {
   result: GeneratorResult;
@@ -32,6 +34,7 @@ interface Props {
  * summary, the week's bonuses and the rewards beside it, then the chemistry breakdown (and the duel guide in My Club).
  */
 export function FatalPlantillaView({ result, plantilla, mode, week, data, pool }: Props) {
+  const t = useT();
   const { option, formation } = result;
   const [edited, setEdited] = useState<Player[] | null>(null);
   const detailRef = useRef<HTMLElement>(null);
@@ -52,9 +55,9 @@ export function FatalPlantillaView({ result, plantilla, mode, week, data, pool }
   const rivalSource = useMemo(() => ({ players: data.players, formations: data.formations, input }), [data.players, data.formations, input]);
 
   const tags = option && formation ? [
-    formation.name, `Media ${teamRating(squad.map((p) => p.rating))}`, `Química ${view?.chem.total ?? 0}`,
-    `${formatPct(option.stats.win)} victorias`,
-    ...(maxIcons !== undefined ? [`Máx. ${maxIcons} iconos (${squad.filter(isIcon).length})`] : []),
+    formation.name, t('fatal.plantilla.rating', { n: teamRating(squad.map((p) => p.rating)) }), t('fatal.plantilla.chemistry', { n: view?.chem.total ?? 0 }),
+    t('fatal.plantilla.wins', { pct: formatPct(option.stats.win) }),
+    ...(maxIcons !== undefined ? [t('fatal.plantilla.maxIcons', { max: maxIcons, count: squad.filter(isIcon).length })] : []),
   ] : [];
 
   const hero = (
@@ -62,12 +65,12 @@ export function FatalPlantillaView({ result, plantilla, mode, week, data, pool }
       <span className="hero-rim" aria-hidden="true"><i /></span>
       <SeriesLogo cap={plantilla.cap} size="hero" />
       <div className="sbc-hero-text">
-        <p className="sbc-crumb">{info.label} · semana {week.replace(/^27_/, '')}</p>
+        <p className="sbc-crumb">{t('fatal.plantilla.week', { mode: info.label, week: week.replace(/^27_/, '') })}</p>
         <h2 className="sbc-title">{capLabel(plantilla.cap)}</h2>
-        <p className="sbc-desc">{info.help} Todas las cartas (tuyas y del rival) de {plantilla.cap >= 99 ? 'cualquier media' : `${plantilla.cap} o menos`}.</p>
+        <p className="sbc-desc">{t('fatal.plantilla.allCards', { help: info.help, range: plantilla.cap >= 99 ? t('fatal.plantilla.anyRating') : t('fatal.plantilla.orLess', { cap: plantilla.cap }) })}</p>
         {tags.length > 0 && (
           <ul className="sbc-tags">
-            {tags.map((t) => <li key={t}>{t}</li>)}
+            {tags.map((tag) => <li key={tag}>{tag}</li>)}
             {plantilla.points != null && <li className="sbc-tag-pts"><PointsNumeral value={plantilla.points} size="md" /></li>}
           </ul>
         )}
@@ -80,8 +83,8 @@ export function FatalPlantillaView({ result, plantilla, mode, week, data, pool }
       <article className="sbc-detail">
         {hero}
         <div className="gen-warning panel" role="alert">
-          <h2 className="gen-h2">Sin plantilla con química 33</h2>
-          <p>{result.message ?? 'No hay ninguna plantilla que cumpla este tope de media con química 33.'}</p>
+          <h2 className="gen-h2">{t('fatal.plantilla.noSquadTitle')}</h2>
+          <p>{result.message ? engineLabel(result.message) : t('fatal.plantilla.noSquad')}</p>
         </div>
       </article>
     );
@@ -104,13 +107,13 @@ export function FatalPlantillaView({ result, plantilla, mode, week, data, pool }
           <>
             <div className="fg-col">
               <BonusList plantilla={plantilla} data={data} />
-              <RewardList title="Recompensas" rewards={plantilla.rewards} data={data} compact />
+              <RewardList title={t('fatal.plantilla.rewards')} rewards={plantilla.rewards} data={data} compact />
             </div>
             <div className="fg-col">
               {edited && (
                 <p className="fg-edited" role="status">
-                  Plantilla editada: media y química se recalculan; las victorias son las de la plantilla óptima.
-                  <button type="button" onClick={() => setEdited(null)}>Restaurar</button>
+                  {t('fatal.plantilla.edited')}
+                  <button type="button" onClick={() => setEdited(null)}>{t('fatal.plantilla.restore')}</button>
                 </p>
               )}
               <SummaryPanel option={displayOption} input={input} formation={formation} formationsTried={result.formationsTried} />

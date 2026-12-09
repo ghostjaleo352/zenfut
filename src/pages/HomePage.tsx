@@ -12,6 +12,8 @@ import { useCardFlight } from '../lib/motion/useCardFlight';
 import { useElementWidth } from '../lib/platform/useElementWidth';
 import heroUrl from '../assets/zenfut-hero.webp';
 import { PlayerDetail } from './players/PlayerDetail';
+import { useT } from '../lib/i18n/useT';
+import { Rich } from '../lib/i18n/Rich';
 import '../styles/players.css';
 import '../styles/home.css';
 
@@ -84,6 +86,7 @@ function LazyTile({ tile, children }: { tile: Tile; children: () => ReactNode })
 
 /** Start screen: cards added in the last 7 days (best 5 big with the game stats), or every season special card by type (TOTW per team), newest first. */
 export function HomePage({ data }: { data: DataBundle }) {
+  const t = useT();
   const list = useMemo(() => newCards(data.players, data.firstSeen, new Date()), [data.players, data.firstSeen]);
   const specials = useMemo(() => data.players.filter(isCollectible), [data.players]);
   const evoSkipped = useMemo(() => data.players.filter((p) => isSpecialCard(p) && p.color === 'evo').length, [data.players]);
@@ -121,19 +124,19 @@ export function HomePage({ data }: { data: DataBundle }) {
   const total = source.length;
   const toggle = (next: View) => setView((v) => (v === next ? 'rating' : next));
   const tiled = view !== 'rating';
-  const shownCount = tiles.reduce((n, t) => n + t.players.length, 0);
+  const shownCount = tiles.reduce((n, tile) => n + tile.players.length, 0);
 
   let subtitle: ReactNode;
   if (view === 'type') {
-    subtitle = <><b>{shownCount}</b> cartas especiales de la temporada por tipo, de mejor a peor media (sin Icon ni Hero).</>;
+    subtitle = <Rich k="home.subType" params={{ n: shownCount }} />;
   } else if (view === 'new') {
     subtitle = list.fallback
-      ? <>No ha llegado ninguna carta en los últimos {NEW_DAYS} días: aquí van las <b>{shownCount}</b> más recientes, por el día en que salieron.</>
-      : <><b>{shownCount}</b> cartas de los últimos {NEW_DAYS} días, agrupadas por el día en que salieron.</>;
+      ? <Rich k="home.subDaysFallback" params={{ n: shownCount, days: NEW_DAYS }} />
+      : <Rich k="home.subDays" params={{ n: shownCount, days: NEW_DAYS }} />;
   } else if (list.fallback) {
-    subtitle = <>No ha llegado ninguna carta en los últimos {NEW_DAYS} días: aquí van las <b>{total}</b> más recientes.</>;
+    subtitle = <Rich k="home.subFallback" params={{ n: total, days: NEW_DAYS }} />;
   } else {
-    subtitle = <><b>{total}</b> {total === 1 ? 'carta' : 'cartas'} · Cartas añadidas en los últimos {NEW_DAYS} días.</>;
+    subtitle = <Rich k="home.subNew" count={total} params={{ days: NEW_DAYS }} />;
   }
 
   return (
@@ -143,19 +146,19 @@ export function HomePage({ data }: { data: DataBundle }) {
       </div>
 
       <header className="home-head reveal">
-        <p className="home-kicker">ZENFUT · Novedades</p>
-        <h1 id="home-title" className="home-title">{view === 'type' ? 'Cartas especiales' : 'Cartas nuevas'}</h1>
+        <p className="home-kicker">{t('home.kicker')}</p>
+        <h1 id="home-title" className="home-title">{view === 'type' ? t('home.titleSpecial') : t('home.titleNew')}</h1>
         <p className="home-sub">
-          {subtitle} Pulsa una para ver su ficha.
-          {view === 'type' && evoSkipped > 0 && <span className="home-note"> ({evoSkipped} cartas de evolución genéricas no se cuentan.)</span>}
+          {subtitle} {t('home.tapHint')}
+          {view === 'type' && evoSkipped > 0 && <span className="home-note">{t('home.evoSkipped', { n: evoSkipped })}</span>}
         </p>
       </header>
 
       {total > 0 ? (
         <>
-          <div className="home-chips reveal" role="group" aria-label="Filtrar por promo">
+          <div className="home-chips reveal" role="group" aria-label={t('home.filterLabel')}>
             <button type="button" className="home-chip" aria-pressed={active === null} onClick={() => setPromo(null)}>
-              Todas <span>{total}</span>
+              {t('home.all')} <span>{total}</span>
             </button>
             {chips.map((c) => (
               <button key={c.color} type="button" className="home-chip" aria-pressed={active === c.color} onClick={() => setPromo(c.color)}>
@@ -163,10 +166,10 @@ export function HomePage({ data }: { data: DataBundle }) {
               </button>
             ))}
             <button type="button" className="home-chip home-chip-day home-chip-new" aria-pressed={view === 'new'} onClick={() => toggle('new')}>
-              Nuevos
+              {t('home.newChip')}
             </button>
             <button type="button" className="home-chip home-chip-day home-chip-type" aria-pressed={view === 'type'} onClick={() => toggle('type')}>
-              Por tipo
+              {t('home.byType')}
             </button>
           </div>
 
@@ -185,7 +188,7 @@ export function HomePage({ data }: { data: DataBundle }) {
                   )}
                 </LazyTile>
               ))}
-              {tiles.length === 0 && <p className="home-empty panel" role="status">{view === 'new' ? `No hay cartas de los últimos ${NEW_DAYS} días.` : 'No hay cartas especiales para mostrar.'}</p>}
+              {tiles.length === 0 && <p className="home-empty panel" role="status">{view === 'new' ? t('home.noNewDays', { days: NEW_DAYS }) : t('home.noSpecials')}</p>}
             </div>
           )}
 
@@ -209,7 +212,7 @@ export function HomePage({ data }: { data: DataBundle }) {
           )}
         </>
       ) : (
-        <p className="home-empty panel" role="status">Los datos no traen cartas nuevas: solo hay cartas base.</p>
+        <p className="home-empty panel" role="status">{t('home.noNew')}</p>
       )}
 
       {selected && <PlayerDetail entry={selected} cardStyle={data.cardStyles[selected.p.cardBg]} onClose={close} />}

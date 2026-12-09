@@ -2,17 +2,14 @@ import { useId, useState } from 'react';
 import { DUEL_TYPES, type DuelType, type FatalCard } from '../../engine/fatal';
 import type { Advice, GuideStatus, Outcome } from '../../engine/myClubGuide';
 import type { GuideSession } from '../../lib/guide/guideSession';
-import { coverText, endText, oddsText, STAT_NAME, STAT_SHORT, type CardInfo } from '../../lib/guide/guideText';
+import { coverText, endText, oddsText, statName, statShort, type CardInfo } from '../../lib/guide/guideText';
 import type { KnownRival } from '../../lib/guide/rivalCandidates';
 import type { HintKind, RivalHint } from '../../lib/guide/rivalHints';
 import { RivalInputPanel, type RivalTools } from './RivalInputPanel';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
 
-const RESULTS: readonly { value: Outcome; label: string }[] = [
-  { value: 'win', label: 'Gané' },
-  { value: 'draw', label: 'Empate' },
-  { value: 'loss', label: 'Perdí' },
-];
-const STAT_LABELS: Readonly<Record<DuelType, string>> = { att: 'Ataque', ctl: 'Control', def: 'Defensa' };
+const RESULTS: readonly Outcome[] = ['win', 'draw', 'loss'];
 
 /** The card (and, on my turn, the stat) really played when it was not the advised one. */
 export interface Played { cardId: string; type: DuelType }
@@ -35,14 +32,15 @@ export interface StepProps {
 
 /** "¿Cómo ha ido?": the result of the duel, which also moves the guide to the next one. */
 function ResultButtons({ onResult }: { onResult: (result: Outcome) => void }) {
+  const t = useT();
   const labelId = useId();
   return (
     <div className="guide-block">
-      <p className="guide-q" id={labelId}>¿Cómo ha ido el duelo?</p>
+      <p className="guide-q" id={labelId}>{t('guide.howWent')}</p>
       <div className="guide-row" role="group" aria-labelledby={labelId}>
         {RESULTS.map((r) => (
-          <button key={r.value} type="button" className={`guide-btn ${r.value}`} onClick={() => onResult(r.value)}>
-            {r.label}
+          <button key={r} type="button" className={`guide-btn ${r}`} onClick={() => onResult(r)}>
+            {t(`guide.resultButton.${r}`)}
           </button>
         ))}
       </div>
@@ -50,17 +48,34 @@ function ResultButtons({ onResult }: { onResult: (result: Outcome) => void }) {
   );
 }
 
+/** "Elige ATAQUE con Zidane 95": the stat in its colour and the value as a chip, in the language's word order. */
+function PickLine({ k, type, name, stat, value }: { k: 'guide.pickAnswer' | 'guide.pickChoose'; type: DuelType; name: string; stat: string; value: number }) {
+  const t = useT();
+  // The placeholders are left in the text and split out, so each value gets its own element whatever the word order.
+  const parts = t(k, { name: '{name}', stat: '{stat}', value: '{value}' }).replace(/<\/?b>/g, '').split(/(\{name\}|\{stat\}|\{value\})/);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (part === '{name}') return <b key={i}>{name}</b>;
+        if (part === '{stat}') return <b key={i} className={type}>{stat}</b>;
+        if (part === '{value}') return <span key={i} className={`guide-val ${type}`}>{value}</span>;
+        return part;
+      })}
+    </>
+  );
+}
+
 /** The card and stat to play, its duel value, and the simulated chance of winning the match. */
 function Pick({ answer, advice, info, labelOf }: { answer: boolean; advice: Advice; info: CardInfo; labelOf: (id: string) => string }) {
   const cover = coverText(advice, info.name, labelOf);
-  const stat = <b className={advice.type}>{STAT_NAME[advice.type]}</b>;
-  const value = <span className={`guide-val ${advice.type}`}>{info.card[advice.type]}</span>;
+  const stat = statName(advice.type);
+  const value = info.card[advice.type];
   return (
     <div className="guide-pick">
       <p className="guide-pick-main">
         {answer
-          ? <>Responde con <b>{info.name}</b> en {stat} {value}</>
-          : <>Elige {stat} con <b>{info.name}</b> {value}</>}
+          ? <PickLine k="guide.pickAnswer" type={advice.type} name={info.name} stat={stat} value={value} />
+          : <PickLine k="guide.pickChoose" type={advice.type} name={info.name} stat={stat} value={value} />}
       </p>
       {cover && <p className="guide-cover">{cover}</p>}
       <p className="guide-odds">{oddsText(advice)}</p>
@@ -80,6 +95,7 @@ interface OtherProps {
 
 /** "¿Has jugado otra carta?": record the card really played, so the rest of the guide stays right. */
 function OtherCard({ hand, info, advice, chooseStat, value, onChange }: OtherProps) {
+  const t = useT();
   const current = value ?? { cardId: advice.cardId, type: advice.type };
   const changed = current.cardId !== advice.cardId || current.type !== advice.type;
   const picked = info(current.cardId);
@@ -87,39 +103,43 @@ function OtherCard({ hand, info, advice, chooseStat, value, onChange }: OtherPro
   return (
     <>
       <details className="guide-other">
-        <summary>¿Has jugado otra carta?</summary>
+        <summary>{t('guide.otherCard')}</summary>
         <div className="guide-other-row">
           <select
-            className="guide-select" aria-label="Carta que has jugado" value={current.cardId}
+            className="guide-select" aria-label={t('guide.cardPlayed')} value={current.cardId}
             onChange={(e) => onChange({ ...current, cardId: e.target.value })}
           >
             {hand.map((c) => (
-              <option key={c.id} value={c.id}>{info(c.id)?.name ?? c.id} · {STAT_SHORT[current.type]} {c[current.type]}</option>
+              <option key={c.id} value={c.id}>{info(c.id)?.name ?? c.id} · {statShort(current.type)} {c[current.type]}</option>
             ))}
           </select>
           {chooseStat && (
             <select
-              className="guide-select" aria-label="Stat que has elegido" value={current.type}
+              className="guide-select" aria-label={t('guide.statChosen')} value={current.type}
               onChange={(e) => onChange({ ...current, type: pickType(e.target.value) })}
             >
-              {DUEL_TYPES.map((t) => <option key={t} value={t}>{STAT_NAME[t]}</option>)}
+              {DUEL_TYPES.map((d) => <option key={d} value={d}>{statName(d)}</option>)}
             </select>
           )}
         </div>
       </details>
       {changed && picked && (
         <p className="guide-note">
-          Se apuntará <b>{picked.name}</b> en {STAT_NAME[current.type]} ({picked.card[current.type]}).
+          <Rich k="guide.willRecord" params={{ name: picked.name, stat: statName(current.type), value: picked.card[current.type] }} />
         </p>
       )}
     </>
   );
 }
 
-const Calculating = () => <p className="guide-calc">Calculando…</p>;
+function Calculating() {
+  const t = useT();
+  return <p className="guide-calc">{t('guide.calculating')}</p>;
+}
 
 /** Rival turn: the stat it chose, the optional clue, then the card to answer with. */
 function RivalTurn(props: StepProps & { played: Played | null; onPlayed: (p: Played) => void }) {
+  const t = useT();
   const { status, session, advice, pending, info, rivalTools, onRivalStat, onHint, onSlot, onKnown, onResult, played, onPlayed } = props;
   const labelId = useId();
   const pickInfo = advice ? info(advice.cardId) : undefined;
@@ -136,14 +156,14 @@ function RivalTurn(props: StepProps & { played: Played | null; onPlayed: (p: Pla
   return (
     <>
       <div className="guide-block">
-        <p className="guide-q" id={labelId}>¿Qué stat ha elegido el rival?</p>
+        <p className="guide-q" id={labelId}>{t('guide.rivalStat')}</p>
         <div className="guide-row" role="group" aria-labelledby={labelId}>
-          {DUEL_TYPES.map((t) => (
+          {DUEL_TYPES.map((d) => (
             <button
-              key={t} type="button" aria-pressed={session.rivalStat === t} aria-label={STAT_LABELS[t]}
-              className={`guide-btn ${t}${session.rivalStat === t ? ' on' : ''}`} onClick={() => onRivalStat(t)}
+              key={d} type="button" aria-pressed={session.rivalStat === d} aria-label={t(`guide.statLabel.${d}`)}
+              className={`guide-btn ${d}${session.rivalStat === d ? ' on' : ''}`} onClick={() => onRivalStat(d)}
             >
-              {STAT_SHORT[t]}
+              {statShort(d)}
             </button>
           ))}
         </div>
@@ -159,6 +179,7 @@ function RivalTurn(props: StepProps & { played: Played | null; onPlayed: (p: Pla
 
 /** The current step of the match: my turn, the rival's, duel 11 or the final score. Keyed by duel, so it starts clean. */
 export function GuideStep(props: StepProps) {
+  const t = useT();
   const { status, advice, pending, info, rivalTools, onResult, onReset } = props;
   const [played, setPlayed] = useState<Played | null>(null);
   const { phase, score } = status;
@@ -168,7 +189,7 @@ export function GuideStep(props: StepProps) {
     return (
       <>
         <p className={`guide-end ${end.tone}`}>{end.text}</p>
-        <button type="button" className="guide-btn" onClick={onReset}>Nuevo partido</button>
+        <button type="button" className="guide-btn" onClick={onReset}>{t('guide.newMatch')}</button>
       </>
     );
   }
@@ -177,14 +198,14 @@ export function GuideStep(props: StepProps) {
     const last = status.hand[0] ? info(status.hand[0].id) : undefined;
     return (
       <>
-        <span className="guide-turn">Duelo 11</span>
-        <p className="guide-q">Empate a {score.me} tras 10 duelos: se juega el duelo 11, sin elegir stat.</p>
+        <span className="guide-turn">{t('guide.duel11')}</span>
+        <p className="guide-q">{t('guide.tie', { n: score.me })}</p>
         {last && (
           <p className="guide-pick-main">
-            Tu último jugador: <b>{last.name}</b> <span className="guide-val">suma {last.card.finalSum}</span>
+            <Rich k="guide.lastPlayer" params={{ name: last.name }} /> <span className="guide-val">{t('guide.sum', { n: last.card.finalSum })}</span>
           </p>
         )}
-        <p className="guide-help">Gana la suma más alta de ATA + CON + DEF (con química, sin bonus).</p>
+        <p className="guide-help">{t('guide.duel11Help')}</p>
         <ResultButtons onResult={(r) => onResult(r, null)} />
       </>
     );
@@ -194,7 +215,7 @@ export function GuideStep(props: StepProps) {
   if (phase === 'answer') {
     return (
       <>
-        <span className="guide-turn rival">Turno del rival · duelo {n}</span>
+        <span className="guide-turn rival">{t('guide.rivalTurn', { n })}</span>
         <RivalTurn {...props} played={played} onPlayed={setPlayed} />
       </>
     );
@@ -203,7 +224,7 @@ export function GuideStep(props: StepProps) {
   const pickInfo = advice ? info(advice.cardId) : undefined;
   return (
     <>
-      <span className="guide-turn">Tu turno · duelo {n}</span>
+      <span className="guide-turn">{t('guide.myTurn', { n })}</span>
       {pending || !advice || !pickInfo ? <Calculating /> : (
         <>
           <Pick answer={false} advice={advice} info={pickInfo} labelOf={rivalTools.labelOf} />

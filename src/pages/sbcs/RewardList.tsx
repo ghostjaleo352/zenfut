@@ -1,6 +1,7 @@
 import type { DataBundle, Player, SbcReward } from '../../data/types';
 import { RewardArt } from './RewardArt';
 import { rewardView } from '../../lib/sbc/rewardText';
+import { useT } from '../../lib/i18n/useT';
 
 const REWARD_CARD_WIDTH = 64;
 const COMPACT_CARD_WIDTH = 44;
@@ -11,8 +12,9 @@ interface Props { title: string; note?: string; rewards: readonly SbcReward[]; d
   /** When given, the reward cards open this (the player sheet); otherwise they are plain pictures. */
   onOpenCard?: (card: Player) => void }
 
-/** Rewards with the game's pack art (or the actual reward card), official name and a Spanish description. */
+/** Rewards with the game's pack art (or the actual reward card), official name and a description in the interface language. */
 export function RewardList({ title, note, rewards, data, compact = false, onOpenCard }: Props) {
+  useT(); // the descriptions (rewardView) follow the language
   if (!rewards.length) return null;
   return (
     <section className="sbc-card panel" aria-label={title}>

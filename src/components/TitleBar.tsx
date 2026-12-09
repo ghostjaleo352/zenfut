@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { IS_WEB } from '../lib/platform/platform';
 import { Wordmark } from './Wordmark';
 import { ZoomIndicator } from './ZoomIndicator';
+import { useT } from '../lib/i18n/useT';
 import './Wordmark.css';
 import './TitleBar.css';
 
@@ -12,6 +13,7 @@ interface Props {
 
 /** Window title bar: wordmark and the window controls (sync lives in Configuración). */
 export function TitleBar({ dataLabel }: Props) {
+  const t = useT();
   const [maximized, setMaximized] = useState(false);
   useEffect(() => {
     window.zenfut?.isMaximized().then(setMaximized).catch(() => setMaximized(false));
@@ -26,15 +28,15 @@ export function TitleBar({ dataLabel }: Props) {
       <div className="titlebar-right">
       {IS_WEB && dataLabel && <span className="titlebar-data" role="status">{dataLabel}</span>}
       {!IS_WEB && <div className="titlebar-controls">
-        <button type="button" aria-label="Minimizar" onClick={() => window.zenfut?.minimize()}>
+        <button type="button" aria-label={t('shell.titlebar.minimize')} onClick={() => window.zenfut?.minimize()}>
           <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
         </button>
-        <button type="button" aria-label={maximized ? 'Restaurar' : 'Maximizar'} onClick={() => window.zenfut?.toggleMaximize()}>
+        <button type="button" aria-label={t(maximized ? 'shell.titlebar.restore' : 'shell.titlebar.maximize')} onClick={() => window.zenfut?.toggleMaximize()}>
           {maximized
             ? <svg viewBox="0 0 12 12"><path d="M3.5 4.5h4v4h-4zM4.5 3.5h4v4" /></svg>
             : <svg viewBox="0 0 12 12"><path d="M2.5 2.5h7v7h-7z" /></svg>}
         </button>
-        <button type="button" className="close" aria-label="Cerrar" onClick={() => window.zenfut?.close()}>
+        <button type="button" className="close" aria-label={t('shell.titlebar.close')} onClick={() => window.zenfut?.close()}>
           <svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" /></svg>
         </button>
       </div>}

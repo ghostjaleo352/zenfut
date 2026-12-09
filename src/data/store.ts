@@ -3,12 +3,13 @@ import { parseReleaseDates } from '../lib/cards/cardRelease';
 import { parseFirstSeen } from '../lib/cards/newPlayers';
 import { BASES } from '../lib/platform/platform';
 import type { CardStyle, DataBundle, DraftData, EvoData, FatalData, Formation, LtmData, Lookups, Player, RewardInfo, SbcData } from './types';
+import { t } from '../lib/i18n';
 
 const DATA_URL = BASES.data;
 
 async function getJson<T>(file: string): Promise<T> {
   const res = await fetch(`${DATA_URL}/${file}`);
-  if (!res.ok) throw new Error(`No se pudo cargar ${file} (${res.status})`);
+  if (!res.ok) throw new Error(t('shell.app.fileFailed', { file, status: res.status }));
   return (await res.json()) as T;
 }
 

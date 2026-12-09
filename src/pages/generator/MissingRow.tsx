@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Card } from '../../components/Card';
 import type { CardStyle, Player } from '../../data/types';
+import { t } from '../../lib/i18n';
 
 const CARD_WIDTH = 46;
 
@@ -24,7 +25,7 @@ export const MissingRow = memo(function MissingRow({ card, style, missing, actio
       </span>
       <button
         type="button" className={`mc-toggle${missing ? ' on' : ''}`}
-        aria-label={`${actionLabel}: ${card.name} (${card.rating})`} onClick={() => onAction(card)}
+        aria-label={t('generator.missing.action', { action: actionLabel, name: card.name, rating: card.rating })} onClick={() => onAction(card)}
       >
         {actionLabel}
       </button>

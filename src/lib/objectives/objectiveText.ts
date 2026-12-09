@@ -1,28 +1,20 @@
 import type { Lookups, ObjectivePackCondition, ObjectiveTask, SbcCondition } from '../../data/types';
 import { clubUrl, leagueUrl, nationUrl } from '../cards/assets';
 import { conditionText, type ConditionText } from '../sbc/sbcText';
+import { t, tn, type TKey, type TPluralKey } from '../i18n';
 
-/** Title of a task by its category, as the game groups them ("DRAFT · BUILDER", "SOBRES"…). */
-const TITLES: Readonly<Record<string, string>> = {
-  draft: 'DRAFT · BUILDER',
-  draftEasy: 'DRAFT EASY · BUILDER',
-  draftGoals: 'DRAFT · GOLES',
-  draftAssists: 'DRAFT · ASISTENCIAS',
-  draftCleanSheets: 'DRAFT · PORTERÍA A CERO',
-  pack: 'SOBRES',
-  packAny: 'SOBRES',
-  fatalMyClubWins: 'FATAL MY CLUB · VICTORIAS',
-  fatalMyClubDuels: 'FATAL MY CLUB · DUELOS',
-  fatalDraftDuels: 'FATAL DRAFT · DUELOS',
-};
+/** Task categories with their own title; any other shows its id in capitals. */
+const TITLED = new Set([
+  'draft', 'draftEasy', 'draftGoals', 'draftAssists', 'draftCleanSheets', 'pack', 'packAny',
+  'fatalMyClubWins', 'fatalMyClubDuels', 'fatalDraftDuels',
+]);
 
-export const taskTitle = (category: string): string => TITLES[category] ?? category.toUpperCase();
+/** Title of a task by its category, as the game groups them ("DRAFT · BUILDER", "SOBRES"…), in the interface language. */
+export const taskTitle = (category: string): string =>
+  (TITLED.has(category) ? t(`objectives.taskTitles.${category}` as TKey) : category.toUpperCase());
 
-const OP_SHORT: Readonly<Record<string, string>> = { min: 'mín.', max: 'máx.', exactly: 'exacto' };
-const COUNT_SHORT: Readonly<Record<string, string>> = {
-  chemistry: 'Química', nations: 'Naciones', leagues: 'Ligas', clubs: 'Clubes', colors: 'Tipos de carta',
-  same_club: 'Mismo club', same_nation: 'Misma nación', same_league: 'Misma liga',
-};
+const OPS = new Set(['min', 'max', 'exactly']);
+const COUNTED = new Set(['chemistry', 'nations', 'leagues', 'clubs', 'colors', 'same_club', 'same_nation', 'same_league']);
 
 const nameOf = (table: Lookups['nations'], id: string) => table[id]?.name ?? `#${id}`;
 const rarityName = (lookups: Lookups, id: string) => lookups.rarities[id]?.name ?? id;
@@ -30,31 +22,29 @@ const rarityName = (lookups: Lookups, id: string) => lookups.rarities[id]?.name 
 /** One draft condition of a task, short like the game shows it: "Serie A: mín. 8", "Cartas 91+: mín. 2", "Química: mín. 30". */
 export function objectiveConditionText(c: SbcCondition, lookups: Lookups): ConditionText {
   const attr = c.attr ?? '';
-  const target = `${OP_SHORT[c.op ?? ''] ?? c.op ?? ''} ${c.value ?? ''}`.trim();
-  const counted = COUNT_SHORT[c.type];
-  if (counted) return { label: counted, target, icon: null };
+  const op = c.op ?? '';
+  const target = `${OPS.has(op) ? t(`objectives.op.${op}` as TKey) : op} ${c.value ?? ''}`.trim();
+  if (COUNTED.has(c.type)) return { label: t(`objectives.count.${c.type}` as TKey), target, icon: null };
   switch (c.type) {
     case 'nation': return { label: nameOf(lookups.nations, attr), target, icon: nationUrl(Number(attr)) };
     case 'league': return { label: nameOf(lookups.leagues, attr), target, icon: leagueUrl(Number(attr)) };
     case 'club': return { label: nameOf(lookups.clubs, attr), target, icon: clubUrl(Number(attr)) };
-    case 'player_rating': return { label: `Cartas ${attr}+`, target, icon: null };
-    case 'position': return { label: `Posición ${attr}`, target, icon: null };
+    case 'player_rating': return { label: t('objectives.cardsRated', { rating: attr }), target, icon: null };
+    case 'position': return { label: t('objectives.position', { pos: attr }), target, icon: null };
     case 'color': return { label: rarityName(lookups, attr), target, icon: null };
     default: return conditionText(c, lookups);
   }
 }
 
-const plural = (n: number, one: string, many: string) => (n === 1 ? `${n} ${one}` : `${n} ${many}`);
-
 /** "de España", "de la liga Serie A", "de Real Madrid", "en posición CAM"; null for a type without wording. */
 function whoPhrase(c: SbcCondition, lookups: Lookups): string | null {
   const attr = c.attr ?? '';
   switch (c.type) {
-    case 'nation': return `de ${nameOf(lookups.nations, attr)}`;
-    case 'league': return `de la liga ${nameOf(lookups.leagues, attr)}`;
-    case 'club': return `de ${nameOf(lookups.clubs, attr)}`;
-    case 'position': return `en posición ${attr}`;
-    case 'color': return `de tipo ${rarityName(lookups, attr)}`;
+    case 'nation': return t('objectives.who.nation', { name: nameOf(lookups.nations, attr) });
+    case 'league': return t('objectives.who.league', { name: nameOf(lookups.leagues, attr) });
+    case 'club': return t('objectives.who.club', { name: nameOf(lookups.clubs, attr) });
+    case 'position': return t('objectives.who.position', { pos: attr });
+    case 'color': return t('objectives.who.color', { name: rarityName(lookups, attr) });
     default: return null;
   }
 }
@@ -64,56 +54,61 @@ function withFilter(task: ObjectiveTask, lookups: Lookups): string {
   const c = task.condition;
   const who = c && whoPhrase(c, lookups);
   if (!c || !who) return '';
-  const [one, many] = c.type === 'color' ? ['carta', 'cartas'] : ['jugador', 'jugadores'];
+  const noun = c.type === 'color' ? 'card' : 'player';
   const n = c.value ?? 1;
-  if (c.op === 'max') return ` con como máximo ${plural(n, one, many)} ${who}`;
-  return n <= 1 ? ` con ${many} ${who}` : ` con al menos ${n} ${many} ${who}`;
+  const nouns = t(`objectives.bare.${noun}`);
+  if (c.op === 'max') return t('objectives.filter.atMost', { what: tn(`objectives.nouns.${noun}`, n), who });
+  return n <= 1 ? t('objectives.filter.all', { nouns, who }) : t('objectives.filter.atLeast', { n, nouns, who });
 }
 
-/** One pack filter ("club" + "1745") → words, e.g. "de Como", "de media 83+", "CM". */
-function packPart(type: string, attr: string, lookups: Lookups): string {
+/** One pack filter ("club" + "1745") → words, e.g. "de Como", "de media 83+", "CM"; `after` = it follows the noun. */
+function packPart(type: string, attr: string, lookups: Lookups): { text: string; after: boolean } {
   switch (type) {
-    case 'position': return attr;
-    case 'rating': return `de media ${attr}+`;
-    case 'club': return `de ${nameOf(lookups.clubs, attr)}`;
-    case 'nation': return `de ${nameOf(lookups.nations, attr)}`;
-    case 'league': return `de la liga ${nameOf(lookups.leagues, attr)}`;
-    default: return attr ? `${type} ${attr}` : '';
+    case 'position': return { text: attr, after: false };
+    case 'rating': return { text: t('objectives.pack.rating', { rating: attr }), after: true };
+    case 'club': return { text: t('objectives.pack.from', { name: nameOf(lookups.clubs, attr) }), after: true };
+    case 'nation': return { text: t('objectives.pack.from', { name: nameOf(lookups.nations, attr) }), after: true };
+    case 'league': return { text: t('objectives.pack.fromLeague', { name: nameOf(lookups.leagues, attr) }), after: true };
+    default: return { text: attr ? `${type} ${attr}` : '', after: false };
   }
 }
 
 /** "una carta World POTM Nominee CAM de Como": what one pack must contain. */
 export function packConditionText(c: ObjectivePackCondition, lookups: Lookups): string {
-  const parts = [c.type1 && packPart(c.type1, c.attr1, lookups), c.type2 && packPart(c.type2, c.attr2, lookups)].filter(Boolean);
-  // Card type and position read as adjectives of "carta"; the rest ("de media 83+", "de Como") follow.
-  const adjectives = parts.filter((p) => !p.startsWith('de '));
-  const rest = parts.filter((p) => p.startsWith('de '));
-  const kind = [c.color ? rarityName(lookups, c.color) : '', ...adjectives].filter(Boolean).join(' ');
-  const noun = c.amount === 1 ? 'una carta' : `${c.amount} cartas`;
-  return [noun, kind, ...rest].filter(Boolean).join(' ');
+  const parts = [c.type1 && packPart(c.type1, c.attr1, lookups), c.type2 && packPart(c.type2, c.attr2, lookups)]
+    .filter((p): p is { text: string; after: boolean } => Boolean(p && p.text));
+  // Card type and position read as adjectives of "carta" / "card"; the rest ("de media 83+", "de Como") follow it.
+  const kind = [c.color ? rarityName(lookups, c.color) : '', ...parts.filter((p) => !p.after).map((p) => p.text)].filter(Boolean).join(' ');
+  const noun = tn('objectives.pack.cards', c.amount, { kind: kind ? ` ${kind}` : '' });
+  return [noun, ...parts.filter((p) => p.after).map((p) => p.text)].join(' ');
 }
 
-/** The sentence that explains a task in Spanish (the game ships empty descriptions). */
+const SENTENCES: Readonly<Record<string, TPluralKey>> = {
+  draftGoals: 'objectives.sentences.goals',
+  draftAssists: 'objectives.sentences.assists',
+  draftCleanSheets: 'objectives.sentences.cleanSheets',
+  fatalMyClubWins: 'objectives.sentences.myClubWins',
+  fatalMyClubDuels: 'objectives.sentences.myClubDuels',
+  fatalDraftDuels: 'objectives.sentences.draftDuels',
+};
+
+/** The sentence that explains a task in the interface language (the game ships empty descriptions). */
 export function taskSentence(task: ObjectiveTask, lookups: Lookups): string {
   const n = task.needed;
   switch (task.category) {
     case 'draft':
     case 'draftEasy':
-      return n === 1 ? 'Completa 1 draft que cumpla todas estas condiciones' : `Completa ${n} drafts que cumplan todas estas condiciones`;
-    case 'draftGoals': return `Marca ${plural(n, 'gol', 'goles')} en drafts${withFilter(task, lookups)}`;
-    case 'draftAssists': return `Da ${plural(n, 'asistencia', 'asistencias')} en drafts${withFilter(task, lookups)}`;
-    case 'draftCleanSheets':
-      return `Mantén la portería a cero ${n === 1 ? '1 vez' : `${n} veces`} en drafts${withFilter(task, lookups)}`;
-    case 'fatalMyClubWins': return `Gana ${plural(n, 'partido', 'partidos')} de Fatal My Club${withFilter(task, lookups)}`;
-    case 'fatalMyClubDuels': return `Gana ${plural(n, 'duelo', 'duelos')} en Fatal My Club${withFilter(task, lookups)}`;
-    case 'fatalDraftDuels': return `Gana ${plural(n, 'duelo', 'duelos')} en Fatal Draft${withFilter(task, lookups)}`;
+      return tn('objectives.sentences.draft', n);
     case 'pack':
     case 'packAny': {
-      const wants = task.packConditions.map((c) => packConditionText(c, lookups)).join(' y ');
-      const where = task.category === 'pack' ? 'en un sobre' : 'en cualquier sobre';
-      const times = n > 1 ? ` (${n} veces)` : '';
-      return `Consigue ${where} ${wants || 'una carta'}${times}`;
+      const wants = task.packConditions.map((c) => packConditionText(c, lookups)).join(t('objectives.pack.and'));
+      const where = t(task.category === 'pack' ? 'objectives.pack.inPack' : 'objectives.pack.inAnyPack');
+      const times = n > 1 ? t('objectives.pack.times', { n }) : '';
+      return t('objectives.pack.sentence', { where, wants: wants || t('objectives.pack.anyCard'), times });
     }
-    default: return taskTitle(task.category);
+    default: {
+      const key = SENTENCES[task.category];
+      return key ? tn(key, n, { filter: withFilter(task, lookups) }) : taskTitle(task.category);
+    }
   }
 }

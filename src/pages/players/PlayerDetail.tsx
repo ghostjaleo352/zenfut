@@ -6,20 +6,17 @@ import { Card } from '../../components/Card';
 import { FLAG_HERO, FLAG_ICON, FLAG_SPECIAL, type CardStyle } from '../../data/types';
 import { cardFlightAttach, skipCardFlight } from '../../lib/motion/cardFlight';
 import { clubUrl, hideOnError, leagueUrl, nationUrl, prefersReducedMotion } from '../../lib/cards/assets';
-import type { IndexedPlayer, Origin } from '../../lib/cards/playerFilters';
+import type { IndexedPlayer } from '../../lib/cards/playerFilters';
 import { statTier } from '../../lib/cards/playerTable';
 import { OriginTag } from './OriginTag';
 import '../../styles/playerDetail.css';
+import { useT } from '../../lib/i18n/useT';
+import { t } from '../../lib/i18n';
 
 const CARD_WIDTH = 300;
-const FC_STATS = [['PAC', 'Ritmo'], ['SHO', 'Tiro'], ['PAS', 'Pase'], ['DRI', 'Regate'], ['DEF', 'Defensa'], ['PHY', 'Físico']] as const;
-const MF_STATS = [['att', 'Ataque'], ['ctl', 'Control'], ['def', 'Defensa']] as const;
+const FC_STATS = ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'] as const;
+const MF_STATS = [['att', 'stats.attLong'], ['ctl', 'stats.ctlLong'], ['def', 'stats.defLong']] as const;
 const FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
-const ORIGIN_TEXT: Readonly<Record<Origin, string>> = {
-  packs: 'Packs, picks y mercado',
-  ltm: 'Carta LTM (se mejora con puntos)',
-  rewards: 'SBC, evos, copas u objetivos',
-};
 
 interface Props {
   entry: IndexedPlayer;
@@ -29,9 +26,9 @@ interface Props {
 
 function cardTypes(flags: number): string[] {
   const out: string[] = [];
-  if (flags & FLAG_ICON) out.push('Icono');
-  if (flags & FLAG_HERO) out.push('Héroe');
-  if (flags & FLAG_SPECIAL) out.push('Especial');
+  if (flags & FLAG_ICON) out.push(t('players.detail.icon'));
+  if (flags & FLAG_HERO) out.push(t('players.detail.hero'));
+  if (flags & FLAG_SPECIAL) out.push(t('players.detail.special'));
   return out;
 }
 
@@ -66,6 +63,7 @@ function WithLogo({ src, name }: { src: string; name: string }) {
 
 /** Centred player sheet: big card on the left, big stats and details on the right. Closes with X, Escape or the backdrop. */
 export function PlayerDetail({ entry, cardStyle, onClose }: Props) {
+  const tr = useT();
   const { p } = entry;
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -145,7 +143,7 @@ export function PlayerDetail({ entry, cardStyle, onClose }: Props) {
     <div className="pdx-root">
       <div ref={backdropRef} className="pdx-backdrop" onClick={requestClose} aria-hidden="true" />
       <div ref={panelRef} className="pdx-panel" role="dialog" aria-modal="true" aria-labelledby="pdx-title">
-        <button ref={closeRef} type="button" className="pdx-close" aria-label="Cerrar ficha" onClick={requestClose}>
+        <button ref={closeRef} type="button" className="pdx-close" aria-label={tr('players.detail.close')} onClick={requestClose}>
           <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" /></svg>
         </button>
         {/* Only the body scrolls, so the close button always stays visible. */}
@@ -162,28 +160,28 @@ export function PlayerDetail({ entry, cardStyle, onClose }: Props) {
             </header>
 
             <section aria-labelledby="pdx-mf">
-              <h3 id="pdx-mf" className="pdx-h3">Stats del juego</h3>
+              <h3 id="pdx-mf" className="pdx-h3">{tr('players.detail.gameStats')}</h3>
               <div className="pdx-tiles pdx-tiles--mf">
-                {MF_STATS.map(([k, name]) => <StatTile key={k} label={name} value={p[k]} size="xl" />)}
+                {MF_STATS.map(([k, name]) => <StatTile key={k} label={tr(name)} value={p[k]} size="xl" />)}
               </div>
             </section>
 
             <section aria-labelledby="pdx-fc">
-              <h3 id="pdx-fc" className="pdx-h3">Stats FC</h3>
+              <h3 id="pdx-fc" className="pdx-h3">{tr('players.detail.fcStats')}</h3>
               <div className="pdx-tiles pdx-tiles--fc">
-                <StatTile label="Media" value={p.rating} size="lg" hint="GRL" />
-                {FC_STATS.map(([k, name]) => <StatTile key={k} label={k} value={p[k]} size="lg" hint={name} />)}
+                <StatTile label={tr('players.rating')} value={p.rating} size="lg" hint={tr('players.detail.ovr')} />
+                {FC_STATS.map((k) => <StatTile key={k} label={k} value={p[k]} size="lg" hint={tr(`players.fcStats.${k}`)} />)}
               </div>
             </section>
 
             <dl className="pdx-infos">
-              <Info label="Rareza">{entry.rarity}</Info>
-              <Info label="Origen">{ORIGIN_TEXT[entry.origin]}</Info>
-              <Info label="Nación"><WithLogo src={nationUrl(p.nationId)} name={entry.nation} /></Info>
-              <Info label="Liga"><WithLogo src={leagueUrl(p.leagueId)} name={entry.league} /></Info>
-              <Info label="Club"><WithLogo src={clubUrl(p.clubId)} name={entry.club} /></Info>
-              <Info label="Posiciones"><b>{p.pos}</b>{p.alt.length > 0 && <span className="pdx-dim"> · {p.alt.join(', ')}</span>}</Info>
-              {types.length > 0 && <Info label="Tipo">{types.join(', ')}</Info>}
+              <Info label={tr('players.detail.rarity')}>{entry.rarity}</Info>
+              <Info label={tr('players.detail.origin')}>{tr(`players.detail.origins.${entry.origin}`)}</Info>
+              <Info label={tr('players.detail.nation')}><WithLogo src={nationUrl(p.nationId)} name={entry.nation} /></Info>
+              <Info label={tr('players.detail.league')}><WithLogo src={leagueUrl(p.leagueId)} name={entry.league} /></Info>
+              <Info label={tr('players.detail.club')}><WithLogo src={clubUrl(p.clubId)} name={entry.club} /></Info>
+              <Info label={tr('players.detail.positions')}><b>{p.pos}</b>{p.alt.length > 0 && <span className="pdx-dim"> · {p.alt.join(', ')}</span>}</Info>
+              {types.length > 0 && <Info label={tr('players.detail.type')}>{types.join(', ')}</Info>}
             </dl>
           </div>
         </div>

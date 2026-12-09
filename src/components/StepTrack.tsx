@@ -1,7 +1,8 @@
 import type { GuidePhase, Outcome } from '../engine/myClubGuide';
 import { stepTrackModel, type TrackStep } from '../lib/guide/stepTrack';
+import { useT } from '../lib/i18n/useT';
+import { t } from '../lib/i18n';
 
-const RESULT_WORD: Readonly<Record<Outcome, string>> = { win: 'ganado', draw: 'empatado', loss: 'perdido' };
 
 interface Props {
   results: readonly Outcome[];
@@ -9,15 +10,16 @@ interface Props {
 }
 
 function stepLabel(s: TrackStep): string {
-  if (s.state === 'done' && s.result) return `Duelo ${s.n}: ${RESULT_WORD[s.result]}`;
-  return s.state === 'current' ? `Duelo ${s.n}: en juego` : `Duelo ${s.n}: pendiente`;
+  if (s.state === 'done' && s.result) return t(`components.steps.${s.result}`, { n: s.n });
+  return t(s.state === 'current' ? 'components.steps.current' : 'components.steps.pending', { n: s.n });
 }
 
 /** Progress track of the match: one dot per duel (done coloured by result, current pulsing, pending dim). */
 export function StepTrack({ results, phase }: Props) {
+  const t = useT();
   const steps = stepTrackModel(results, phase);
   return (
-    <ol className="step-track" aria-label={`Duelos: ${results.length} jugados`}>
+    <ol className="step-track" aria-label={t('components.steps.label', { n: results.length })}>
       {steps.map((s) => (
         <li
           key={s.n} className={`step-dot ${s.state}${s.result ? ` ${s.result}` : ''}${s.n === 11 ? ' tiebreak' : ''}`}

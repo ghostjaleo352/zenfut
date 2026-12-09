@@ -6,6 +6,7 @@ import type { PlayerFilters, Range, StatKey } from '../../lib/cards/playerFilter
 import { buildFilterOptions } from './filterOptions';
 import { SearchBox } from './SearchBox';
 import { StatsFilter } from './StatsFilter';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props {
   filters: PlayerFilters;
@@ -24,6 +25,7 @@ interface Props {
 
 /** Search box + chip filters (positions, rarity, leagues, nations, clubs, stats, origin). */
 export function PlayersToolbar({ filters, onPatch, lookups, bounds, searchKey, players }: Props) {
+  const t = useT();
   const options = useMemo(() => buildFilterOptions(lookups, { featured: true, players }), [lookups, players]);
   const clubLeagues = useMemo(() => (players ? buildClubLeagueIndex(players) : null), [players]);
   const clubOptions = useMemo(
@@ -39,31 +41,31 @@ export function PlayersToolbar({ filters, onPatch, lookups, bounds, searchKey, p
   }, [onPatch, clubLeagues, filters.clubIds]);
 
   return (
-    <div className="pl-toolbar reveal" role="search" aria-label="Filtros de jugadores">
+    <div className="pl-toolbar reveal" role="search" aria-label={t('players.toolbar')}>
       <SearchBox key={searchKey} initial={filters.query} onCommit={commitQuery} />
       <MultiSelect
-        label="Posiciones" options={options.positions} selected={filters.positions} searchable={false}
+        label={t('players.positions')} options={options.positions} selected={filters.positions} searchable={false}
         onChange={(positions) => onPatch({ positions })}
       />
       <MultiSelect
-        label="Rareza" options={options.rarities} selected={filters.colors} searchPlaceholder="Buscar rareza…"
+        label={t('players.rarity')} options={options.rarities} selected={filters.colors} searchPlaceholder={t('players.searchRarity')}
         onChange={(colors) => onPatch({ colors })}
       />
       <MultiSelect
-        label="Ligas" options={options.leagues} selected={filters.leagueIds} searchPlaceholder="Buscar liga…"
+        label={t('players.leagues')} options={options.leagues} selected={filters.leagueIds} searchPlaceholder={t('players.searchLeague')}
         onChange={changeLeagues}
       />
       <MultiSelect
-        label="Naciones" options={options.nations} selected={filters.nationIds} searchPlaceholder="Buscar nación…"
+        label={t('players.nations')} options={options.nations} selected={filters.nationIds} searchPlaceholder={t('players.searchNation')}
         onChange={(nationIds) => onPatch({ nationIds })}
       />
       <MultiSelect
-        label="Clubes" options={clubOptions} selected={filters.clubIds} searchPlaceholder="Buscar club…"
+        label={t('players.clubs')} options={clubOptions} selected={filters.clubIds} searchPlaceholder={t('players.searchClub')}
         onChange={(clubIds) => onPatch({ clubIds })}
       />
       <StatsFilter ranges={filters.ranges} bounds={bounds} onChange={(ranges) => onPatch({ ranges })} />
       <MultiSelect
-        label="Origen" options={options.origins} selected={filters.origins} searchable={false}
+        label={t('players.origin')} options={options.origins} selected={filters.origins} searchable={false}
         onChange={(origins) => onPatch({ origins })}
       />
     </div>

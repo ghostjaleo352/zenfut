@@ -9,6 +9,7 @@ import {
 } from '../storage/userData';
 import { BRAND } from '../../brand';
 import { browserStorage, readStored, removeStored, writeStoredText } from '../storage/browserStorage';
+import { t } from '../../lib/i18n';
 
 /**
  * Wires the sync engine (cloudSync.ts) to this device: the web app talks to its own /api/sync and keeps the code in
@@ -98,7 +99,7 @@ function webCodes(): CodeStore {
         window.localStorage.setItem(CODE_STORAGE_KEY, code);
         return Promise.resolve();
       } catch (err) {
-        return Promise.reject(err instanceof Error ? err : new Error('No se pudo guardar el código'));
+        return Promise.reject(err instanceof Error ? err : new Error(t('settings.sync.saveFailed')));
       }
     },
     clear: () => {

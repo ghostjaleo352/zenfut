@@ -1,5 +1,6 @@
 import type { PlayerChem } from '../../engine/chemistry';
 import type { FatalCard } from '../../engine/fatal';
+import { useT } from '../../lib/i18n/useT';
 
 const DIAMONDS = [1, 2, 3] as const;
 
@@ -14,11 +15,12 @@ interface Props {
 
 /** Chip row under a pitch card: chemistry diamonds (0-3) and effective duel values ATA / CON / DEF. */
 export function SlotChips({ chem, card, locked = false, duel11 = false }: Props) {
-  const reserve = duel11 ? 'Carta 11 (relleno): la más floja, no hace falta en los 10 duelos; guárdala para el final. ' : '';
-  const label = `${reserve}${locked ? 'Jugador fijo. ' : ''}Química ${chem.chem} de 3. Valores en duelo: ataque ${card.att}, control ${card.ctl}, defensa ${card.def}.`;
+  const t = useT();
+  const reserve = duel11 ? t('generator.slot.reserve') : '';
+  const label = t('generator.slot.label', { reserve, locked: locked ? t('generator.slot.locked') : '', chem: chem.chem, att: card.att, ctl: card.ctl, def: card.def });
   return (
     <div className={`gen-chips${locked ? ' locked' : ''}${duel11 ? ' duel11' : ''}`} role="group" aria-label={label} title={label}>
-      {duel11 && <span className="gen-duel11" aria-hidden="true">Carta 11</span>}
+      {duel11 && <span className="gen-duel11" aria-hidden="true">{t('generator.slot.card11')}</span>}
       {locked && (
         <span className="gen-check on" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M2.5 6.2l2.4 2.4 4.6-5" /></svg></span>
       )}

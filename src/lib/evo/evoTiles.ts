@@ -2,6 +2,7 @@ import type { Lookups, Player } from '../../data/types';
 import { eliteStages, totalPoints } from '../../engine/evolutions';
 import { requirementText } from './evoText';
 import { topEvolved, type EvoEntry, type EvolvedPair } from './evoView';
+import { t, tn } from '../../lib/i18n';
 
 /** How many requirements a standard evo tile lists before "+N más". */
 export const TILE_REQS = 2;
@@ -38,10 +39,10 @@ export function eliteSummary(entry: EvoEntry, byId: ReadonlyMap<string, Player>)
 }
 
 /** "N pts" label of an evolution. */
-export const pointsLabel = (entry: EvoEntry): string => `${totalPoints(entry.points)} pts`;
+export const pointsLabel = (entry: EvoEntry): string => t('evos.points', { n: totalPoints(entry.points) });
 
 /** "N cartas elegibles" with the singular handled. */
-export const eligibleLabel = (count: number): string => `${count} ${count === 1 ? 'carta elegible' : 'cartas elegibles'}`;
+export const eligibleLabel = (count: number): string => tn('evos.eligible', count);
 
 /**
  * The card each standard evo shows on its tile: its #1 eligible card in the General ranking, at the last level.

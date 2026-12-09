@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useT } from '../lib/i18n/useT';
 
 interface Props {
   /** What will happen and what is lost, in plain words. */
@@ -14,6 +15,7 @@ interface Props {
  * Focus starts on "Cancelar", so a stray Enter never confirms.
  */
 export function ConfirmBar({ question, confirmLabel, onConfirm, onCancel }: Props) {
+  const t = useT();
   const cancelRef = useRef<HTMLButtonElement>(null);
   useEffect(() => { cancelRef.current?.focus({ preventScroll: true }); }, []);
   return (
@@ -21,7 +23,7 @@ export function ConfirmBar({ question, confirmLabel, onConfirm, onCancel }: Prop
       <p>{question}</p>
       <div className="updates-actions">
         <button type="button" className="updates-danger" onClick={onConfirm}>{confirmLabel}</button>
-        <button type="button" ref={cancelRef} className="updates-secondary" onClick={onCancel}>Cancelar</button>
+        <button type="button" ref={cancelRef} className="updates-secondary" onClick={onCancel}>{t('common.cancel')}</button>
       </div>
     </div>
   );

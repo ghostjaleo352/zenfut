@@ -11,6 +11,7 @@ import { Requirements } from './Requirements';
 import { RewardList } from './RewardList';
 import { SolutionView } from './SolutionView';
 import type { SolveState } from './useSbcSolver';
+import { useT } from '../../lib/i18n/useT';
 
 
 const FULL_SQUAD = 11;
@@ -19,6 +20,7 @@ interface Props { className?: string; sbc: Sbc; section: SbcSection; data: DataB
 
 /** One SBC: header, solution (pitch or card list), requirements with live check, SBC and group rewards. */
 export function SbcDetail({ className, sbc, section, data, state }: Props) {
+  const t = useT();
   const ref = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState(0);
   const result = state?.status === 'done' ? state.result : null;
@@ -49,7 +51,7 @@ export function SbcDetail({ className, sbc, section, data, state }: Props) {
           <h2 id="sbc-title" className="sbc-title" tabIndex={-1}>{sbc.name}</h2>
           {sbc.desc && <p className="sbc-desc" lang="en" title={sbc.desc}>{sbc.desc}</p>}
         </div>
-        <ul className="sbc-tags">{tags.map((t) => <li key={t}>{t}</li>)}</ul>
+        <ul className="sbc-tags">{tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
       </header>
       <div className={`sbc-body${hasPitch ? ' has-pitch' : ''}`}>
         <div className="sbc-main">
@@ -57,11 +59,11 @@ export function SbcDetail({ className, sbc, section, data, state }: Props) {
         </div>
         <aside className="sbc-aside">
           <Requirements conditions={sbc.conditions} lookups={data.lookups} evaluation={evaluation} size={size} />
-          <RewardList title="Recompensas" rewards={sbc.rewards} data={data} />
+          <RewardList title={t('sbc.detail.rewards')} rewards={sbc.rewards} data={data} />
           {section.group && (
             <RewardList
-              title="Recompensa del grupo" rewards={section.group.rewards} data={data}
-              note={`Al completar los ${section.group.sbcs.length} SBCs de «${section.title}».`}
+              title={t('sbc.detail.groupReward')} rewards={section.group.rewards} data={data}
+              note={t('sbc.detail.groupNote', { n: section.group.sbcs.length, title: section.title })}
             />
           )}
         </aside>

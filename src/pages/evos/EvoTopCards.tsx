@@ -11,6 +11,8 @@ import {
 import { statGains } from '../../lib/evo/statGains';
 import { useElementWidth } from '../../lib/platform/useElementWidth';
 import { usePlayerSheet } from '../players/usePlayerSheet';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
 
 const GAP = 16;
 const MIN_CARD = 130;
@@ -39,6 +41,7 @@ function cardWidthFor(rowWidth: number): number {
 
 /** The most OP cards an evolution can give, at its last level, with a switch to see them as base cards. */
 export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd, isAdded }: Props) {
+  const t = useT();
   const rowRef = useRef<HTMLOListElement>(null);
   const sheet = usePlayerSheet(data);
   const [showBase, setShowBase] = useState(false);
@@ -50,15 +53,15 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
   // An elite evo is one fixed card (its final stage), so no ranking and singular texts.
   const single = entry.kind === 'elite';
   const metricInfo = EVO_METRICS.find((m) => m.key === metric) ?? EVO_METRICS[0];
-  const kindText = metric === 'general' ? 'en general' : `en ${metricInfo.label.toLowerCase()}`;
-  let title = `Las ${top.length} cartas más OP ${kindText} con esta evo`;
-  if (single) title = 'La carta de esta evolución élite';
-  else if (top.length === 1) title = `La carta más OP ${kindText} con esta evo`;
-  let sub = `Evolucionadas al nivel ${maxLevel} (${points} pts), de más a menos ${metricInfo.short}.`;
-  if (single) sub = showBase ? 'La carta base, sin evolucionar.' : `Su etapa final: nivel ${maxLevel} (${points} pts).`;
-  else if (showBase) sub = 'Cartas base, sin evolucionar (en el orden de su versión evolucionada).';
+  const kindText = metric === 'general' ? t('evos.top.general') : t('evos.top.inMetric', { metric: metricInfo.label.toLowerCase() });
+  let title = t('evos.top.title', { n: top.length, kind: kindText });
+  if (single) title = t('evos.top.titleElite');
+  else if (top.length === 1) title = t('evos.top.titleOne', { kind: kindText });
+  let sub = t('evos.top.sub', { level: maxLevel, points, short: metricInfo.short });
+  if (single) sub = showBase ? t('evos.top.subEliteBase') : t('evos.top.subElite', { level: maxLevel, points });
+  else if (showBase) sub = t('evos.top.subBase');
   // Also announces a card picked in the table, which jumps to the front of the row.
-  const pickedNote = picked ? ` Elegida: ${picked.base.name}.` : '';
+  const pickedNote = picked ? t('evos.top.picked', { name: picked.base.name }) : '';
 
   useLayoutEffect(() => {
     const row = rowRef.current;
@@ -77,7 +80,7 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
           <p className="evo-top-sub" aria-live="polite">{sub}{pickedNote}</p>
         </div>
         {!single && (
-          <div className="evo-levels evo-metrics" role="group" aria-label="Criterio del ranking">
+          <div className="evo-levels evo-metrics" role="group" aria-label={t('evos.top.metricLabel')}>
             {EVO_METRICS.map((m) => (
               <button key={m.key} type="button" className={metric === m.key ? 'on' : undefined} aria-pressed={metric === m.key} onClick={() => onMetric(m.key)}>
                 {m.label}
@@ -85,12 +88,12 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
             ))}
           </div>
         )}
-        <div className="evo-levels" role="group" aria-label="Versión de las cartas">
+        <div className="evo-levels" role="group" aria-label={t('evos.top.versionLabel')}>
           <button type="button" className={showBase ? undefined : 'on'} aria-pressed={!showBase} onClick={() => setShowBase(false)}>
-            {single ? 'Evolucionada' : 'Evolucionadas'}
+            {t(single ? 'evos.top.evolvedOne' : 'evos.top.evolved')}
           </button>
           <button type="button" className={showBase ? 'on' : undefined} aria-pressed={showBase} onClick={() => setShowBase(true)}>
-            Base
+            {t('evos.top.base')}
           </button>
         </div>
       </header>
@@ -101,7 +104,7 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
           const isPicked = pair.base.id === picked?.base.id;
           const rank = rankOf(pair);
           const rankLabel = single ? '' : `#${rank}`;
-          const label = isPicked ? `Elegida${rank && !single ? ` · #${rank}` : ''}` : rankLabel;
+          const label = isPicked ? (rank && !single ? t('evos.top.pickedRank', { rank }) : t('evos.top.pickedTag')) : rankLabel;
           return (
             <li key={pair.base.id} className={`evo-top-item${isPicked ? ' picked' : ''}`} style={{ width: cardWidth }}>
               {label && <span className="evo-top-rank">{label}</span>}
@@ -111,13 +114,13 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
                 hot={metric === 'op' ? bestPair(shown).stats : [metric]}
               />
               <p className="evo-top-total">
-                Total <b>{statTotal(shown)}</b>
+                {t('evos.top.total')} <b>{statTotal(shown)}</b>
                 {metric === 'op' && <span className="evo-top-metric"> · <b>{bestPair(shown).label} {bestPair(shown).sum}</b></span>}
                 {metric !== 'general' && metric !== 'op' && <span className="evo-top-metric"> · {metricInfo.label} <b>{metricValue(shown, metric)}</b></span>}
               </p>
               {onAdd && isAdded && !showBase && (
                 <button type="button" className="pl-btn evo-add" disabled={isAdded(pair)} onClick={() => onAdd(pair)}>
-                  {isAdded(pair) ? 'En mis evos' : 'Añadir a mis evos'}
+                  {t(isAdded(pair) ? 'evos.top.inMine' : 'evos.top.add')}
                 </button>
               )}
             </li>
@@ -128,7 +131,7 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
       {entry.fullChem && (
         <p className={`evo-chem-note${!showBase && shownPairs[0]?.evolved.specialChem === FULL_CHEM ? ' on' : ''}`}>
           <img src={evoIconUrl('evos_list_spcial_chem')} alt="" width={22} height={22} />
-          <span>Al completar el nivel {maxLevel}, la carta tiene <b>química completa automática (3)</b>.</span>
+          <span><Rich k="evos.top.fullChem" params={{ level: maxLevel }} /></span>
         </p>
       )}
       {sheet.sheet}

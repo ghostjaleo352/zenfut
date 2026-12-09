@@ -8,6 +8,8 @@ import { EditableSquad } from '../../components/EditableSquad';
 import { MyClubGuide } from './MyClubGuide';
 import { SummaryPanel } from './SummaryPanel';
 import type { RunOutcome } from './useGenerator';
+import { useT } from '../../lib/i18n/useT';
+import { engineLabel } from '../../lib/generator/engineText';
 
 interface Props {
   outcome: RunOutcome;
@@ -21,6 +23,7 @@ interface Props {
  * (plus the duel-by-duel guide in Fatal My Club) and the chemistry breakdown, or the engine's message.
  */
 export function ResultsPanel({ outcome, data, stale }: Props) {
+  const t = useT();
   const { input, result, runId } = outcome;
   const { option, formation } = result;
   const [edited, setEdited] = useState<Player[] | null>(null);
@@ -42,9 +45,9 @@ export function ResultsPanel({ outcome, data, stale }: Props) {
   if (!option || !formation || !view) {
     return (
       <div className="gen-warning panel" role="alert">
-        <h2 className="gen-h2">No se pudo generar una plantilla</h2>
-        <p>{result.message ?? 'No existe ninguna plantilla que cumpla los parámetros elegidos.'}</p>
-        <p className="gen-muted">Prueba a ampliar el rango de valoración o a cambiar de formación.</p>
+        <h2 className="gen-h2">{t('generator.results.failTitle')}</h2>
+        <p>{result.message ? engineLabel(result.message) : t('generator.results.failText')}</p>
+        <p className="gen-muted">{t('generator.results.failHint')}</p>
       </div>
     );
   }

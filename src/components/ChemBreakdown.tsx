@@ -1,6 +1,6 @@
 import type { Lookups, Player } from '../data/types';
 import type { ChemResult, PlayerChem } from '../engine/chemistry';
-import { REASON_LABELS } from '../lib/generator/generatorView';
+import { useT } from '../lib/i18n/useT';
 import { TeamCounts } from './TeamCounts';
 
 const CHEM_DIAMONDS = [1, 2, 3] as const;
@@ -20,6 +20,7 @@ function PointsCell({ pts, count, applies }: { pts: number; count: number; appli
 interface RowProps { slot: string; player: Player; chem: PlayerChem }
 
 function ChemRow({ slot, player, chem }: RowProps) {
+  const t = useT();
   const counts = chem.reason === 'normal';
   return (
     <tr className={chem.chem >= 3 ? 'full' : chem.chem === 0 ? 'zero' : undefined}>
@@ -34,12 +35,12 @@ function ChemRow({ slot, player, chem }: RowProps) {
         <span className="gen-diamonds" aria-hidden="true">
           {CHEM_DIAMONDS.map((n) => <i key={n} className={n <= chem.chem ? 'on' : ''} />)}
         </span>
-        <b aria-label={`Química ${chem.chem} de 3`}>{chem.chem}</b>
+        <b aria-label={t('components.chem.of3', { chem: chem.chem })}>{chem.chem}</b>
       </td>
       <PointsCell pts={chem.nationPts} count={chem.nationCount} applies={counts} />
       <PointsCell pts={chem.clubPts} count={chem.clubCount} applies={counts} />
       <PointsCell pts={chem.leaguePts} count={chem.leagueCount} applies={counts} />
-      <td className={`reason ${chem.reason}`}>{REASON_LABELS[chem.reason]}</td>
+      <td className={`reason ${chem.reason}`}>{t(`components.chem.reasons.${chem.reason}`)}</td>
     </tr>
   );
 }
@@ -53,19 +54,20 @@ interface Props {
 
 /** Per-player chemistry (points from nation / club / league, reason) plus the team's repeated groups. */
 export function ChemBreakdown({ slots, squad, chem, lookups }: Props) {
+  const t = useT();
   return (
     <section className="gen-chem panel" aria-labelledby="gen-chem-title">
-      <h2 id="gen-chem-title" className="gen-h2">Desglose de química</h2>
+      <h2 id="gen-chem-title" className="gen-h2">{t('components.chem.title')}</h2>
       <div className="gen-table-wrap">
         <table className="gen-table">
           <thead>
             <tr>
-              <th scope="col">Jugador</th>
-              <th scope="col">Química</th>
-              <th scope="col">Nación</th>
-              <th scope="col">Club</th>
-              <th scope="col">Liga</th>
-              <th scope="col">Motivo</th>
+              <th scope="col">{t('components.chem.player')}</th>
+              <th scope="col">{t('components.chem.chemistry')}</th>
+              <th scope="col">{t('components.chem.nation')}</th>
+              <th scope="col">{t('components.chem.club')}</th>
+              <th scope="col">{t('components.chem.league')}</th>
+              <th scope="col">{t('components.chem.reason')}</th>
             </tr>
           </thead>
           <tbody>
@@ -73,14 +75,14 @@ export function ChemBreakdown({ slots, squad, chem, lookups }: Props) {
           </tbody>
           <tfoot>
             <tr>
-              <th scope="row">Total del equipo</th>
+              <th scope="row">{t('components.chem.total')}</th>
               <td className="chem"><b>{chem.total}</b><small>/33</small></td>
               <td colSpan={4} />
             </tr>
           </tfoot>
         </table>
       </div>
-      <h3 className="gen-h3">Repetidos en la plantilla (2 o más)</h3>
+      <h3 className="gen-h3">{t('components.chem.repeated')}</h3>
       <TeamCounts chem={chem} lookups={lookups} />
     </section>
   );

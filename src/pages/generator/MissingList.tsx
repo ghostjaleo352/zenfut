@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { CardStyle, Player } from '../../data/types';
 import { resolveMissing } from '../../lib/generator/missingView';
 import { MissingRow } from './MissingRow';
+import { useT } from '../../lib/i18n/useT';
 
 const LIST_PAGE = 60;
 
@@ -15,25 +16,26 @@ interface Props {
 
 /** "Tus cartas faltantes (N)": the marked cards with "Quitar" each and "Vaciar lista" (asks before emptying). */
 export function MissingList({ ids, byId, cardStyles, onRemove, onClear }: Props) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [shown, setShown] = useState(LIST_PAGE);
   const { cards, unknown } = useMemo(() => resolveMissing(ids, byId), [ids, byId]);
 
   return (
-    <section className="mc-block panel" aria-label="Tus cartas faltantes">
+    <section className="mc-block panel" aria-label={t('generator.missing.listLabel')}>
       <header className="mc-head">
-        <h2 className="gen-h2">Tus cartas faltantes ({ids.length})</h2>
-        {ids.length > 0 && !confirming && <button type="button" className="mc-ghost" onClick={() => setConfirming(true)}>Vaciar lista</button>}
+        <h2 className="gen-h2">{t('generator.missing.listTitle', { n: ids.length })}</h2>
+        {ids.length > 0 && !confirming && <button type="button" className="mc-ghost" onClick={() => setConfirming(true)}>{t('generator.missing.empty')}</button>}
         {confirming && (
           <span className="mc-confirm" role="alert">
-            ¿Quitar las {ids.length} cartas de la lista?
-            <button type="button" className="mc-danger" onClick={() => { onClear(); setConfirming(false); }}>Sí, vaciar</button>
-            <button type="button" className="mc-ghost" onClick={() => setConfirming(false)}>Cancelar</button>
+            {t('generator.missing.confirmClear', { n: ids.length })}
+            <button type="button" className="mc-danger" onClick={() => { onClear(); setConfirming(false); }}>{t('generator.missing.confirmClearYes')}</button>
+            <button type="button" className="mc-ghost" onClick={() => setConfirming(false)}>{t('common.cancel')}</button>
           </span>
         )}
       </header>
       {ids.length === 0 ? (
-        <p className="mc-empty">Todavía no has marcado ninguna carta. Añádelas abajo o con «No la tengo» sobre el campo.</p>
+        <p className="mc-empty">{t('generator.missing.none')}</p>
       ) : (
         <>
           <ul className="mc-list">
@@ -42,14 +44,14 @@ export function MissingList({ ids, byId, cardStyles, onRemove, onClear }: Props)
             ))}
             {shown >= cards.length && unknown.map((id) => (
               <li key={id} className="mc-row on">
-                <span className="mc-info"><b className="mc-name">Carta {id}</b><small>Ya no está en los datos</small></span>
-                <button type="button" className="mc-toggle on" aria-label={`Quitar la carta ${id}`} onClick={() => onRemove([id])}>Quitar</button>
+                <span className="mc-info"><b className="mc-name">{t('generator.missing.unknownCard', { id })}</b><small>{t('generator.missing.gone')}</small></span>
+                <button type="button" className="mc-toggle on" aria-label={t('generator.missing.removeCard', { id })} onClick={() => onRemove([id])}>{t('generator.missing.remove')}</button>
               </li>
             ))}
           </ul>
           {shown < cards.length && (
             <button type="button" className="mc-more" onClick={() => setShown((n) => n + LIST_PAGE)}>
-              Mostrar más <small>({cards.length - shown} restantes)</small>
+              {t('generator.missing.more')} <small>{t('generator.missing.left', { n: cards.length - shown })}</small>
             </button>
           )}
         </>

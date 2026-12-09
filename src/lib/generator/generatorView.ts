@@ -1,7 +1,8 @@
 import type { LookupEntry, Lookups, Player } from '../../data/types';
-import { computeChemistry, type ChemReason, type ChemResult } from '../../engine/chemistry';
+import { computeChemistry, type ChemResult } from '../../engine/chemistry';
 import { toFatalCards, type Bonus, type FatalCard, type TeamBonus } from '../../engine/fatal';
 import { clubUrl, leagueUrl, nationUrl } from '../cards/assets';
+import { formatNumber, t, tn } from '../../lib/i18n';
 
 /** Everything the results view needs about one squad laid out on its formation. */
 export interface SquadView {
@@ -14,18 +15,9 @@ export function describeSquad(slots: readonly string[], squad: readonly Player[]
   return { chem: computeChemistry(slots, squad), cards: toFatalCards(slots, squad, bonuses) };
 }
 
-export const REASON_LABELS: Readonly<Record<ChemReason, string>> = {
-  empty: 'Vacío',
-  'out-of-position': 'Fuera de posición',
-  icon: 'Icon',
-  hero: 'Hero',
-  self: 'Especial',
-  normal: 'Normal',
-};
-
-const percent = new Intl.NumberFormat('es-ES', { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 1 });
-/** 0.713 -> "71,3 %" */
-export const formatPct = (fraction: number): string => percent.format(fraction);
+/** 0.713 -> "71,3 %" (es) / "71.3%" (en) */
+export const formatPct = (fraction: number): string =>
+  formatNumber(fraction, { style: 'percent', minimumFractionDigits: 0, maximumFractionDigits: 1 });
 
 export type TeamCountKind = 'nation' | 'league' | 'club';
 
@@ -49,20 +41,9 @@ export function teamCountEntries(
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
 }
 
-const TEAM_NOUNS: Readonly<Record<TeamBonus['kind'], readonly [string, string]>> = {
-  colors: ['tipo de carta', 'tipos de carta'],
-  nations: ['nación', 'naciones'],
-  leagues: ['liga', 'ligas'],
-  clubs: ['club', 'clubes'],
-  special_cards: ['carta especial', 'cartas especiales'],
-  same_nation: ['jugador de la misma nación', 'jugadores de la misma nación'],
-  same_league: ['jugador de la misma liga', 'jugadores de la misma liga'],
-  same_club: ['jugador del mismo club', 'jugadores del mismo club'],
-};
 
-/** "6+ tipos de carta" / "Máx. 1 tipo de carta": how the game writes series conditions. */
+/** "6+ tipos de carta" / "Máx. 1 tipo de carta": how the game writes series conditions (interface language). */
 export function teamBonusText(b: Pick<TeamBonus, 'kind' | 'op' | 'value'>): string {
-  const [one, many] = TEAM_NOUNS[b.kind];
-  const noun = b.value === 1 ? one : many;
-  return b.op === 'min' ? `${b.value}+ ${noun}` : `Máx. ${b.value} ${noun}`;
+  const noun = tn(`generator.bonus.nouns.${b.kind}`, b.value);
+  return t(b.op === 'min' ? 'generator.bonus.teamMin' : 'generator.bonus.teamMax', { value: b.value, noun });
 }

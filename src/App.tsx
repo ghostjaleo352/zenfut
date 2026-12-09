@@ -25,6 +25,8 @@ import { bestPendingOf, useBestTracker } from './pages/generator/bestTracker';
 import { SettingsPage } from './pages/SettingsPage';
 import { fatalSquadsArrived, needsReload, resultText, sbcSolutionsArrived, type ScheduleInfo, type UpdateStatus } from './lib/updates/updates';
 import type { RunResult } from './updater/runner';
+import { t as translate } from './lib/i18n';
+import { useT } from './lib/i18n/useT';
 
 /** Pages that fill the whole main area and scroll internally (the page itself must not scroll). */
 const FULL_HEIGHT_PAGES: readonly PageId[] = ['players'];
@@ -37,6 +39,7 @@ const KeptSbcPage = memo(SbcPage);
 const REFRESH_NOTE_MS = 10_000;
 
 export function App() {
+  const t = useT();
   const [data, setData] = useState<DataBundle | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [page, setPage] = useState<PageId>('home');
@@ -124,7 +127,7 @@ export function App() {
       const result = await runUpdate();
       if (result) setRefreshNote(resultText(result));
     } catch (err) {
-      setRefreshNote(`No se pudo actualizar: ${err instanceof Error ? err.message : String(err)}`);
+      setRefreshNote(translate('shell.app.updateFailed', { error: err instanceof Error ? err.message : String(err) }));
     } finally {
       setRefreshing(false);
     }
@@ -156,8 +159,8 @@ export function App() {
   let content;
   // Configuración does not need the data: it stays reachable when they fail to load (e.g. to go back to the previous data).
   if (page === 'settings') content = <SettingsPage updates={updateControls} />;
-  else if (error) content = <div className="loading" role="alert">Error al cargar los datos: {error}</div>;
-  else if (!data) content = <div className="loading" role="status"><BreathLoader />Cargando datos de ZENFUT…</div>;
+  else if (error) content = <div className="loading" role="alert">{t('shell.app.loadError', { error })}</div>;
+  else if (!data) content = <div className="loading" role="status"><BreathLoader />{t('shell.app.loading')}</div>;
   else if (page === 'home') content = <HomePage data={data} />;
   else if (page === 'players') content = <PlayersPage data={data} />;
   else if (page === 'objectives') content = <ObjectivesPage data={data} />;
@@ -180,7 +183,7 @@ export function App() {
           {data && <div className="page-keepalive" hidden={page !== 'ltm'}><LtmPage data={data} ratings={ltmRatings} onRating={setLtmRating} /></div>}
         </main>
       </div>
-      {reloadReady && <button type="button" className="updates-reload" onClick={() => window.location.reload()}>Datos nuevos · recargar</button>}
+      {reloadReady && <button type="button" className="updates-reload" onClick={() => window.location.reload()}>{t('shell.app.reload')}</button>}
     </div>
   );
 }

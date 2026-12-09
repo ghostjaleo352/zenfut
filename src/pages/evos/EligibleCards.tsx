@@ -6,6 +6,9 @@ import {
 import { DEFAULT_SORT, nextSort, sortTable, type SortState, type TableSortKey } from '../../lib/cards/playerTable';
 import { PlayersTable } from '../players/PlayersTable';
 import { PlayersToolbar } from '../players/PlayersToolbar';
+import { useT } from '../../lib/i18n/useT';
+import { Rich } from '../../lib/i18n/Rich';
+import { formatNumber } from '../../lib/i18n';
 
 interface Props {
   /** Cards that meet the evolution's requirements: the ONLY base set; user filters narrow it further. */
@@ -17,6 +20,7 @@ interface Props {
 
 /** Eligible cards: evolution requirements first, then the usual player filters on that subset. */
 export function EligibleCards({ eligible, selectedId, onPick, data }: Props) {
+  const t = useT();
   const [filters, setFilters] = useState<PlayerFilters>(EMPTY_FILTERS);
   const [sort, setSort] = useState<SortState>(DEFAULT_SORT);
   const [searchKey, setSearchKey] = useState(0);
@@ -38,14 +42,14 @@ export function EligibleCards({ eligible, selectedId, onPick, data }: Props) {
   return (
     <section className="evo-eligible" aria-labelledby="evo-el-title">
       <div className="evo-el-head">
-        <h2 id="evo-el-title" className="gen-h2">Cartas elegibles</h2>
+        <h2 id="evo-el-title" className="gen-h2">{t('evos.eligibleTable.title')}</h2>
         <p className="pl-count" role="status" aria-live="polite">
-          <b>{rows.length.toLocaleString('es-ES')}</b> {rows.length === 1 ? 'carta' : 'cartas'}
-          {rows.length !== eligible.length && <span> de {eligible.length.toLocaleString('es-ES')} elegibles</span>}
+          <Rich k="players.count" count={rows.length} />
+          {rows.length !== eligible.length && <span>{t('evos.eligibleTable.ofEligible', { n: formatNumber(eligible.length) })}</span>}
         </p>
-        <p className="evo-el-hint">Solo aparecen cartas que cumplen los requisitos. Pulsa una para verla evolucionada.</p>
+        <p className="evo-el-hint">{t('evos.eligibleTable.hint')}</p>
         <button type="button" className="pl-btn pl-clear" disabled={activeCount === 0} onClick={clear}>
-          Limpiar filtros{activeCount > 0 ? ` (${activeCount})` : ''}
+          {activeCount > 0 ? t('players.clearFiltersCount', { n: activeCount }) : t('players.clearFilters')}
         </button>
       </div>
       <PlayersToolbar filters={filters} onPatch={patch} lookups={data.lookups} bounds={bounds} searchKey={searchKey} players={eligible} />

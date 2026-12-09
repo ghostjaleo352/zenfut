@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 /** Pure helpers of the "recalculating" badge of the generator (Best and Fatal squads of a new day). */
 
 const MINUTE_MS = 60_000;
@@ -26,11 +27,11 @@ export function remainingMs(p: RunProgress, now: number): number | null {
 
 /** "faltan ~12 min" / "faltan ~1 h 35 min" / "menos de 1 min"; unknown → "calculando el tiempo restante…". */
 export function etaText(ms: number | null): string {
-  if (ms === null) return 'calculando el tiempo restante…';
-  if (ms < MINUTE_MS) return 'menos de 1 min';
+  if (ms === null) return t('fatal.best.recalc.etaUnknown');
+  if (ms < MINUTE_MS) return t('fatal.best.recalc.etaUnderMinute');
   const minutes = Math.round(ms / MINUTE_MS);
-  if (minutes < HOUR_MIN) return `faltan ~${minutes} min`;
-  return `faltan ~${Math.floor(minutes / HOUR_MIN)} h ${minutes % HOUR_MIN} min`;
+  if (minutes < HOUR_MIN) return t('fatal.best.recalc.etaMinutes', { m: minutes });
+  return t('fatal.best.recalc.etaHours', { h: Math.floor(minutes / HOUR_MIN), m: minutes % HOUR_MIN });
 }
 
 const two = (n: number): string => String(n).padStart(2, '0');

@@ -1,6 +1,7 @@
 import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import { hideOnError } from '../../lib/cards/assets';
 import { hintImgSrc, searchHints, type HintEntry, type HintKind, type RivalHint } from '../../lib/guide/rivalHints';
+import { useT } from '../../lib/i18n/useT';
 
 /** Entries listed for one field: enough to scroll through, never the whole table. */
 const OPTIONS_SHOWN = 8;
@@ -21,6 +22,7 @@ const HintImg = ({ hint }: { hint: RivalHint }) => (
 
 /** One searchable selector for a single kind of clue: type to filter, arrows / Enter to pick, Escape to close. */
 export function HintCombobox({ index, kind, label, placeholder, value, onChange }: Props) {
+  const t = useT();
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -67,7 +69,7 @@ export function HintCombobox({ index, kind, label, placeholder, value, onChange 
           <span className="guide-hint-chip">
             <HintImg hint={value} />
             <span>{value.label}</span>
-            <button type="button" className="gen-x" aria-label={`Quitar ${label.toLowerCase()} ${value.label}`} onClick={() => onChange(null)}>
+            <button type="button" className="gen-x" aria-label={t('guide.hints.remove', { kind: label.toLowerCase(), label: value.label })} onClick={() => onChange(null)}>
               <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" /></svg>
             </button>
           </span>
@@ -76,7 +78,7 @@ export function HintCombobox({ index, kind, label, placeholder, value, onChange 
           id={inputId} type="text" role="combobox" autoComplete="off" className="guide-combo-input"
           aria-expanded={shown} aria-controls={listId} aria-autocomplete="list"
           aria-activedescendant={shown ? `${listId}-${active}` : undefined}
-          value={query} placeholder={value ? 'Cambiar…' : placeholder}
+          value={query} placeholder={value ? t('guide.hints.change') : placeholder}
           onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}
           onFocus={() => setOpen(true)} onBlur={close} onKeyDown={onKey}
         />

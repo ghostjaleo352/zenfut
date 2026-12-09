@@ -3,6 +3,8 @@ import type { RunResult } from '../../updater/runner';
 import { resultText, type ScheduleInfo, type UpdateStatus } from '../../lib/updates/updates';
 import { CHECK_TIMES_UTC } from '../../updater/schedule';
 import { ConfirmBar } from '../../components/ConfirmBar';
+import { formatDate, t } from '../../lib/i18n';
+import { useT } from '../../lib/i18n/useT';
 
 /** The scheduled run times (UTC, see CHECK_TIMES_UTC) in this PC's local time, earliest first: "10:00 y 22:30". */
 function scheduleTimes(): string {
@@ -10,11 +12,11 @@ function scheduleTimes(): string {
     const [h, m] = time.split(':').map(Number);
     const at = new Date();
     at.setUTCHours(h, m, 0, 0);
-    return at.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
-  }).sort().join(' y ');
+    return formatDate(at, { hour: '2-digit', minute: '2-digit' });
+  }).sort().join(t('settings.updates.timesJoin'));
 }
 
-const CHECK_TIME = new Intl.DateTimeFormat('es-ES', { dateStyle: 'short', timeStyle: 'short' });
+const CHECK_TIME: Intl.DateTimeFormatOptions = { dateStyle: 'short', timeStyle: 'short' };
 
 /** What the Actualizaciones block needs from App (which owns the update status and schedule). */
 export interface UpdateControls {
@@ -27,6 +29,7 @@ export interface UpdateControls {
 
 /** Configuración > Actualizaciones: look for new data now, the twice-a-day schedule, go back to the previous data. */
 export function UpdatesSection({ status, schedule, onRun, onRollback, onSchedule }: UpdateControls) {
+  const t = useT();
   const [busy, setBusy] = useState<'run' | 'rollback' | 'schedule' | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmRollback, setConfirmRollback] = useState(false);
@@ -34,45 +37,45 @@ export function UpdatesSection({ status, schedule, onRun, onRollback, onSchedule
   const run = async () => {
     setBusy('run'); setMessage(null);
     try { const result = await onRun(); if (result) setMessage(resultText(result)); }
-    catch (err) { setMessage(`No se pudo actualizar: ${err instanceof Error ? err.message : String(err)}`); }
+    catch (err) { setMessage(t('shell.app.updateFailed', { error: err instanceof Error ? err.message : String(err) })); }
     finally { setBusy(null); }
   };
   const rollback = async () => {
     setConfirmRollback(false);
     setBusy('rollback'); setMessage(null);
-    try { await onRollback(); setMessage('Se han vuelto a usar los datos anteriores. Recarga para verlos.'); }
-    catch (err) { setMessage(`No se pudo volver atrás: ${err instanceof Error ? err.message : String(err)}`); }
+    try { await onRollback(); setMessage(t('settings.updates.rolledBack')); }
+    catch (err) { setMessage(t('settings.updates.rollbackFailed', { error: err instanceof Error ? err.message : String(err) })); }
     finally { setBusy(null); }
   };
   const toggle = async () => {
     if (!schedule) return;
     setBusy('schedule'); setMessage(null);
     try { await onSchedule(!schedule.enabled); }
-    catch (err) { setMessage(`No se pudo cambiar la programación: ${err instanceof Error ? err.message : String(err)}`); }
+    catch (err) { setMessage(t('settings.updates.scheduleFailed', { error: err instanceof Error ? err.message : String(err) })); }
     finally { setBusy(null); }
   };
 
   return (
     <>
-      <p className="updates-copy">Las novedades se descargan desde el servidor oficial y se guardan aparte. Puedes volver a los datos instalados cuando quieras.</p>
+      <p className="updates-copy">{t('settings.updates.copy')}</p>
       <div className="updates-state">
-        <span>{status?.active ? 'Datos descargados en uso' : 'Datos incluidos en la instalación'}</span>
-        {status?.lastCheck && <small>Última comprobación: {CHECK_TIME.format(new Date(status.lastCheck))}</small>}
+        <span>{t(status?.active ? 'settings.updates.usingDownloaded' : 'settings.updates.usingInstalled')}</span>
+        {status?.lastCheck && <small>{t('settings.updates.lastCheck', { when: formatDate(new Date(status.lastCheck), CHECK_TIME) })}</small>}
       </div>
       <div className="updates-actions">
-        <button type="button" className="updates-primary" disabled={busy !== null || !window.zenfut} onClick={run}>{busy === 'run' ? 'Buscando…' : 'Buscar novedades'}</button>
-        <button type="button" className="updates-secondary" disabled={busy !== null || !status?.active || !window.zenfut} onClick={() => setConfirmRollback(true)}>{busy === 'rollback' ? 'Volviendo…' : 'Volver a los datos anteriores'}</button>
+        <button type="button" className="updates-primary" disabled={busy !== null || !window.zenfut} onClick={run}>{t(busy === 'run' ? 'settings.updates.searching' : 'settings.updates.search')}</button>
+        <button type="button" className="updates-secondary" disabled={busy !== null || !status?.active || !window.zenfut} onClick={() => setConfirmRollback(true)}>{t(busy === 'rollback' ? 'settings.updates.rollingBack' : 'settings.updates.rollback')}</button>
       </div>
       {confirmRollback && (
         <ConfirmBar
-          question="¿Volver a los datos anteriores? Se dejan de usar los datos descargados ahora en uso y no se puede deshacer desde aquí: para tenerlos otra vez habrá que volver a buscar novedades."
-          confirmLabel="Sí, volver atrás" onConfirm={() => void rollback()} onCancel={() => setConfirmRollback(false)}
+          question={t('settings.updates.rollbackQuestion')}
+          confirmLabel={t('settings.updates.rollbackConfirm')} onConfirm={() => void rollback()} onCancel={() => setConfirmRollback(false)}
         />
       )}
       <div className="updates-schedule">
         <div>
-          <strong id="updates-schedule-label">Buscar dos veces al día ({scheduleTimes()})</strong>
-          <span id="updates-schedule-hint">Descarga los datos ya calculados en internet y solo calcula en este equipo lo que falte. Si está apagado, se ejecutará al volver a encenderlo.</span>
+          <strong id="updates-schedule-label">{t('settings.updates.scheduleLabel', { times: scheduleTimes() })}</strong>
+          <span id="updates-schedule-hint">{t('settings.updates.scheduleHint')}</span>
         </div>
         {schedule?.supported
           ? (
@@ -81,7 +84,7 @@ export function UpdatesSection({ status, schedule, onRun, onRollback, onSchedule
               aria-labelledby="updates-schedule-label" aria-describedby="updates-schedule-hint" disabled={busy !== null} onClick={toggle}
             ><i /></button>
           )
-          : <small>Disponible al instalar la aplicación en Windows.</small>}
+          : <small>{t('settings.updates.scheduleUnsupported')}</small>}
       </div>
       {(message || schedule?.error) && <p className="updates-message" role="status">{schedule?.error ?? message}</p>}
     </>

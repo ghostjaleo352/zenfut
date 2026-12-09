@@ -2,17 +2,18 @@ import type { Lookups } from '../../data/types';
 import { isTeamBonus, type Bonus, type FatalMode } from '../../engine/fatal';
 import { formatSigned } from '../../lib/generator/generatorForm';
 import { teamBonusText } from '../../lib/generator/generatorView';
+import { t } from '../../lib/i18n';
 
 /** A rating cap of 99 means the plantilla has no team-average limit. */
 export const NO_CAP = 99;
 
-export const capLabel = (cap: number): string => (cap >= NO_CAP ? 'Sin tope de media' : `Media máx. ${cap}`);
-export const capShort = (cap: number): string => (cap >= NO_CAP ? 'Libre' : `${cap}`);
+export const capLabel = (cap: number): string => (cap >= NO_CAP ? t('fatal.capNone') : t('fatal.capMax', { cap }));
+export const capShort = (cap: number): string => (cap >= NO_CAP ? t('fatal.capFree') : `${cap}`);
 
-/** Name, short tag and one-line rules of each Fatal mode. */
-export const FATAL_MODE_INFO: Record<FatalMode, { label: string; tag: string; help: string }> = {
-  sim: { label: 'Fatal Sim', tag: 'SIM', help: 'Duelos automáticos por línea: control en el medio y ataque contra defensa.' },
-  myclub: { label: 'Fatal My Club', tag: 'MC', help: '10 duelos alternos: quien elige pone jugador y estadística. Si empatan, duelo 11 con la carta que queda: gana la mayor suma ATA + CON + DEF.' },
+/** Name, short tag (the game's) and one-line rules (interface language, read each time it is shown) of each Fatal mode. */
+export const FATAL_MODE_INFO: Record<FatalMode, { label: string; tag: string; readonly help: string }> = {
+  sim: { label: 'Fatal Sim', tag: 'SIM', get help() { return t('fatal.modeHelp.sim'); } },
+  myclub: { label: 'Fatal My Club', tag: 'MC', get help() { return t('fatal.modeHelp.myclub'); } },
 };
 
 const ELEMENT_TABLE = {
@@ -31,13 +32,13 @@ export function bonusTarget(b: Bonus, lookups: Lookups): string {
 /** "+2 ATA · +1 DEF" of a bonus (only the stats that change). */
 export function bonusStats(b: Bonus): string {
   const parts = [
-    b.att && `${formatSigned(b.att)} ATA`,
-    b.ctl && `${formatSigned(b.ctl)} CON`,
-    b.def && `${formatSigned(b.def)} DEF`,
+    b.att && `${formatSigned(b.att)} ${t('stats.att')}`,
+    b.ctl && `${formatSigned(b.ctl)} ${t('stats.ctl')}`,
+    b.def && `${formatSigned(b.def)} ${t('stats.def')}`,
   ].filter(Boolean);
-  return parts.length ? parts.join(' · ') : 'sin cambio';
+  return parts.length ? parts.join(' · ') : t('fatal.noChange');
 }
 
 /** Notice above the tiles while the squads are being generated (here, or by the PC when you look from the phone). */
 export const generatingNotice = (done: number, total: number, personal: boolean): string =>
-  `Se están generando ${personal ? 'tus' : 'las'} plantillas${personal ? '' : ' de esta semana'} (${done}/${total}). Puede tardar un rato; van apareciendo a medida que terminan.`;
+  t(personal ? 'fatal.generatingMine' : 'fatal.generating', { done, total });

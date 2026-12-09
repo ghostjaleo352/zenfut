@@ -12,6 +12,7 @@ import { capLabel } from './fatalText';
 import { GeneratingTile } from './GeneratingTile';
 import { SeriesLogo } from './SeriesLogo';
 import '../../styles/fatalPreview.css';
+import { useT } from '../../lib/i18n/useT';
 
 interface Props {
   mode: FatalMode;
@@ -32,11 +33,12 @@ const asSource = { [AURORA_SOURCE_ATTR]: '' };
  * numbers (points in the gold numeral) and the "Ver plantilla" button. A click anywhere on it opens the detail.
  */
 export function FatalPreview({ mode, plantilla, result, mine, data, onOpen, pendingLabel }: Props) {
+  const t = useT();
   if (!result) return <GeneratingTile plantilla={plantilla} label={pendingLabel} />;
   const { option, formation } = result;
   const squad = option?.players ?? [];
   const star = option ? bestCard(squad) : null;
-  const label = `${capLabel(plantilla.cap)}${plantilla.points != null ? `, ${plantilla.points} puntos` : ''}`;
+  const label = `${capLabel(plantilla.cap)}${plantilla.points != null ? t('fatal.points', { n: plantilla.points }) : ''}`;
   return (
     // The root is a mouse convenience; keyboard and screen readers use the real button inside.
     // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
@@ -44,27 +46,27 @@ export function FatalPreview({ mode, plantilla, result, mine, data, onOpen, pend
       <div className="fpv-head">
         <SeriesLogo cap={plantilla.cap} />
         <span className="fpv-cap">{capLabel(plantilla.cap)}</span>
-        {mine && <span className="fg-mine-tag" title="Esta plantilla usa alguna de tus cartas LTM o evolucionadas">Tus cartas</span>}
+        {mine && <span className="fg-mine-tag" title={t('fatal.mineTitle')}>{t('fatal.mineTag')}</span>}
       </div>
       <div className="fpv-body">
         {option && formation ? (
           <div className="fpv-pitch">
             <Pitch slots={formation.slots} squad={squad} cardStyles={data.cardStyles} renderChips={noChips} animateKey={`preview:${mode}:${plantilla.cap}`} />
           </div>
-        ) : <p className="fpv-none">Sin plantilla con química {MAX_TEAM_CHEM}.</p>}
+        ) : <p className="fpv-none">{t('fatal.preview.none', { chem: MAX_TEAM_CHEM })}</p>}
         <div className="fpv-side">
           {option && formation && (
             <dl className="fpv-stats">
-              <Stat label="Formación" value={formation.name} />
-              <Stat label="Victorias" value={formatPct(option.stats.win)} />
-              <Stat label="Química" value={`${option.chemistry}/${MAX_TEAM_CHEM}`} />
+              <Stat label={t('fatal.preview.formation')} value={formation.name} />
+              <Stat label={t('fatal.preview.wins')} value={formatPct(option.stats.win)} />
+              <Stat label={t('fatal.preview.chemistry')} value={`${option.chemistry}/${MAX_TEAM_CHEM}`} />
               {plantilla.points != null && (
-                <div className="fpv-stat pts"><dt>Puntos para ganar</dt><dd><PointsNumeral value={plantilla.points} size="lg" /></dd></div>
+                <div className="fpv-stat pts"><dt>{t('fatal.preview.pointsToWin')}</dt><dd><PointsNumeral value={plantilla.points} size="lg" /></dd></div>
               )}
-              {star && <Stat label="Mejor carta" value={star.name} wide />}
+              {star && <Stat label={t('fatal.bestCard')} value={star.name} wide />}
             </dl>
           )}
-          <button type="button" className="fpv-open" aria-label={`Ver plantilla: ${label}`}>
+          <button type="button" className="fpv-open" aria-label={t('fatal.preview.open', { label })}>
             Ver plantilla <span aria-hidden="true">→</span>
           </button>
         </div>

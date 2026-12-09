@@ -1,6 +1,7 @@
 import type { Formation, Player } from '../../data/types';
 import type { Bonus, ElementBonus, FatalMode, TeamBonus } from '../../engine/fatal';
 import type { GeneratorInput } from '../../engine/optimizer';
+import { t } from '../../lib/i18n';
 
 /** nation / league / club: one target; colors / nations / leagues / clubs: how many different ones the squad has. */
 export type BonusKind = Bonus['kind'];
@@ -54,11 +55,8 @@ export const DEFAULT_FORM: GeneratorFormState = {
   locked: [],
 };
 
-export const KIND_LABELS: Readonly<Record<BonusKind, string>> = {
-  nation: 'Nación', league: 'Liga', club: 'Club', color: 'Tipo',
-  colors: 'Tipos de carta', nations: 'Naciones', leagues: 'Ligas', clubs: 'Clubes', special_cards: 'Cartas especiales',
-  same_nation: 'Misma nación', same_league: 'Misma liga', same_club: 'Mismo club',
-};
+/** Name of a bonus criterion, in the interface language. */
+export const kindLabel = (kind: BonusKind): string => t(`generator.bonus.kinds.${kind}`);
 
 export const clampBonus = (value: number): number => Math.min(BONUS_MAX, Math.max(BONUS_MIN, Math.round(value)));
 export const clampCount = (value: number): number => Math.min(COUNT_BOUNDS.max, Math.max(COUNT_BOUNDS.min, Math.round(value)));

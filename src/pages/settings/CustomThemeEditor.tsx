@@ -1,18 +1,18 @@
+import { useT } from '../../lib/i18n/useT';
 import { autoAccent, autoText, type CustomColors } from '../../lib/theme/customTheme';
 
 interface Props { colors: CustomColors; onChange: (next: CustomColors) => void }
 
-interface Field { id: keyof CustomColors; label: string; hint: string; optional: boolean }
-
-const FIELDS: readonly Field[] = [
-  { id: 'bg', label: 'Fondo', hint: 'El color de toda la app', optional: false },
-  { id: 'key', label: 'Destacado', hint: 'Botones, bordes y brillos', optional: false },
-  { id: 'text', label: 'Texto', hint: 'Automático si no lo eliges', optional: true },
-  { id: 'accent', label: 'Acento', hint: 'Degradados y detalles', optional: true },
+const FIELDS: readonly { id: keyof CustomColors; optional: boolean }[] = [
+  { id: 'bg', optional: false },
+  { id: 'key', optional: false },
+  { id: 'text', optional: true },
+  { id: 'accent', optional: true },
 ];
 
 /** The 2 to 4 colours of the "Personalizado" theme: background and highlight always, text and accent optional (Auto). */
 export function CustomThemeEditor({ colors, onChange }: Props) {
+  const t = useT();
   const shown = (id: keyof CustomColors): string => {
     if (id === 'text') return colors.text ?? autoText(colors.bg);
     if (id === 'accent') return colors.accent ?? autoAccent(colors.bg, colors.key);
@@ -20,28 +20,23 @@ export function CustomThemeEditor({ colors, onChange }: Props) {
   };
   return (
     <fieldset className="theme-custom">
-      <legend className="theme-custom-title">Crea tu tema</legend>
-      <p className="theme-custom-copy">Elige 2, 3 o 4 colores. El texto y el acento se calculan solos si los dejas en automático.</p>
+      <legend className="theme-custom-title">{t('settings.appearance.custom.title')}</legend>
+      <p className="theme-custom-copy">{t('settings.appearance.custom.copy')}</p>
       <div className="theme-custom-grid">
         {FIELDS.map((f) => {
           const auto = f.optional && colors[f.id] === null;
+          const label = t(`settings.appearance.custom.fields.${f.id}.label`);
           return (
             <div key={f.id} className={`theme-color${auto ? ' auto' : ''}`}>
               <label className="theme-color-swatch">
-                <input
-                  type="color" value={shown(f.id)} aria-label={f.label}
-                  onChange={(e) => onChange({ ...colors, [f.id]: e.target.value })}
-                />
-                <span className="theme-color-name">{f.label}</span>
-                <span className="theme-color-hint">{f.hint}</span>
+                <input type="color" value={shown(f.id)} aria-label={label} onChange={(e) => onChange({ ...colors, [f.id]: e.target.value })} />
+                <span className="theme-color-name">{label}</span>
+                <span className="theme-color-hint">{t(`settings.appearance.custom.fields.${f.id}.hint`)}</span>
               </label>
               {f.optional && (
                 <label className="theme-color-auto">
-                  <input
-                    type="checkbox" checked={auto}
-                    onChange={(e) => onChange({ ...colors, [f.id]: e.target.checked ? null : shown(f.id) })}
-                  />
-                  Auto
+                  <input type="checkbox" checked={auto} onChange={(e) => onChange({ ...colors, [f.id]: e.target.checked ? null : shown(f.id) })} />
+                  {t('settings.appearance.custom.auto')}
                 </label>
               )}
             </div>

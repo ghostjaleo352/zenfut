@@ -10,50 +10,47 @@ import { isFreeExchange } from '../../engine/sbcModel';
 import type { SbcSolution, SbcSolveResult, SolutionKind } from '../../engine/sbcSolver';
 import { conditionText, targetText } from '../../lib/sbc/sbcText';
 import type { SolveState } from './useSbcSolver';
+import { useT } from '../../lib/i18n/useT';
+import { t, tn } from '../../lib/i18n';
+import { Rich } from '../../lib/i18n/Rich';
+import { poolLabel, solverMessageLabel } from '../../lib/sbc/solverText';
 
 const DIAMONDS = [1, 2, 3] as const;
 const LIST_CARD_WIDTH = 150;
 const FULL_SQUAD = 11;
 
 function ChemChip({ chem }: { chem: PlayerChem }) {
+  const t = useT();
   const oop = chem.reason === 'out-of-position';
-  const label = oop ? 'Fuera de posición: química 0' : `Química ${chem.chem} de 3`;
+  const label = oop ? t('sbc.solution.oop') : t('sbc.solution.chem', { chem: chem.chem });
   return (
     <div className={`gen-chips${oop ? ' sbc-oop' : ''}`} role="img" aria-label={label} title={label}>
       <span className="gen-diamonds" aria-hidden="true">{DIAMONDS.map((n) => <i key={n} className={n <= chem.chem ? 'on' : ''} />)}</span>
-      {oop && <span aria-hidden="true">FP</span>}
+      {oop && <span aria-hidden="true">{t('sbc.solution.oopShort')}</span>}
     </div>
   );
 }
 
-/** Name and one-line help of each kind of option. */
-const OPTION_TEXT: Readonly<Record<SolutionKind, { name: string; help: string }>> = {
-  gold: { name: 'Oros primero', help: 'Media más baja usando solo oros 75-88; si no basta, se añaden en este orden platas, bronces, oros 89+ y, al final, cartas especiales.' },
-  low: { name: 'Media más baja', help: 'Media más baja empezando por bronces; si no basta, se añaden en este orden platas, oros 75-88, oros 89+ y, al final, cartas especiales.' },
-  both: { name: 'Oros y media baja', help: 'Con estos requisitos la plantilla de oros primero es también la de media más baja.' },
-  alt: { name: 'Alternativa', help: 'Otra plantilla válida que no repite ninguna carta de las otras opciones (mismo orden de cartas que «Oros primero»).' },
-};
-
-const SPECIAL_RULE = 'Cartas especiales: solo las que pide el SBC y, si hay que elegir, las de menor media.';
-const RATING_RULE = 'Como el SBC pide una media de equipo, todas las cartas están cerca de esa media (sin compensar picos altos con cartas bajas).';
+/** Name of each kind of option, in the interface language. */
+const optionName = (kind: SolutionKind): string => t(`sbc.solution.options.${kind}.name`);
 
 function optionNote(solution: SbcSolution, asksRating: boolean): string {
-  const reuse = solution.reused > 0
-    ? ` No ha sido posible evitar del todo: repite ${solution.reused} ${solution.reused === 1 ? 'jugador' : 'jugadores'} de las otras opciones.`
-    : '';
-  return `${OPTION_TEXT[solution.kind].help} Cartas usadas: ${solution.pool}. ${SPECIAL_RULE}${asksRating ? ` ${RATING_RULE}` : ''}${reuse}`;
+  const reuse = solution.reused > 0 ? tn('sbc.solution.reuse', solution.reused) : '';
+  const rules = asksRating ? `${t('sbc.solution.specialRule')} ${t('sbc.solution.ratingRule')}` : t('sbc.solution.specialRule');
+  return t('sbc.solution.note', { help: t(`sbc.solution.options.${solution.kind}.help`), pool: poolLabel(solution.pool), rules, reuse });
 }
 
 interface OptionTabsProps { solutions: readonly SbcSolution[]; selected: number; isPitch: boolean; onSelect: (i: number) => void }
 
 function OptionTabs({ solutions, selected, isPitch, onSelect }: OptionTabsProps) {
+  const t = useT();
   return (
-    <div className="gen-options sbc-options" role="group" aria-label="Opciones de plantilla">
+    <div className="gen-options sbc-options" role="group" aria-label={t('sbc.solution.optionsLabel')}>
       {solutions.map((s, i) => (
         <button key={i} type="button" className={`gen-option${i === selected ? ' on' : ''}`} aria-pressed={i === selected} onClick={() => onSelect(i)}>
-          <span className="gen-option-name">{OPTION_TEXT[s.kind].name}</span>
+          <span className="gen-option-name">{optionName(s.kind)}</span>
           <span className="gen-option-win">{s.rating}</span>
-          <span className="gen-option-sub">{isPitch ? `química ${s.chemistry}` : s.players.map((p) => p.name).join(', ')}</span>
+          <span className="gen-option-sub">{isPitch ? t('sbc.solution.chemSub', { n: s.chemistry }) : s.players.map((p) => p.name).join(', ')}</span>
         </button>
       ))}
     </div>
@@ -61,37 +58,42 @@ function OptionTabs({ solutions, selected, isPitch, onSelect }: OptionTabsProps)
 }
 
 function SolutionStats({ solution, chemTarget }: { solution: SbcSolution; chemTarget: number }) {
+  const t = useT();
   const specials = solution.players.filter(isSpecialCard).length;
   const ratings = solution.players.map((p) => p.rating);
   return (
     <dl className="sbc-stats">
-      <div className="gen-stat"><dt className="gen-stat-label">Media del equipo</dt><dd className="gen-stat-num ok">{solution.rating}</dd></div>
+      <div className="gen-stat"><dt className="gen-stat-label">{t('sbc.solution.teamRating')}</dt><dd className="gen-stat-num ok">{solution.rating}</dd></div>
       <div className="gen-stat">
-        <dt className="gen-stat-label">Química</dt>
+        <dt className="gen-stat-label">{t('sbc.solution.chemistry')}</dt>
         <dd className={`gen-stat-num${solution.chemistry >= chemTarget ? ' ok' : ' warn'}`}>{solution.chemistry}<small>/{MAX_TEAM_CHEM}</small></dd>
       </div>
-      <div className="gen-stat"><dt className="gen-stat-label">Especiales</dt><dd className="gen-stat-num">{specials}</dd></div>
+      <div className="gen-stat"><dt className="gen-stat-label">{t('sbc.solution.specials')}</dt><dd className="gen-stat-num">{specials}</dd></div>
       <div className="gen-stat">
-        <dt className="gen-stat-label">Más alta / baja</dt>
+        <dt className="gen-stat-label">{t('sbc.solution.highLow')}</dt>
         <dd className="gen-stat-num">{Math.max(...ratings)}<small>/ {Math.min(...ratings)}</small></dd>
       </div>
     </dl>
   );
 }
 
-const ChemLegend = () => (
-  <p className="gen-legend sbc-legend">
-    <i className="gen-diamonds"><i className="on" /><i className="on" /><i /></i> química de cada carta · <b>FP</b> = fuera de posición (química 0).
-  </p>
-);
+function ChemLegend() {
+  useT();
+  return (
+    <p className="gen-legend sbc-legend">
+      <i className="gen-diamonds"><i className="on" /><i className="on" /><i /></i> <Rich k="sbc.solution.legend" />
+    </p>
+  );
+}
 
 function Solving({ fraction }: { fraction: number }) {
+  const t = useT();
   const pct = Math.round(fraction * 100);
   return (
     <div className="gen-empty panel sbc-solving">
       <BreathLoader />
-      <p role="status">Buscando las plantillas con las cartas más fáciles de conseguir…</p>
-      <div className="sbc-progress" role="progressbar" aria-label="Progreso del cálculo" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
+      <p role="status">{t('sbc.solution.solving')}</p>
+      <div className="sbc-progress" role="progressbar" aria-label={t('sbc.solution.progress')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
         <span style={{ width: `${pct}%` }} />
       </div>
     </div>
@@ -99,14 +101,15 @@ function Solving({ fraction }: { fraction: number }) {
 }
 
 function NoSolution({ result, lookups }: { result: SbcSolveResult; lookups: Lookups }) {
+  const t = useT();
   return (
     <div className="gen-warning panel" role="alert">
-      <h2 className="gen-h2">Sin solución</h2>
-      <p>{result.message}</p>
+      <h2 className="gen-h2">{t('sbc.solution.noSolution')}</h2>
+      <p>{solverMessageLabel(result.message)}</p>
       {result.unmet.length > 0 && (
         <ul className="sbc-unmet">
           {result.unmet.map((g, i) => (
-            <li key={i}>{conditionText(g.cond, lookups).label}: pide {targetText(g.cond).toLowerCase()}, lo más cerca fue {Math.floor(g.value)}</li>
+            <li key={i}>{t('sbc.solution.unmet', { label: conditionText(g.cond, lookups).label, target: targetText(g.cond).toLowerCase(), value: Math.floor(g.value) })}</li>
           ))}
         </ul>
       )}
@@ -121,13 +124,14 @@ const NO_SLOTS: string[] = [];
 
 /** Solver status, then the selected solution: option tabs, pitch (11 cards) or card list, and chemistry breakdown. */
 export function SolutionView({ sbc, state, data, selected, onSelect }: Props) {
+  const t = useT();
   const solution = state?.status === 'done' ? state.result.solutions[selected] ?? null : null;
   const slots = state?.status === 'done' ? state.result.slots : NO_SLOTS;
   const chem = useMemo(() => (solution ? computeChemistry(slots, solution.players) : null), [solution, slots]);
 
   if (!state || state.status === 'solving') return <Solving fraction={state?.status === 'solving' ? state.fraction : 0} />;
   if (state.status === 'error') {
-    return <div className="gen-warning panel" role="alert"><h2 className="gen-h2">Error al calcular</h2><p>{state.message}</p></div>;
+    return <div className="gen-warning panel" role="alert"><h2 className="gen-h2">{t('sbc.solution.error')}</h2><p>{state.message}</p></div>;
   }
   if (!solution || !chem) return <NoSolution result={state.result} lookups={data.lookups} />;
 
@@ -135,11 +139,11 @@ export function SolutionView({ sbc, state, data, selected, onSelect }: Props) {
   const isPitch = slots.length === FULL_SQUAD;
   return (
     <div className="gen-result sbc-solution">
-      {isFreeExchange(sbc) && <p className="gen-note">Vale cualquier carta: elige la opción que prefieras.</p>}
+      {isFreeExchange(sbc) && <p className="gen-note">{t('sbc.solution.anyCard')}</p>}
       <OptionTabs solutions={state.result.solutions} selected={selected} isPitch={isPitch} onSelect={onSelect} />
       {isPitch && <SolutionStats solution={solution} chemTarget={chemTarget} />}
       <details className="sbc-order">
-        <summary>Cómo se ha calculado esta opción</summary>
+        <summary>{t('sbc.solution.how')}</summary>
         <p>{optionNote(solution, sbc.conditions.some((c) => c.type === 'rating'))}</p>
       </details>
       {isPitch ? (
@@ -151,7 +155,7 @@ export function SolutionView({ sbc, state, data, selected, onSelect }: Props) {
           <ChemLegend />
         </div>
       ) : (
-        <ul className="sbc-card-list" aria-label="Cartas de la solución">
+        <ul className="sbc-card-list" aria-label={t('sbc.solution.cardsLabel')}>
           {solution.players.map((p) => <li key={p.id}><Card player={p} style={data.cardStyles[p.cardBg]} width={LIST_CARD_WIDTH} /></li>)}
         </ul>
       )}

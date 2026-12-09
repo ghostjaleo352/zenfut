@@ -18,6 +18,7 @@ import '../styles/tabs.css';
 import '../styles/evos.css';
 import '../styles/evoTiles.css';
 import '../styles/evoBoxes.css';
+import { useT } from '../lib/i18n/useT';
 
 const byRatingDesc = (a: Player, b: Player) => b.rating - a.rating;
 
@@ -27,10 +28,10 @@ function eligibleFor(entry: EvoEntry, data: DataBundle): Player[] {
   return entry.elite ? eliteStages(entry.elite, data.byId).slice(0, 1) : [];
 }
 
-const BACK_LABEL: Readonly<Record<EvoKind, string>> = { elite: 'Evos de jugador', standard: 'Evos a tu elección' };
 
 /** Apartado 5: evolutions as boxes in three tabs (player evos, evos of your choice, your own evos) with a detail view. */
 export function EvosPage({ data, evo }: { data: DataBundle; evo: EvoChoices }) {
+  const t = useT();
   const ref = useRef<HTMLElement>(null);
   const entries = useMemo(() => evoEntries(data.evos), [data.evos]);
   const counts = useMemo(() => countByKind(entries), [entries]);
@@ -64,9 +65,9 @@ export function EvosPage({ data, evo }: { data: DataBundle; evo: EvoChoices }) {
   }, [openKey]);
 
   const tabs: readonly TabDef[] = [
-    { id: 'elite', label: 'Evos de jugador', count: counts.elite },
-    { id: 'standard', label: 'Evos a tu elección', count: counts.standard },
-    { id: 'mine', label: 'Mis evos', count: evo.choices.length },
+    { id: 'elite', label: t('evos.tabs.elite'), count: counts.elite },
+    { id: 'standard', label: t('evos.tabs.standard'), count: counts.standard },
+    { id: 'mine', label: t('evos.tabs.mine'), count: evo.choices.length },
   ];
   const kind: EvoKind | null = tab === 'mine' ? null : tab;
   const gridEntries = kind === null ? [] : entries.filter((e) => e.kind === kind);
@@ -74,8 +75,8 @@ export function EvosPage({ data, evo }: { data: DataBundle; evo: EvoChoices }) {
   return (
     <section ref={ref} className="evo-page">
       <header className="gen-head reveal">
-        <h1 className="page-title">Evoluciones</h1>
-        <p className="gen-sub">Elige una evolución para ver sus cartas más OP, requisitos, cómo ganar puntos y las cartas que pueden hacerla.</p>
+        <h1 className="page-title">{t('evos.title')}</h1>
+        <p className="gen-sub">{t('evos.sub')}</p>
       </header>
       <EvoTabs tabs={tabs} active={tab} onSelect={selectTab} />
       <div role="tabpanel" id={panelId(tab)} aria-labelledby={tabId(tab)} className="evo-panel">
@@ -83,13 +84,13 @@ export function EvosPage({ data, evo }: { data: DataBundle; evo: EvoChoices }) {
         {kind !== null && openEntry === null && (
           <EvoGrid
             entries={gridEntries} eligibleCount={eligibleCount} representative={representative} data={data} onOpen={open}
-            emptyText="No hay evoluciones de este tipo en los datos actuales."
+            emptyText={t('evos.empty')}
           />
         )}
         {kind !== null && openEntry !== null && (
           <EvoDetail
             key={openEntry.key} entry={openEntry} list={eligible.get(openEntry.key) ?? []} pickedId={picked[openEntry.key]} metric={metric}
-            evo={evo} data={data} backLabel={BACK_LABEL[openEntry.kind]} onBack={close} onMetric={setMetric} onPick={pick}
+            evo={evo} data={data} backLabel={t(`evos.tabs.${openEntry.kind}`)} onBack={close} onMetric={setMetric} onPick={pick}
           />
         )}
       </div>

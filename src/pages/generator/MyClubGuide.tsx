@@ -7,7 +7,7 @@ import {
 } from '../../engine/myClubGuide';
 import { sampleOpponents } from '../../engine/optimizer';
 import { guideReducer, hasClue, NEW_SESSION, toPlayLogs, type GuideAction, type GuideSession, type SessionPlay } from '../../lib/guide/guideSession';
-import { adviceText, coverText, endText, playText, RESULT_TEXT, scoreText, type CardInfo } from '../../lib/guide/guideText';
+import { adviceText, coverText, endText, playText, resultText, scoreText, type CardInfo } from '../../lib/guide/guideText';
 import { buildLockIndex } from '../../lib/generator/lockedPlayers';
 import {
   candidatePlayers, candidatesClue, cardLabel, knownClue, slotOptions, type RivalInput,
@@ -15,6 +15,8 @@ import {
 import { buildHintIndex, hintClue, type RivalHint } from '../../lib/guide/rivalHints';
 import { GuideStep, type Played } from './GuideStep';
 import type { RivalTools } from './RivalInputPanel';
+import { useT } from '../../lib/i18n/useT';
+import { t as translate } from '../../lib/i18n';
 
 /** The guide's rival squads: same model as the generator's opponents, another sample. */
 const GUIDE_SEED = 1127;
@@ -54,25 +56,26 @@ function liveText(
   const score = scoreText(status.score);
   if (status.phase === 'final') {
     const last = status.hand[0] ? info(status.hand[0].id) : undefined;
-    return `${score}. Duelo 11${last ? `: tu último jugador es ${last.name}, suma ${last.card.finalSum}` : ''}`;
+    return last ? translate('guide.live11Last', { score, name: last.name, sum: last.card.finalSum }) : translate('guide.live11', { score });
   }
   const pick = advice ? info(advice.cardId) : undefined;
   if (advice && pick) return `${score}. ${adviceText(status.phase, advice, pick)}. ${coverText(advice, pick.name, labelOf) ?? ''}`.trim();
-  return status.phase === 'answer' && !session.rivalStat ? `${score}. Turno del rival: ¿qué stat ha elegido?` : '';
+  return status.phase === 'answer' && !session.rivalStat ? translate('guide.liveRival', { score }) : '';
 }
 
 function History({ plays, info, lastCardId }: {
   plays: readonly SessionPlay[]; info: (id: string) => CardInfo | undefined; lastCardId?: string;
 }) {
+  const t = useT();
   if (!plays.length) return null;
   return (
-    <ol className="guide-log" aria-label="Duelos jugados">
+    <ol className="guide-log" aria-label={t('guide.playedLabel')}>
       {plays.map((p, i) => (
         // Plays are only appended or removed from the end, so the position is a stable key.
         <li key={i} className={p.result}>
           <span className="guide-log-n">{i + 1}</span>
           <span>{playText(p, info, lastCardId)}</span>
-          <b>{RESULT_TEXT[p.result]}</b>
+          <b>{resultText(p.result)}</b>
         </li>
       ))}
     </ol>
@@ -84,6 +87,7 @@ function History({ plays, info, lastCardId }: {
  * chose (and an optional clue) and the card to answer with. The user marks each result; duel 11 if tied after 10.
  */
 export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
+  const t = useT();
   const [session, dispatch] = useReducer(guideReducer, NEW_SESSION);
   // The advice follows a deferred copy: the step changes at once and shows "Calculando…" while it is computed.
   const deferred = useDeferredValue(session);
@@ -191,21 +195,21 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
   };
 
   let progress = '';
-  if (status) progress = status.phase === 'over' ? 'Final' : status.phase === 'final' ? 'Duelo 11' : `Duelo ${status.duel + 1} de 10`;
+  if (status) progress = status.phase === 'over' ? t('guide.final') : status.phase === 'final' ? t('guide.duel11') : t('guide.duelOf', { n: status.duel + 1 });
 
   return (
     // A match in progress is lost when the detail is left: Escape asks first (hooks/useEscapeBack).
     <section className="guide" ref={rootRef} aria-labelledby={titleId} data-unsaved={status && status.phase !== 'over' ? '' : undefined}>
       <header className="guide-head">
-        <h2 className="gen-h2" id={titleId}>Guía del partido</h2>
+        <h2 className="gen-h2" id={titleId}>{t('guide.title')}</h2>
         {status && (
           <div className="guide-tools">
-            <button type="button" className="guide-tool" onClick={() => act({ type: 'undo' })}>Deshacer</button>
+            <button type="button" className="guide-tool" onClick={() => act({ type: 'undo' })}>{t('guide.undo')}</button>
             <button
               type="button" className={`guide-tool${confirmReset ? ' danger' : ''}`} onClick={handleReset}
               onBlur={() => setConfirmReset(false)}
             >
-              {confirmReset ? '¿Borrar el partido? Pulsa otra vez' : 'Reiniciar'}
+              {t(confirmReset ? 'guide.resetConfirm' : 'guide.reset')}
             </button>
           </div>
         )}
@@ -213,11 +217,11 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
       {status && (
         <div className="guide-score">
           <span>{progress}</span>
-          <span className="guide-score-num"><small>Tú</small> <b>{status.score.me} – {status.score.opp}</b> <small>Rival</small></span>
+          <span className="guide-score-num"><small>{t('guide.you')}</small> <b>{status.score.me} – {status.score.opp}</b> <small>{t('guide.rival')}</small></span>
         </div>
       )}
       {status && <StepTrack results={session.plays.map((p) => p.result)} phase={status.phase} />}
-      <div className="guide-step" ref={stepRef} tabIndex={-1} role="group" aria-label="Paso actual del partido">
+      <div className="guide-step" ref={stepRef} tabIndex={-1} role="group" aria-label={t('guide.stepLabel')}>
         {status ? (
           <GuideStep
             key={session.plays.length}
@@ -228,15 +232,12 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
           />
         ) : (
           <>
-            <p className="guide-q">¿Quién elige primero?</p>
+            <p className="guide-q">{t('guide.whoFirst')}</p>
             <div className="guide-row">
-              <button type="button" className="guide-btn" onClick={() => act({ type: 'start', meStarts: true })}>Empiezo yo</button>
-              <button type="button" className="guide-btn" onClick={() => act({ type: 'start', meStarts: false })}>Empieza el rival</button>
+              <button type="button" className="guide-btn" onClick={() => act({ type: 'start', meStarts: true })}>{t('guide.meFirst')}</button>
+              <button type="button" className="guide-btn" onClick={() => act({ type: 'start', meStarts: false })}>{t('guide.rivalFirst')}</button>
             </div>
-            <p className="guide-help">
-              Te digo qué carta y qué stat usar en cada duelo con esta plantilla. Tras cada duelo marca si ganaste,
-              empataste o perdiste: la guía usa el marcador real y el duelo 11 si vais empatados.
-            </p>
+            <p className="guide-help">{t('guide.intro')}</p>
           </>
         )}
       </div>

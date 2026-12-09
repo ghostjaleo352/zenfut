@@ -1,18 +1,19 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useT } from '../../lib/i18n/useT';
 import { browserStorage } from '../../lib/storage/browserStorage';
 import {
   CUSTOM_THEME_ID, DEFAULT_CUSTOM, customTokens, readCustomTheme, saveCustomTheme, tokensStyle, type CustomColors,
 } from '../../lib/theme/customTheme';
 import { THEMES, themeById } from '../../lib/theme/palettes';
 import { THEME_STORAGE_KEY, applyTheme, readThemePreference, saveThemePreference } from '../../lib/theme/themePreference';
+import { themeMood, themeName } from '../../lib/theme/themeText';
 import { CustomThemeEditor } from './CustomThemeEditor';
 import { ThemeMock } from './ThemeMock';
 import { appliedMessage, nextThemeIndex } from './themeGrid';
 import './appearance.css';
 
-const CUSTOM_NAME = 'Personalizado';
 /** Predefined themes + the custom one, in tile order. */
-const TILE_IDS: readonly string[] = [...THEMES.map((t) => t.id), CUSTOM_THEME_ID];
+const TILE_IDS: readonly string[] = [...THEMES.map((th) => th.id), CUSTOM_THEME_ID];
 
 function initialColors(): CustomColors {
   const saved = readCustomTheme(browserStorage(), THEME_STORAGE_KEY);
@@ -25,6 +26,7 @@ function initialColors(): CustomColors {
  * whole app and saves the choice.
  */
 export function AppearanceSection() {
+  const t = useT();
   const [active, setActive] = useState(() => readThemePreference(browserStorage()));
   const [selected, setSelected] = useState(active);
   const [message, setMessage] = useState<string | null>(null);
@@ -33,8 +35,8 @@ export function AppearanceSection() {
   const tiles = useRef<(HTMLButtonElement | null)[]>([]);
   const isCustom = selected === CUSTOM_THEME_ID;
   const customStyle = useMemo(() => tokensStyle(customTokens(colors)), [colors]);
-  const name = isCustom ? CUSTOM_NAME : themeById(selected).name;
-  const mood = isCustom ? 'Tus propios colores' : themeById(selected).mood;
+  const name = isCustom ? t('settings.appearance.custom.name') : themeName(themeById(selected));
+  const mood = isCustom ? t('settings.appearance.custom.mood') : themeMood(themeById(selected));
   const customDirty = JSON.stringify(colors) !== JSON.stringify(savedColors);
   const isActive = selected === active && !(isCustom && customDirty);
 
@@ -54,7 +56,7 @@ export function AppearanceSection() {
     const storage = browserStorage();
     if (isCustom) {
       const saved = saveCustomTheme(storage, THEME_STORAGE_KEY, colors);
-      if (!saved) { setMessage('No se pudo guardar el tema personalizado.'); return; }
+      if (!saved) { setMessage(t('settings.appearance.custom.saveFailed')); return; }
       setSavedColors(colors);
     }
     applyTheme(selected, document, storage);
@@ -66,32 +68,31 @@ export function AppearanceSection() {
 
   return (
     <>
-      <p className="updates-copy">
-        Elige un tema para la app o crea el tuyo: cambia los fondos, paneles, bordes y botones. Las cartas, las estadísticas
-        de los jugadores y las letras no cambian. Pruébalo en la vista previa y aplícalo cuando te guste.
-      </p>
+      <p className="updates-copy">{t('settings.appearance.copy')}</p>
       <div className="theme-stage">
         <ThemeMock themeId={selected} detailed tokens={isCustom ? customStyle : undefined} />
         <div className="theme-stage-info">
-          <p className="theme-stage-kicker">{isActive ? 'Tema activo' : 'Vista previa'}</p>
+          <p className="theme-stage-kicker">{t(isActive ? 'settings.appearance.activeTheme' : 'settings.appearance.preview')}</p>
           <h3 className="theme-stage-name">{name}</h3>
           <p className="theme-stage-mood">{mood}</p>
           <div className="updates-actions">
             <button type="button" className="updates-primary" onClick={apply} disabled={isActive}>
-              {isActive ? 'Tema aplicado' : 'Aplicar tema'}
+              {t(isActive ? 'settings.appearance.applied' : 'settings.appearance.apply')}
             </button>
-            {selected !== active && <button type="button" className="updates-secondary" onClick={() => select(active)}>Volver al activo</button>}
+            {selected !== active && (
+              <button type="button" className="updates-secondary" onClick={() => select(active)}>{t('settings.appearance.backToActive')}</button>
+            )}
           </div>
         </div>
       </div>
       {isCustom && <CustomThemeEditor colors={colors} onChange={(next) => { setColors(next); setMessage(null); }} />}
       <p className="sr-only" aria-live="polite">{message ?? ''}</p>
       {message && <p className="updates-message" aria-hidden="true">{message}</p>}
-      <div className="theme-grid" role="radiogroup" aria-label="Temas">
+      <div className="theme-grid" role="radiogroup" aria-label={t('settings.appearance.themes')}>
         {TILE_IDS.map((id, i) => {
           const checked = id === selected;
           const custom = id === CUSTOM_THEME_ID;
-          const t = custom ? null : themeById(id);
+          const th = custom ? null : themeById(id);
           return (
             <button
               key={id}
@@ -106,10 +107,10 @@ export function AppearanceSection() {
             >
               <ThemeMock themeId={id} tokens={custom ? customStyle : undefined} />
               <span className="theme-tile-text">
-                <span className="theme-tile-name">{t ? t.name : CUSTOM_NAME}</span>
-                <span className="theme-tile-mood">{t ? t.mood : 'Crea el tuyo'}</span>
+                <span className="theme-tile-name">{th ? themeName(th) : t('settings.appearance.custom.name')}</span>
+                <span className="theme-tile-mood">{th ? themeMood(th) : t('settings.appearance.custom.tileMood')}</span>
               </span>
-              {id === active && <span className="theme-tile-badge">Activo</span>}
+              {id === active && <span className="theme-tile-badge">{t('settings.appearance.activeBadge')}</span>}
             </button>
           );
         })}

@@ -3,13 +3,15 @@ import { Card } from '../components/Card';
 import { StatsPanel } from '../components/StatsPanel';
 import type { DataBundle } from '../data/types';
 import { draftImgUrl, hideOnError } from '../lib/cards/assets';
-import { draftLeagueView, extraText, type DraftLeagueView, type DraftRewardView } from '../lib/objectives/draftView';
+import { draftLeagueView, eraLabel, extraText, winsText, type DraftLeagueView, type DraftRewardView } from '../lib/objectives/draftView';
 import { buildIndex, type IndexedPlayer } from '../lib/cards/playerFilters';
 import { useCardFlight } from '../lib/motion/useCardFlight';
 import { useElementWidth } from '../lib/platform/useElementWidth';
 import { PlayerDetail } from './players/PlayerDetail';
 import '../styles/players.css';
 import '../styles/draft.css';
+import { useT } from '../lib/i18n/useT';
+import { Rich } from '../lib/i18n/Rich';
 
 const MAX_CARD = 190;
 const MIN_CARD = 92;
@@ -34,17 +36,18 @@ function Trophies({ count }: { count: number }) {
 interface RewardProps { reward: DraftRewardView; width: number; data: DataBundle; onOpen: (id: string) => void }
 
 function DraftReward({ reward: r, width, data, onOpen }: RewardProps) {
+  const t = useT();
   return (
     <li className={`draft-reward ${r.era}`}>
       <div className="draft-reward-goal">
         <Trophies count={r.wins} />
-        <p className="draft-wins">{r.winsLabel}</p>
+        <p className="draft-wins">{winsText(r.wins)}</p>
       </div>
       <div className="draft-reward-card" style={{ width }}>
-        <span className="draft-era">{r.eraLabel}</span>
+        <span className="draft-era">{eraLabel(r.era)}</span>
         {r.player
           ? <Card player={r.player} style={data.cardStyles[r.player.cardBg]} width={width} onClick={() => onOpen(r.player!.id)} />
-          : <div className="draft-missing" style={{ width, height: Math.round(width * 1.38) }}>Carta no disponible en los datos</div>}
+          : <div className="draft-missing" style={{ width, height: Math.round(width * 1.38) }}>{t('draft.missing')}</div>}
       </div>
       {/* The game stats (ATA / CON / DEF) under the card, like the home screen. */}
       {r.player && <div className="draft-reward-stats" style={{ width }}><StatsPanel player={r.player} /></div>}
@@ -53,6 +56,7 @@ function DraftReward({ reward: r, width, data, onOpen }: RewardProps) {
 }
 
 function DraftLeagueBox({ view, width, data, onOpen }: { view: DraftLeagueView; width: number; data: DataBundle; onOpen: (id: string) => void }) {
+  const t = useT();
   const { league } = view;
   const titleId = `draft-${league.id}`;
   return (
@@ -63,12 +67,12 @@ function DraftLeagueBox({ view, width, data, onOpen }: { view: DraftLeagueView; 
         )}
         <h2 id={titleId} className="draft-league-name">{league.name}</h2>
         {league.extras.length > 0 && (
-          <ul className="draft-extras" aria-label={`Otros premios de ${league.name}`}>
+          <ul className="draft-extras" aria-label={t('draft.extrasLabel', { name: league.name })}>
             {league.extras.map((x) => <li key={extraText(x)}>{extraText(x)}</li>)}
           </ul>
         )}
       </div>
-      <ol className="draft-rewards" aria-label={`Cartas de ${league.name}`}>
+      <ol className="draft-rewards" aria-label={t('draft.cardsLabel', { name: league.name })}>
         {view.rewards.map((r) => <DraftReward key={r.wins} reward={r} width={width} data={data} onOpen={onOpen} />)}
       </ol>
     </li>
@@ -80,6 +84,7 @@ function DraftLeagueBox({ view, width, data, onOpen }: { view: DraftLeagueView; 
  * three times (the game tags them Future / Present / Past), plus some other rewards. A card opens its full sheet.
  */
 export function DraftPage({ data }: { data: DataBundle }) {
+  const t = useT();
   const leagues = useMemo(() => (data.draft?.leagues ?? []).map((l) => draftLeagueView(l, data.byId)), [data.draft, data.byId]);
   const index = useMemo(() => {
     const cards = leagues.flatMap((v) => v.rewards.flatMap((r) => (r.player ? [r.player] : [])));
@@ -95,15 +100,12 @@ export function DraftPage({ data }: { data: DataBundle }) {
   return (
     <section className="draft-page" aria-labelledby="draft-title">
       <header className="draft-head reveal">
-        <p className="draft-kicker">ZENFUT · Draft Leagues</p>
-        <h1 id="draft-title" className="draft-title">Draft</h1>
-        <p className="draft-sub">
-          Gana una liga del modo Draft Leagues para llevarte sus cartas: la primera al ganarla <b>1 vez</b>, la segunda
-          a las <b>2</b> y la tercera a las <b>3</b>. Pulsa una carta para ver su ficha.
-        </p>
+        <p className="draft-kicker">{t('draft.kicker')}</p>
+        <h1 id="draft-title" className="draft-title">{t('draft.title')}</h1>
+        <p className="draft-sub"><Rich k="draft.sub" /></p>
       </header>
       {leagues.length === 0
-        ? <p className="panel draft-empty">Los datos instalados no traen ligas del modo Draft.</p>
+        ? <p className="panel draft-empty">{t('draft.empty')}</p>
         : (
           <ol ref={listRef} className="draft-leagues" {...flight.bind}>
             {leagues.map((v) => <DraftLeagueBox key={v.league.id} view={v} width={width} data={data} onOpen={open} />)}

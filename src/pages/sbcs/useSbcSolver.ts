@@ -5,6 +5,7 @@ import type { SbcSolveResult } from '../../engine/sbcSolver';
 import type { SolverMessage } from '../../workers/sbcProtocol';
 import SbcWorker from '../../workers/sbc.worker.ts?worker&inline';
 import { currentSolveState, storedSolveResult, type SolveState } from './sbcSolveState';
+import { t } from '../../lib/i18n';
 
 export type { SolveState } from './sbcSolveState';
 
@@ -47,7 +48,7 @@ export function useSbcSolver(data: DataBundle, sbc: Sbc | null, active: boolean)
           w.terminate();
         }
       };
-      w.onerror = (event: ErrorEvent) => fail(event.message || 'El cálculo se detuvo de forma inesperada.');
+      w.onerror = (event: ErrorEvent) => fail(event.message || t('sbc.solution.stopped'));
       // Only the cards that can take part in this SBC are copied to the worker (the solver keeps the tradable ones plus
       // untradable cards of a card type the SBC asks for, like World POTM Nominee).
       w.postMessage({ type: 'solve', players: players.filter(cardFilter(sbc.conditions, squadSize(sbc))), formations, sbc });

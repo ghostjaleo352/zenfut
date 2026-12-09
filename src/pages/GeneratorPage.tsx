@@ -28,6 +28,9 @@ import '../styles/tabs.css';
 import '../styles/fatalGenerator.css';
 import '../styles/packs.css';
 import '../styles/evoTiles.css';
+import { useT } from '../lib/i18n/useT';
+import { Rich } from '../lib/i18n/Rich';
+import { engineLabel } from '../lib/generator/engineText';
 
 interface Props {
   data: DataBundle;
@@ -43,6 +46,7 @@ const TAB_PREFIX = 'gen';
 
 /** Apartado 2: the best Fatal squad per team-average cap (automatic), plus an advanced creator (formation + locks). */
 export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
+  const t = useT();
   const [tab, setTab] = useState<Tab>('best');
   const [form, setForm] = useState<GeneratorFormState>(DEFAULT_FORM);
   const options = useMemo(() => buildFilterOptions(data.lookups), [data.lookups]);
@@ -72,10 +76,10 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
   );
 
   const tabs: readonly PillTab<Tab>[] = [
-    { id: 'best', label: 'Best' },
-    ...FATAL_MODES.map((mode) => ({ id: mode, label: `${FATAL_MODE_INFO[mode].label} · ${data.fatal[mode].plantillas.length}` })),
-    { id: 'advanced', label: 'Creador avanzado' },
-    { id: 'missing', label: `Cartas faltantes · ${missing.ids.length}` },
+    { id: 'best', label: t('generator.tabs.best') },
+    ...FATAL_MODES.map((mode) => ({ id: mode, label: t('generator.tabs.mode', { label: FATAL_MODE_INFO[mode].label, n: data.fatal[mode].plantillas.length }) })),
+    { id: 'advanced', label: t('generator.tabs.advanced') },
+    { id: 'missing', label: t('generator.tabs.missing', { n: missing.ids.length }) },
   ];
 
   // Top-right notice while a new day's squads are recalculated (Best first, then the Fatal ones that start from it).
@@ -93,17 +97,14 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
     results = (
       <div className="gen-empty panel" role="status">
         <BreathLoader />
-        <p>{progress.phase}…</p>
+        <p>{t('generator.phase', { phase: engineLabel(progress.phase) })}</p>
       </div>
     );
   } else {
     results = (
       <div className="gen-empty panel">
-        <h2 className="gen-h2">Crea tu plantilla a medida</h2>
-        <p>
-          Elige la formación (o deja la automática), fija los jugadores que quieras, ajusta los bonuses y el rango de
-          valoración, y pulsa <b>Generar plantilla</b>. Se busca la plantilla con química 33 que más partidos gana.
-        </p>
+        <h2 className="gen-h2">{t('generator.emptyTitle')}</h2>
+        <p><Rich k="generator.emptyText" /></p>
       </div>
     );
   }
@@ -111,12 +112,12 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
   return (
     <section className="gen-page sbc-page">
       <header className="gen-head reveal">
-        <h1 className="page-title">Generador</h1>
-        <p className="gen-sub">La plantilla con más victorias simuladas en Fatal, con química 33 y los bonuses de la semana aplicados.</p>
+        <h1 className="page-title">{t('generator.title')}</h1>
+        <p className="gen-sub">{t('generator.sub')}</p>
         {recalc && <RecalcBadge info={recalc} />}
       </header>
 
-      <PillTabs idPrefix={TAB_PREFIX} ariaLabel="Modo del generador" tabs={tabs} active={tab} onSelect={setTab} />
+      <PillTabs idPrefix={TAB_PREFIX} ariaLabel={t('generator.tabsLabel')} tabs={tabs} active={tab} onSelect={setTab} />
 
       <div key={tab} role="tabpanel" id={pillPanelId(TAB_PREFIX, tab)} aria-labelledby={pillTabId(TAB_PREFIX, tab)} className="gen-panel">
       {tab === 'missing' ? (
