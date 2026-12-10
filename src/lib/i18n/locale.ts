@@ -1,6 +1,6 @@
 import { BRAND } from '../../brand';
 import { readStored, writeStoredText, type StorageLike } from '../storage/browserStorage';
-import { DEFAULT_LOCALE, isLocale, type Locale } from './types';
+import { DEFAULT_LOCALE, INSTALL_LOCALE, isLocale, type Locale } from './types';
 
 /**
  * The language of the app's own interface: a device preference kept in localStorage next to the theme (see
@@ -36,9 +36,9 @@ export function setLocale(locale: Locale, target: LangTarget | null = defaultTar
   for (const listener of [...listeners]) listener();
 }
 
-/** The saved language, or the default one when nothing valid is saved (or the storage is blocked). */
+/** The saved language, or the install language (English) when nothing valid is saved (or the storage is blocked). */
 export function readLocalePreference(storage: Pick<Storage, 'getItem'> | null): Locale {
-  return readStored(storage, LANG_STORAGE_KEY, (raw) => (isLocale(raw) ? raw : DEFAULT_LOCALE), DEFAULT_LOCALE);
+  return readStored(storage, LANG_STORAGE_KEY, (raw) => (isLocale(raw) ? raw : INSTALL_LOCALE), INSTALL_LOCALE);
 }
 
 /** Saves the language. False when it is not a known one or nothing could be saved. */

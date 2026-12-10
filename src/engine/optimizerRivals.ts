@@ -1,7 +1,7 @@
 import type { Formation, Player } from '../data/types';
 import { canPlay, isIcon } from './chemistry';
 import {
-  boostFor, fitnessScore, isTeamBonus, makeRng, myClubScore, rivalCard, simRoles, simStatWeights, squadStrength, toFatalCards, winStats,
+  boostFor, fitnessScore, makeRng, myClubScore, rivalBoosts, rivalCard, simRoles, simStatWeights, squadStrength, toFatalCards, winStats,
   type Bonus, type FatalCard, type FatalMode, type StatBoost, type WinStats,
 } from './fatal';
 import type { GeneratorInput } from './optimizerTypes';
@@ -68,9 +68,7 @@ export function sampleOpponents(
   bonuses: readonly Bonus[] = [], mode: FatalMode = 'myclub', maxIcons = Number.POSITIVE_INFINITY,
   tops: readonly number[] = [OPP_TOP_PER_SLOT],
 ): FatalCard[][] {
-  const elementBonuses = bonuses.filter((b) => !isTeamBonus(b));
-  const teamFloor = bonuses.filter(isTeamBonus).filter((b) => b.att + b.ctl + b.def > 0)
-    .reduce((o, b) => ({ att: o.att + b.att, ctl: o.ctl + b.ctl, def: o.def + b.def }), { att: 0, ctl: 0, def: 0 });
+  const { element: elementBonuses, floor: teamFloor } = rivalBoosts(bonuses);
   const rng = makeRng(seed);
   const allowed = players.filter((p) => p.rating <= maxOvr);
   const playable = new Map<string, Player[]>();

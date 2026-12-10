@@ -88,3 +88,4 @@
 .obj-empty-title { margin: 4px 0 0; font-size: 26px; font-weight: 900; font-style: italic; color: var(--text); }
 .obj-empty-text { margin: 0; max-width: 440px; color: var(--text-2); font-size: 15px; line-height: 1.5; }
 .obj-empty-btn { margin-top: 8px; }
+.obj-required-left { margin: 6px 0 0; color: #ffa23c; font-size: 12.5px; font-weight: 600; }

@@ -122,7 +122,7 @@ export function BestPlantillaView({ result, plantilla, mode, week, data, tags }:
           </>
         )}
       />
-      {mode === 'myclub' && <MyClubGuide squad={squad} cards={view.cards} data={data} opponentMaxOvr={plantilla.cap} />}
+      {mode === 'myclub' && <MyClubGuide squad={squad} cards={view.cards} data={data} opponentMaxOvr={plantilla.cap} bonuses={plantilla.bonuses} maxIcons={maxIcons} />}
       <ChemBreakdown slots={formation.slots} squad={squad} chem={view.chem} lookups={data.lookups} />
     </article>
   );

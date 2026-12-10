@@ -6,7 +6,7 @@ import { t, tn, type TKey, type TPluralKey } from '../i18n';
 /** Task categories with their own title; any other shows its id in capitals. */
 const TITLED = new Set([
   'draft', 'draftEasy', 'draftGoals', 'draftAssists', 'draftCleanSheets', 'pack', 'packAny',
-  'fatalMyClubWins', 'fatalMyClubDuels', 'fatalDraftDuels',
+  'fatalMyClubWins', 'fatalMyClubDuels', 'fatalDraftDuels', 'fatalSimWins', 'fatalSimDuels',
 ]);
 
 /** Title of a task by its category, as the game groups them ("DRAFT · BUILDER", "SOBRES"…), in the interface language. */
@@ -90,6 +90,8 @@ const SENTENCES: Readonly<Record<string, TPluralKey>> = {
   fatalMyClubWins: 'objectives.sentences.myClubWins',
   fatalMyClubDuels: 'objectives.sentences.myClubDuels',
   fatalDraftDuels: 'objectives.sentences.draftDuels',
+  fatalSimWins: 'objectives.sentences.simWins',
+  fatalSimDuels: 'objectives.sentences.simDuels',
 };
 
 /** The sentence that explains a task in the interface language (the game ships empty descriptions). */

@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { StepTrack } from '../../components/StepTrack';
 import type { DataBundle, Player } from '../../data/types';
-import type { FatalCard } from '../../engine/fatal';
+import type { Bonus, FatalCard } from '../../engine/fatal';
 import {
   adviseAnswer, adviseChoice, GUIDE_RIVALS, guideStatus, type Advice, type GuideStatus, type Outcome, type RivalClue,
 } from '../../engine/myClubGuide';
@@ -31,6 +31,10 @@ interface Props {
   cards: readonly FatalCard[];
   data: DataBundle;
   opponentMaxOvr: number;
+  /** The plantilla's week bonuses: the rival cards play with them too. */
+  bonuses: readonly Bonus[];
+  /** Icon limit of the plantilla (each rival squad respects it too). */
+  maxIcons?: number;
 }
 
 /** The advice for a session state (the slow part: ~0.2 s at the start of a match). */
@@ -86,7 +90,7 @@ function History({ plays, info, lastCardId }: {
  * Fatal My Club, duel by duel: who starts, then on my turn the card and stat to play; on the rival's, the stat it
  * chose (and an optional clue) and the card to answer with. The user marks each result; duel 11 if tied after 10.
  */
-export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
+export function MyClubGuide({ squad, cards, data, opponentMaxOvr, bonuses, maxIcons }: Props) {
   const t = useT();
   const [session, dispatch] = useReducer(guideReducer, NEW_SESSION);
   // The advice follows a deferred copy: the step changes at once and shows "Calculando…" while it is computed.
@@ -99,8 +103,8 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
   const refocus = useRef(false);
 
   const rivals = useMemo(
-    () => sampleOpponents(data.players, data.formations, opponentMaxOvr, GUIDE_RIVALS, GUIDE_SEED),
-    [data.players, data.formations, opponentMaxOvr],
+    () => sampleOpponents(data.players, data.formations, opponentMaxOvr, GUIDE_RIVALS, GUIDE_SEED, bonuses, 'myclub', maxIcons),
+    [data.players, data.formations, opponentMaxOvr, bonuses, maxIcons],
   );
   const hintIndex = useMemo(() => buildHintIndex(data.lookups), [data.lookups]);
   const { rivalTools, clueOf } = useMemo(() => {
@@ -120,9 +124,9 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr }: Props) {
     };
     const makeClue = (input: RivalInput): RivalClue => {
       const known = input.known ? data.byId.get(input.known.id) : undefined;
-      if (known) return knownClue(known);
-      if (input.slot) return candidatesClue(candidatesOf(input.slot, input.hints) ?? []);
-      if (input.hints.length) return hintClue(input.hints, data.players, data.byId, opponentMaxOvr);
+      if (known) return knownClue(known, bonuses);
+      if (input.slot) return candidatesClue(candidatesOf(input.slot, input.hints) ?? [], bonuses);
+      if (input.hints.length) return hintClue(input.hints, data.players, data.byId, opponentMaxOvr, bonuses);
       return { fits: () => true, standIns: [] };
     };
     const clueOf = (input: RivalInput) => {

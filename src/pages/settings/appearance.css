@@ -24,6 +24,27 @@
   position: absolute; top: 13px; right: 13px; padding: 1px 7px; border-radius: 999px;
   background: var(--neon); color: var(--on-neon); font-size: 10px; font-weight: 800; letter-spacing: .04em;
 }
+/* "Personalizado": rainbow frame + palette mark so it reads as "make your own", not as one more preset. */
+.theme-tile.custom {
+  --custom-ring: conic-gradient(from 200deg, #ff5f6d, #ffc371, #36d399, #3abff8, #a78bfa, #ff5f6d);
+  border: 2px solid transparent;
+  background: linear-gradient(rgb(var(--well-2-rgb)), rgb(var(--well-2-rgb))) padding-box, var(--custom-ring) border-box;
+}
+.theme-tile.custom:hover { border-color: transparent; }
+.theme-tile.custom.on {
+  border-color: transparent; box-shadow: var(--glow);
+  background: linear-gradient(var(--neon-soft), var(--neon-soft)) padding-box,
+    linear-gradient(rgb(var(--well-2-rgb)), rgb(var(--well-2-rgb))) padding-box, var(--custom-ring) border-box;
+}
+.theme-tile-mark {
+  position: absolute; right: 10px; bottom: 10px; display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--custom-ring); color: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+.theme-tile.custom .theme-tile-text { padding-right: 34px; }
+.theme-tile-mark svg { filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+.theme-tile.custom .theme-tile-name {
+  background: linear-gradient(90deg, #ff8a5b, #ffd166, #36d399, #3abff8, #a78bfa); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
 @media (prefers-reduced-motion: reduce) {
   .theme-tile { transition: none; }
   .theme-tile:hover { transform: none; }

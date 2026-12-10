@@ -65,7 +65,7 @@ export function ResultsPanel({ outcome, data, stale }: Props) {
           <>
             <SummaryPanel option={displayOption} input={input} formation={formation} formationsTried={result.formationsTried} />
             {input.mode === 'myclub' && (
-              <MyClubGuide squad={squad} cards={view.cards} data={data} opponentMaxOvr={input.opponentMaxOvr} />
+              <MyClubGuide squad={squad} cards={view.cards} data={data} opponentMaxOvr={input.opponentMaxOvr} bonuses={input.bonuses} maxIcons={input.maxIcons} />
             )}
           </>
         )}

@@ -60,7 +60,7 @@ export function SbcPage({ data, active }: { data: DataBundle; active: boolean })
 
   const searching = query.trim() !== '';
   const found = useMemo(() => (searching
-    ? newestFirst(filterSections(sections, query).flatMap((s) => sbcItems(s, data.firstSeen)), data.firstSeen)
+    ? newestFirst(filterSections(sections, query).flatMap((s) => sbcItems(s)), data.firstSeen)
     : []), [searching, sections, query, data.firstSeen]);
 
   let body;
@@ -76,7 +76,7 @@ export function SbcPage({ data, active }: { data: DataBundle; active: boolean })
     body = (
       <>
         <BackHeader backLabel={apartado?.title ?? 'SBCs'} title={section.title} onBack={back} />
-        <SbcTileGrid items={sbcItems(section, data.firstSeen)} data={data} isNew={isNew} onOpen={open} empty={t('sbc.browse.groupEmpty')} />
+        <SbcTileGrid items={sbcItems(section)} data={data} isNew={isNew} onOpen={open} empty={t('sbc.browse.groupEmpty')} />
       </>
     );
   } else if (apartado) {

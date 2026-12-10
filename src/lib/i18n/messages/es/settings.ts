@@ -7,7 +7,7 @@ export const settings = {
     language: { title: 'Idioma', kicker: 'LANGUAGE' },
     updates: { title: 'Actualizaciones', kicker: 'DATOS' },
     sync: { title: 'Sincronización', kicker: 'NUBE' },
-    feedback: { title: 'Reseñas', kicker: 'TU OPINIÓN' },
+    feedback: { title: 'Comentarios', kicker: 'TU OPINIÓN' },
     about: { title: 'Acerca de', kicker: 'INFORMACIÓN' },
   },
   language: {
@@ -63,9 +63,9 @@ export const settings = {
     },
   },
   feedback: {
-    copy: '¿Algo no va bien, se te ocurre una mejora o quieres dejar un comentario? Escríbelo aquí: llega directamente al creador de la app y nadie más lo ve.',
-    write: 'Escribir una reseña',
-    frameTitle: 'Escribir una reseña',
+    copy: '¿Algo no va bien, se te ocurre una mejora o quieres dejar un comentario? Déjalo como mensaje (issue) en GitHub: el creador de la app lo lee y te puede responder allí.',
+    write: 'Dejar un mensaje en GitHub',
+    note: 'Se abre en tu navegador. Hace falta una cuenta de GitHub (gratis) y el mensaje es público: no pongas datos personales.',
   },
   updates: {
     copy: 'Las novedades se descargan desde el servidor oficial y se guardan aparte. Puedes volver a los datos instalados cuando quieras.',

@@ -1,6 +1,6 @@
 import type { Formation, Player } from '../../data/types';
 import { canPlay } from '../../engine/chemistry';
-import { rivalCard } from '../../engine/fatal';
+import { rivalCardFor, type Bonus } from '../../engine/fatal';
 import type { RivalClue } from '../../engine/myClubGuide';
 import { matchesHints, STAND_INS, type RivalHint } from './rivalHints';
 
@@ -39,18 +39,23 @@ export function strongest(cards: readonly Player[], count: number): Player[] {
   return [...cards].sort((a, b) => strength(b) - strength(a)).slice(0, count);
 }
 
-/** The clue for a slot + attribute: every candidate (the answer is chosen to be safe against them), the best as stand-ins. */
-export function candidatesClue(candidates: readonly Player[]): RivalClue {
+/**
+ * The clue for a slot + attribute: every candidate (the answer is chosen to be safe against them), the best as stand-ins.
+ * The rival plays the same plantilla: its cards get the week `bonuses` too (without them a German goalkeeper with the
+ * nation bonus beat an answer the guide called safe).
+ */
+export function candidatesClue(candidates: readonly Player[], bonuses: readonly Bonus[] = []): RivalClue {
   const ids = new Set(candidates.map((p) => p.id));
+  const card = rivalCardFor(bonuses);
   return {
-    fits: (card) => ids.has(card.id),
-    standIns: strongest(candidates, STAND_INS).map((p) => rivalCard(p)),
-    candidates: candidates.map((p) => rivalCard(p)),
+    fits: (c) => ids.has(c.id),
+    standIns: strongest(candidates, STAND_INS).map((p) => card(p)),
+    candidates: candidates.map((p) => card(p)),
   };
 }
 
-/** The clue for a card the user knows: it is the one the rival plays. */
-export function knownClue(p: Player): RivalClue {
-  const card = rivalCard(p);
+/** The clue for a card the user knows: it is the one the rival plays (with the week bonuses). */
+export function knownClue(p: Player, bonuses: readonly Bonus[] = []): RivalClue {
+  const card = rivalCardFor(bonuses)(p);
   return { fits: (c) => c.id === p.id, standIns: [card], known: card };
 }

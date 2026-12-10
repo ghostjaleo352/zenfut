@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { rowsToPlayers } from '../../data/store';
 import type { Lookups, ObjectiveGroup, ObjectivesData, RewardInfo } from '../../data/types';
 import {
-  asObjectives, doneCount, groupRewardCard, groupsForTab, isNewGroup, OBJECTIVES_DONE_KEY, parseStoredDone, readStoredDone,
+  asObjectives, doneCount, groupRewardCard, groupsForTab, isGroupComplete, isNewGroup, missingRequired, progressCount, OBJECTIVES_DONE_KEY, parseStoredDone, readStoredDone,
   toggleDone, writeStoredDone, type StorageLike,
 } from './objectives';
 import { objectiveConditionText, taskSentence, taskTitle } from './objectiveText';
@@ -126,5 +126,30 @@ describe('objectives marked as done', () => {
     const allAlexia = { '27_5': alexia.tasks.map((t) => t.id) };
     expect(groupsForTab(groups, 'done', allAlexia, now).map((g) => g.id)).toEqual(['27_5']);
     expect(groupsForTab(groups, 'new', allAlexia, now).map((g) => g.id)).toEqual(['27_6', '27_4', '27_3', '27_2', '27_1']);
+  });
+});
+
+describe('required objectives', () => {
+  const task = (id: number, required: boolean) => ({
+    id, category: 'pack', needed: 1, secondary: 0, required, condition: null, draftConditions: [], packConditions: [], rewards: [],
+  });
+  const group = {
+    id: 'g', name: 'G', color: 'x', categoryName: 'X', needed: 3, updatedAt: null, rewards: [],
+    tasks: [task(1, true), task(2, false), task(3, false), task(4, false)],
+  } as unknown as ObjectiveGroup;
+
+  it('does not complete a group with enough optional tasks but a required one missing', () => {
+    const done = { g: [2, 3, 4] };
+    expect(doneCount(group, done)).toBe(3);
+    expect(missingRequired(group, done)).toBe(1);
+    expect(progressCount(group, done)).toBe(2);
+    expect(isGroupComplete(group, done)).toBe(false);
+  });
+
+  it('completes it once the required task is done too', () => {
+    const done = { g: [1, 2, 4] };
+    expect(missingRequired(group, done)).toBe(0);
+    expect(progressCount(group, done)).toBe(3);
+    expect(isGroupComplete(group, done)).toBe(true);
   });
 });

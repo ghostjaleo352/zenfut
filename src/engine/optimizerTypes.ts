@@ -29,6 +29,8 @@ export interface GeneratorInput {
   locked?: readonly Player[];
   seed?: number;
   iterations?: number;
+  /** False = skip the slow last step (changes of 3, 4 and 5 cards at once); the objective squads use the lighter search. */
+  deepPolish?: boolean;
   /**
    * Known squads (cards in slot order of the named formation, cards taken from this pool) the search starts from, next to its
    * own chemistry-33 seeds: the best of them is a floor the annealing and the polish can only improve on. A start that is not

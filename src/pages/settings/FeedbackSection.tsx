@@ -1,37 +1,19 @@
-import { useState } from 'react';
 import { useT } from '../../lib/i18n/useT';
-import { feedbackEmbedUrl } from '../../lib/feedback/feedbackForm';
-import { IS_WEB } from '../../lib/platform/platform';
-import { useAppVersion } from './AboutSection';
-import { APP_NAME } from './legal';
+import { FEEDBACK_URL } from '../../lib/feedback/feedbackLink';
 
 /**
- * Configuración > Reseñas: a private form for complaints, ideas and comments. The form (and its network request) only loads
- * when the user asks for it; the answers reach the owner of the form and nobody else.
+ * Configuración > Comentarios: complaints, ideas and comments go to a new issue in the app's GitHub repository (public, needs a
+ * GitHub account). The link opens in the system browser (the desktop window only lets this one address out).
  */
 export function FeedbackSection() {
   const t = useT();
-  const [open, setOpen] = useState(false);
-  const version = useAppVersion();
   return (
     <div className="settings-feedback">
-      <p className="settings-hint">
-        {t('settings.feedback.copy')}
-      </p>
-      {open ? (
-        <div className="settings-feedback-frame">
-          <iframe
-            title={t('settings.feedback.frameTitle')}
-            src={feedbackEmbedUrl({ app: APP_NAME, version, platform: IS_WEB ? 'web' : 'desktop' })}
-            referrerPolicy="no-referrer"
-            sandbox="allow-scripts allow-forms allow-same-origin allow-popups"
-          />
-        </div>
-      ) : (
-        <button type="button" className="fpv-open settings-feedback-btn" onClick={() => setOpen(true)}>
-          {t('settings.feedback.write')} <span aria-hidden="true">→</span>
-        </button>
-      )}
+      <p className="settings-hint">{t('settings.feedback.copy')}</p>
+      <a className="fpv-open settings-feedback-btn" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer">
+        {t('settings.feedback.write')} <span aria-hidden="true">→</span>
+      </a>
+      <p className="settings-hint settings-feedback-note">{t('settings.feedback.note')}</p>
     </div>
   );
 }

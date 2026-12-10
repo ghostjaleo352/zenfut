@@ -90,10 +90,11 @@ describe('t()', () => {
 });
 
 describe('language preference', () => {
-  it('reads Spanish when nothing, garbage or a blocked storage is there', () => {
-    expect(readLocalePreference(null)).toBe('es');
-    expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'fr' }))).toBe('es');
-    expect(readLocalePreference({ getItem: () => { throw new Error('blocked'); } })).toBe('es');
+  it('reads English (the install language) when nothing, garbage or a blocked storage is there', () => {
+    expect(readLocalePreference(null)).toBe('en');
+    expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'fr' }))).toBe('en');
+    expect(readLocalePreference({ getItem: () => { throw new Error('blocked'); } })).toBe('en');
+    expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'es' }))).toBe('es');
   });
 
   it('saves a known language under <prefix>.lang and reads it back', () => {

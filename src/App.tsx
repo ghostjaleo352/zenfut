@@ -20,7 +20,8 @@ import { prefersReducedMotion } from './lib/cards/assets';
 import { useLtmRatings } from './lib/cards/ltmRatings';
 import { useEvoChoices } from './lib/evo/evoChoices';
 import { useMissingCards } from './lib/generator/missingCards';
-import { configureFatalSquads } from './pages/generator/fatalSquadsService';
+import { configureFatalSquads, useFatalSquads } from './pages/generator/fatalSquadsService';
+import { configureObjectiveSquads } from './pages/generator/objectiveSquadsService';
 import { bestPendingOf, useBestTracker } from './pages/generator/bestTracker';
 import { SettingsPage } from './pages/SettingsPage';
 import { fatalSquadsArrived, needsReload, resultText, sbcSolutionsArrived, type ScheduleInfo, type UpdateStatus } from './lib/updates/updates';
@@ -70,6 +71,13 @@ export function App() {
     if (!statusKnown) return;
     configureFatalSquads(data ? { data, ltmRatings, evoCards, missingIds, fatalPending, best, bestPending } : null);
   }, [data, ltmRatings, evoCards, missingIds, fatalPending, statusKnown, best, bestPending]);
+  // The objective squads come last: only once Best and the user's Fatal squads are all done.
+  const fatalSquads = useFatalSquads();
+  const objectivesReady = !bestPending && !fatalPending && fatalSquads.squads !== null && !fatalSquads.personalizing;
+  useEffect(() => {
+    if (!statusKnown) return;
+    configureObjectiveSquads(data ? { data, ltmRatings, evoCards, missingIds, ready: objectivesReady } : null);
+  }, [data, ltmRatings, evoCards, missingIds, statusKnown, objectivesReady]);
 
   useEffect(() => {
     let cancelled = false;

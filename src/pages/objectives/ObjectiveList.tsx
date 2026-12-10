@@ -1,6 +1,6 @@
 import { Card } from '../../components/Card';
 import type { DataBundle, ObjectiveGroup } from '../../data/types';
-import { doneCount, groupRewardCard, type ObjectivesDone, type ObjectivesTab } from '../../lib/objectives/objectives';
+import { groupRewardCard, progressCount, type ObjectivesDone, type ObjectivesTab } from '../../lib/objectives/objectives';
 import { useT } from '../../lib/i18n/useT';
 
 const THUMB_WIDTH = 40;
@@ -51,7 +51,7 @@ export function ObjectiveList({ className, data, tab, counts, groups, done, sele
                   <span className="sbc-row-name">{g.name}</span>
                   <span className="sbc-row-sub">{g.categoryName}</span>
                 </span>
-                <span className="sbc-pill" title={t('objectives.doneTitle')}>{doneCount(g, done)}/{g.needed}</span>
+                <span className="sbc-pill" title={t('objectives.doneTitle')}>{progressCount(g, done)}/{g.needed}</span>
               </button>
             </li>
           );

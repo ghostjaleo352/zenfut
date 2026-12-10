@@ -179,6 +179,23 @@ export function rivalCard(
   return { id: p.id, att, ctl, def, total, finalSum, roles, worth: cardWorth(att, ctl, def, total) };
 }
 
+/**
+ * The week bonuses as a rival card gets them (it plays the same plantilla): its matching per-card boost, plus the positive
+ * squad boosts, assumed met like the user's optimised squad.
+ */
+export function rivalBoosts(bonuses: readonly Bonus[]): { element: Bonus[]; floor: StatBoost } {
+  const element = bonuses.filter((b) => !isTeamBonus(b));
+  const floor = bonuses.filter(isTeamBonus).filter((b) => b.att + b.ctl + b.def > 0)
+    .reduce((o, b) => ({ att: o.att + b.att, ctl: o.ctl + b.ctl, def: o.def + b.def }), { att: 0, ctl: 0, def: 0 });
+  return { element, floor };
+}
+
+/** rivalCard with the week bonuses of the plantilla applied (what a rival card really plays with). */
+export function rivalCardFor(bonuses: readonly Bonus[]): (p: Player, roles?: readonly DuelType[]) => FatalCard {
+  const { element, floor } = rivalBoosts(bonuses);
+  return (p, roles = DUEL_TYPES) => rivalCard(p, roles, element, floor);
+}
+
 /** +1 when a wins, -1 when b wins, 0 draw (tiebreak on TOTAL). */
 export function duel(a: FatalCard, aType: DuelType, b: FatalCard, bType: DuelType): number {
   const va = a[aType];

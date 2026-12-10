@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { Card } from '../../components/Card';
 import type { DataBundle, ObjectiveGroup } from '../../data/types';
 import { prefersReducedMotion } from '../../lib/cards/assets';
-import { doneCount, extraRewards, groupRewardCard, type ObjectivesDone } from '../../lib/objectives/objectives';
+import { extraRewards, groupRewardCard, missingRequired, progressCount, type ObjectivesDone } from '../../lib/objectives/objectives';
 import { usePlayerSheet } from '../players/usePlayerSheet';
 import { RewardList } from '../sbcs/RewardList';
 import { TaskPanel } from './TaskPanel';
@@ -24,7 +24,8 @@ export function ObjectiveDetail({ group, data, done, onToggle }: Props) {
   const ref = useRef<HTMLElement>(null);
   const sheet = usePlayerSheet(data);
   const card = groupRewardCard(group, data.byId);
-  const count = doneCount(group, done);
+  const count = progressCount(group, done);
+  const requiredLeft = missingRequired(group, done);
   const marked = done[group.id] ?? [];
 
   useLayoutEffect(() => {
@@ -48,6 +49,7 @@ export function ObjectiveDetail({ group, data, done, onToggle }: Props) {
             <span className="obj-bar" aria-hidden="true"><span style={{ width: `${Math.min(100, (count / group.needed) * 100)}%` }} /></span>
             <b>{t('objectives.progress', { count, needed: group.needed })}</b>
           </div>
+          {requiredLeft > 0 && <p className="obj-required-left">{t.n('objectives.requiredLeft', requiredLeft)}</p>}
         </div>
       </header>
       <div className="sbc-body">

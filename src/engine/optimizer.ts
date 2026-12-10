@@ -156,7 +156,7 @@ export function generate(
     if (!winner || score > winner.score) winner = { ctx: chosen.ctx, squad, option, score };
   }
   // Changes of 3, 4 and 5 cards at once, only on the winning squad (slow: one re-optimization per slot set).
-  if (winner && !locked.length) {
+  if (winner && !locked.length && input.deepPolish !== false) {
     onProgress?.(`Probando cambios de 3, 4 y 5 cartas contra ${FINAL_OPPONENTS} rivales`, 0.97);
     const squad = finalPolish(finalPolishCtx(winner.ctx, finalOpp, pool, true), winner.squad);
     if (squad.some((p, i) => p.id !== winner!.squad[i].id) && iconExcess(winner.ctx, squad) === 0) {

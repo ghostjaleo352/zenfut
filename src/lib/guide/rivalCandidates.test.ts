@@ -70,3 +70,22 @@ describe('rival candidates', () => {
     expect(advice.cover?.lostTo).toEqual([]);
   });
 });
+
+describe('rival cards with the week bonuses', () => {
+  // The rival plays the same plantilla: a German goalkeeper with a +2 DEF nation bonus defends with 85 + 2 (chemistry) + 2.
+  const keeper = { ...player('Baumann', 84, 'GK', [], 21), att: 33, ctl: 30, def: 85 } as Player;
+  const nationBonus = { kind: 'nation' as const, id: 21, att: 0, ctl: 1, def: 2 };
+
+  it('adds the bonus to the candidates and to a known card', () => {
+    expect(candidatesClue([keeper]).candidates?.[0].def).toBe(87);
+    expect(candidatesClue([keeper], [nationBonus]).candidates?.[0].def).toBe(89);
+    expect(knownClue(keeper, [nationBonus]).known?.def).toBe(89);
+  });
+
+  it('never calls an attack of 88 safe against that keeper', () => {
+    const striker = { ...rivalCard({ ...player('Bulter', 74, 'ST', [], 21) }), id: 'Bulter', att: 88 };
+    const clue = candidatesClue([keeper], [nationBonus]);
+    const advice = adviseAnswer({ me: [striker], rivals: [[rivalCard(keeper)]], meStarts: false }, [], 'def', clue);
+    expect(advice?.cover?.lostTo ?? []).not.toEqual([]);
+  });
+});

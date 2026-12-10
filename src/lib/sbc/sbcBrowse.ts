@@ -36,10 +36,9 @@ export function newestFirst<T extends { id: number; seenKey: string }>(items: re
   return [...items].sort((a, b) => at(b) - at(a) || b.id - a.id);
 }
 
-/** The SBCs of a group as tiles, newest first. */
-export function sbcItems(section: SbcSection, firstSeen: Readonly<Record<string, string>>): BrowseItem[] {
-  const items = section.sbcs.map((sbc) => ({ key: `s${sbc.id}`, id: sbc.id, seenKey: sbcSeenKey(sbc.id), section, sbc }));
-  return newestFirst(items, firstSeen);
+/** The SBCs of a group as tiles, in the game's order (the data's order: first SBC of the group first). */
+export function sbcItems(section: SbcSection): BrowseItem[] {
+  return section.sbcs.map((sbc) => ({ key: `s${sbc.id}`, id: sbc.id, seenKey: sbcSeenKey(sbc.id), section, sbc }));
 }
 
 /** The reward that best shows a tile: a card reward first (a player), else the first one. */
@@ -55,7 +54,7 @@ export function leadReward(item: BrowseItem): SbcReward | null {
  */
 export function previewRewards(items: readonly BrowseItem[], n = 3, firstSeen: Readonly<Record<string, string>> = {}): SbcReward[] {
   const leads = items.map(leadReward).filter((r): r is SbcReward => r !== null);
-  const newestSbcs = items.flatMap((it) => (it.sbc ? [] : sbcItems(it.section, firstSeen)));
+  const newestSbcs = items.flatMap((it) => (it.sbc ? [] : newestFirst(sbcItems(it.section), firstSeen)));
   const more = newestSbcs.map(leadReward).filter((r): r is SbcReward => r !== null);
   return [...new Set([...leads, ...more])].slice(0, n);
 }

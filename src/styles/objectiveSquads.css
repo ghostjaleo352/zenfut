@@ -1,0 +1,12 @@
+/* Generador > Objetivos: SBC-style tiles (sbcBrowse.css) with the objective as the title. */
+.obj-sq-tile .sbcb-tile-head { align-items: flex-start; }
+.obj-sq-mode {
+  flex: none; margin-top: 2px; padding: 1px 7px; border-radius: 999px; background: var(--neon); color: var(--on-neon);
+  font-size: 10px; font-weight: 800; letter-spacing: .04em;
+}
+.obj-sq-title { font-size: 14px; line-height: 1.3; white-space: normal; }
+.obj-sq-cap { color: var(--neon-text); font-weight: 700; }
+.obj-sq-wait { display: inline-flex; align-items: center; gap: 8px; }
+.obj-sq-tile.none { opacity: .6; }
+.obj-sq-goal { margin: 0 0 12px; padding: 10px 14px; font-size: 14px; }
+.obj-sq-goal b { color: var(--neon-text); margin-right: 4px; }

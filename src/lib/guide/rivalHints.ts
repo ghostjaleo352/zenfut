@@ -1,9 +1,10 @@
 import type { Lookups, Player } from '../../data/types';
 import { HERO_CLUBS, ICON_LEAGUE, isHero, isIcon } from '../../engine/chemistry';
-import { rivalCard } from '../../engine/fatal';
+import { rivalCardFor, type Bonus } from '../../engine/fatal';
 import type { RivalClue } from '../../engine/myClubGuide';
 import { clubUrl, leagueUrl, nationUrl } from '../cards/assets';
 import { normalizeText } from '../cards/playerFilters';
+import { FEATURED_CLUB_IDS, FEATURED_LEAGUE_IDS, FEATURED_NATION_IDS } from '../cards/playerFilterOrder';
 import { t } from '../../lib/i18n';
 
 /**
@@ -42,14 +43,32 @@ export function buildHintIndex(lookups: Lookups): HintEntry[] {
   ];
 }
 
-/** Clues (of one `kind`, when given) whose name contains the query (names that start with it first, then the ones with more cards). */
+const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
+
+/**
+ * Same order as the Jugadores filters (lib/cards/playerFilterOrder.ts): the icon / hero symbols, then the featured
+ * nations / clubs (alphabetical) and leagues (Premier League, LaLiga, Serie A, Ligue 1, Bundesliga), then the rest A-Z.
+ */
+function featuredRank(hint: RivalHint): number {
+  switch (hint.kind) {
+    case 'icon': case 'hero': return -1;
+    case 'nation': return FEATURED_NATION_IDS.includes(hint.id) ? 0 : 100;
+    case 'club': return FEATURED_CLUB_IDS.includes(hint.id) ? 0 : 100;
+    case 'league': {
+      const i = FEATURED_LEAGUE_IDS.indexOf(hint.id);
+      return i >= 0 ? i : 100;
+    }
+  }
+}
+
+/** Clues (of one `kind`, when given) whose name contains the query: names that start with it first, then the Jugadores order. */
 export function searchHints(index: readonly HintEntry[], query: string, limit = HINT_RESULTS, kind?: HintKind): RivalHint[] {
   const q = normalizeText(query);
-  // Without a kind a short query matches too much; inside one kind an empty query lists its biggest entries.
+  // Without a kind a short query matches too much; inside one kind an empty query lists it in the Jugadores order.
   if (q.length < (kind ? 0 : MIN_QUERY)) return [];
   const starts = (e: HintEntry) => (e.search.startsWith(q) || e.search.includes(` ${q}`) ? 0 : 1);
   return index.filter((e) => (!kind || e.hint.kind === kind) && e.search.includes(q))
-    .sort((a, b) => starts(a) - starts(b) || b.cards - a.cards)
+    .sort((a, b) => starts(a) - starts(b) || featuredRank(a.hint) - featuredRank(b.hint) || collator.compare(a.hint.label, b.hint.label))
     .slice(0, limit).map((e) => e.hint);
 }
 
@@ -79,9 +98,12 @@ export function matchesHint(p: Player, hint: RivalHint): boolean {
 export const matchesHints = (p: Player, hints: readonly RivalHint[]): boolean => hints.every((h) => matchesHint(p, h));
 
 /** The clue for the guide: which rival cards it fits (all the hints at once), and the best matching cards under the cap. */
-export function hintClue(hints: readonly RivalHint[], players: readonly Player[], byId: ReadonlyMap<string, Player>, maxOvr: number): RivalClue {
+export function hintClue(
+  hints: readonly RivalHint[], players: readonly Player[], byId: ReadonlyMap<string, Player>, maxOvr: number, bonuses: readonly Bonus[] = [],
+): RivalClue {
+  const card = rivalCardFor(bonuses);
   const standIns = players.filter((p) => p.rating <= maxOvr && matchesHints(p, hints))
-    .sort((a, b) => b.rating - a.rating).slice(0, STAND_INS).map((p) => rivalCard(p));
+    .sort((a, b) => b.rating - a.rating).slice(0, STAND_INS).map((p) => card(p));
   return {
     fits: (card) => {
       const p = byId.get(card.id);

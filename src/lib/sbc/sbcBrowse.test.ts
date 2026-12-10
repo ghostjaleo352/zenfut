@@ -32,7 +32,7 @@ describe('SBC browser helpers', () => {
   it('newest first: by first-seen date, then by id', () => {
     const items = apartadoItems(apartado([group(1, []), group(2, []), group(3, [])]));
     expect(newestFirst(items, { 'sbcg:1': iso(1) }).map((i) => i.id)).toEqual([1, 3, 2]);
-    expect(sbcItems(group(1, [sbc(5), sbc(9), sbc(7)]), {}).map((i) => i.id)).toEqual([9, 7, 5]);
+    expect(sbcItems(group(1, [sbc(5), sbc(9), sbc(7)])).map((i) => i.id)).toEqual([5, 9, 7]);
   });
 
   it('the picture of a tile is its card reward, else its first reward; the apartado shows the 3 newest', () => {

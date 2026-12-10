@@ -64,9 +64,9 @@ export const settings: Messages['settings'] = {
     },
   },
   feedback: {
-    copy: 'Something not working, an idea for an improvement or a comment? Write it here: it goes straight to the app’s creator and nobody else sees it.',
-    write: 'Write a review',
-    frameTitle: 'Write a review',
+    copy: 'Something not working, an idea for an improvement or a comment? Leave it as a message (issue) on GitHub: the app’s creator reads it and can answer you there.',
+    write: 'Leave a message on GitHub',
+    note: 'It opens in your browser. You need a (free) GitHub account and the message is public: do not include personal data.',
   },
   updates: {
     copy: 'New data is downloaded from the official server and kept separately. You can go back to the installed data whenever you want.',

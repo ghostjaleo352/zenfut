@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, Notification, protocol, net, session, safeStorage, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, Notification, protocol, net, session, safeStorage, dialog, shell } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
@@ -90,6 +90,10 @@ function resolveResource(requestUrl) {
   }
 }
 
+/** Same address as src/lib/feedback/feedbackLink.ts (Configuración > Comentarios). */
+const FEEDBACK_URL = 'https://github.com/ghostjaleo352/zenfut/issues/new';
+const isFeedbackUrl = (url) => url === FEEDBACK_URL || (typeof url === 'string' && url.startsWith(FEEDBACK_URL + '?'));
+
 async function serveResource(request) {
   const file = resolveResource(request.url);
   if (!file) return new Response('Bad request', { status: 400 });
@@ -177,7 +181,11 @@ function createWindow() {
   win.on('maximize', () => win.webContents.send('win:maximized', true));
   win.on('unmaximize', () => win.webContents.send('win:maximized', false));
   attachZoom(win.webContents);
-  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  // The only page that may leave the app: the feedback form (a new GitHub issue), opened in the system browser.
+  win.webContents.setWindowOpenHandler(({ url }) => {
+    if (isFeedbackUrl(url)) void shell.openExternal(url).catch(() => undefined);
+    return { action: 'deny' };
+  });
   win.webContents.on('will-navigate', (e) => {
     if (!isAppUrl(e.url)) e.preventDefault();
   });

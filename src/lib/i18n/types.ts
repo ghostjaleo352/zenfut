@@ -2,6 +2,8 @@
 export const LOCALES = ['es', 'en'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'es';
+/** The language of a fresh install (nothing saved yet): English. The user can switch in Configuración > Idioma. */
+export const INSTALL_LOCALE: Locale = 'en';
 
 export const isLocale = (value: unknown): value is Locale => typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 

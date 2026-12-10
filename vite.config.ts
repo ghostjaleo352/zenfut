@@ -19,7 +19,6 @@ function cspForBuild(): Plugin {
     "font-src 'self' data:",
     "worker-src 'self' blob:",
   // Configuración > Reseñas embeds the private feedback form (src/lib/feedback/feedbackForm.ts); nothing else may be framed.
-  "frame-src https://tally.so",
     "base-uri 'none'",
     "form-action 'none'",
     "object-src 'none'",

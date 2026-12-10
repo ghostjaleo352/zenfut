@@ -63,8 +63,21 @@ export function doneCount(group: ObjectiveGroup, done: ObjectivesDone): number {
   return group.tasks.filter((t) => marked.includes(t.id)).length;
 }
 
-/** A group is complete when at least `needed` of its tasks are done. */
-export const isGroupComplete = (group: ObjectiveGroup, done: ObjectivesDone): boolean => doneCount(group, done) >= group.needed;
+/** Required tasks of the group not marked as done yet (the game asks for them whatever else is done). */
+export function missingRequired(group: ObjectiveGroup, done: ObjectivesDone): number {
+  const marked = done[group.id] ?? [];
+  return group.tasks.filter((t) => t.required && !marked.includes(t.id)).length;
+}
+
+/**
+ * Progress toward the group: tasks done, but the places of the required tasks still missing stay empty (14 optional tasks
+ * done of a group that needs 14 with 3 required = 11/14).
+ */
+export const progressCount = (group: ObjectiveGroup, done: ObjectivesDone): number =>
+  Math.max(0, Math.min(doneCount(group, done), group.needed - missingRequired(group, done)));
+
+/** A group is complete when `needed` of its tasks are done, every required one among them. */
+export const isGroupComplete = (group: ObjectiveGroup, done: ObjectivesDone): boolean => progressCount(group, done) >= group.needed;
 
 export function isNewGroup(group: ObjectiveGroup, now: Date): boolean {
   const at = group.updatedAt ? Date.parse(group.updatedAt) : Number.NaN;

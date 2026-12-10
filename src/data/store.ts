@@ -79,7 +79,10 @@ export async function loadData(): Promise<DataBundle> {
   const list = rowsToPlayers(players.cols, players.rows);
   return {
     players: list, byId: new Map(list.map((p) => [p.id, p])), lookups, cardStyles, formations, sbcs, rewards, evos, ltm,
-    fatal, fatalSquads, fatalBest, firstSeen: { ...parseFirstSeen(sbcSeen), ...parseFirstSeen(firstSeen) }, objectives: asObjectives(objectives),
+    fatal, fatalSquads, fatalBest,
+    // The SBC release dates (sbc_seen.json) beat the update's own stamp: an update stamps every SBC it adds with the day it ran
+    // on this PC, which made weeks-old SBCs look new after a fresh install.
+    firstSeen: { ...parseFirstSeen(firstSeen), ...parseFirstSeen(sbcSeen) }, objectives: asObjectives(objectives),
     draft: asDraft(draft), releaseDates: parseReleaseDates(releaseDates), sbcSolutions,
   };
 }

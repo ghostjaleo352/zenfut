@@ -111,3 +111,18 @@ describe('several rival clues at once (all must match)', () => {
     expect(searchHints(idx, '', 5)).toEqual([]);
   });
 });
+
+describe('hint order (same as the Jugadores filters)', () => {
+  const index = buildHintIndex(lookups);
+  it('lists the featured leagues first, in the user\'s order, then the rest A-Z', () => {
+    const leagues = searchHints(index, '', 60, 'league').map((h) => h.id);
+    expect(leagues.slice(0, 5)).toEqual([13, 53, 31, 16, 19]);
+    const rest = searchHints(index, '', 60, 'league').slice(5).map((h) => h.label);
+    expect(rest).toEqual([...rest].sort(new Intl.Collator('es', { sensitivity: 'base', numeric: true }).compare));
+  });
+
+  it('lists the featured nations first', () => {
+    const nations = searchHints(index, '', 8, 'nation').map((h) => h.id).sort((a, b) => a - b);
+    expect(nations).toEqual([14, 18, 21, 27, 38, 45, 52, 54]);
+  });
+});

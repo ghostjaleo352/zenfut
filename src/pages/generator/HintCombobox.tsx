@@ -4,7 +4,8 @@ import { hintImgSrc, searchHints, type HintEntry, type HintKind, type RivalHint 
 import { useT } from '../../lib/i18n/useT';
 
 /** Entries listed for one field: enough to scroll through, never the whole table. */
-const OPTIONS_SHOWN = 8;
+/** The dropdown scrolls: an empty query lists a whole kind in the Jugadores order (featured first, then A-Z). */
+const OPTIONS_SHOWN = 60;
 
 interface Props {
   index: readonly HintEntry[];

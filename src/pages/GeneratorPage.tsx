@@ -10,6 +10,7 @@ import { useMissingCards } from '../lib/generator/missingCards';
 import { ratedLtmCards, type LtmRatings } from '../lib/cards/ltmRatings';
 import { PillTabs, pillPanelId, pillTabId, type PillTab } from '../components/PillTabs';
 import { BestGenerator } from './generator/BestGenerator';
+import { ObjectivesGenerator } from './generator/ObjectivesGenerator';
 import { FatalGenerator } from './generator/FatalGenerator';
 import { FATAL_MODE_INFO } from './generator/fatalText';
 import { GeneratorForm } from './generator/GeneratorForm';
@@ -40,7 +41,7 @@ interface Props {
   evoCards: readonly Player[];
 }
 
-type Tab = FatalMode | 'best' | 'advanced' | 'missing';
+type Tab = FatalMode | 'best' | 'objectives' | 'advanced' | 'missing';
 
 const TAB_PREFIX = 'gen';
 
@@ -78,6 +79,7 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
   const tabs: readonly PillTab<Tab>[] = [
     { id: 'best', label: t('generator.tabs.best') },
     ...FATAL_MODES.map((mode) => ({ id: mode, label: t('generator.tabs.mode', { label: FATAL_MODE_INFO[mode].label, n: data.fatal[mode].plantillas.length }) })),
+    { id: 'objectives', label: t('generator.tabs.objectives') },
     { id: 'advanced', label: t('generator.tabs.advanced') },
     { id: 'missing', label: t('generator.tabs.missing', { n: missing.ids.length }) },
   ];
@@ -124,6 +126,8 @@ export function GeneratorPage({ data, ltmRatings, evoCards }: Props) {
         <MissingCardsTab data={data} />
       ) : tab === 'best' ? (
         <BestGenerator data={data} />
+      ) : tab === 'objectives' ? (
+        <ObjectivesGenerator data={data} evoCards={evoCards} />
       ) : tab !== 'advanced' ? (
         <FatalGenerator key={tab} mode={tab} data={data} ltmRatings={ltmRatings} evoCards={evoCards} />
       ) : (
