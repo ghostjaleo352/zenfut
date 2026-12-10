@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { DuelType, FatalCard } from './fatal';
-import { compareCover, coverOf, plausibleCount, rankCandidates } from './myClubSafe';
+import { attackCover, compareCover, coverOf, plausibleCount, rankCandidates } from './myClubSafe';
 import {
   adviseAnswer, adviseChoice, guideStatus, MISMATCH_WEIGHT, MYCLUB_CLINCH, replay, UNLIKELY_WEIGHT,
   type GuideSetup, type Outcome, type PlayLog, type RivalClue,
@@ -212,5 +212,42 @@ describe('My Club guide: safe answer rule', () => {
     expect(mid).toEqual({ total: 3, wins: 2, draws: 0, lostTo: ['a'], worst: -1 });
     expect(compareCover(hi, mid)).toBeGreaterThan(0);
     expect(compareCover(mid, low)).toBeGreaterThan(0); // same worst case (loss), mid beats more
+  });
+});
+
+describe('My Club guide: a duel lost whatever I play', () => {
+  // The rival attacks with 95: nothing of mine defends that much, so the weakest card goes and the good ones stay.
+  const star = fc('Ngumoha', 92, 60, 46);
+  const filler = fc('Hendricks', 41, 40, 42);
+  const me = [star, filler, ...Array.from({ length: 9 }, (_, i) => fc(`m${i}`, 70, 70, 70))];
+  const marino = fc('Marino', 95, 60, 50);
+  const setup: GuideSetup = { me, rivals: [squad('r', 70), squad('s', 72)], meStarts: false };
+
+  it('throws the weakest card against a known card nobody can stop', () => {
+    const known: RivalClue = { fits: (c) => c.id === 'Marino', standIns: [marino], known: marino };
+    expect(adviseAnswer(setup, [], 'att', known)!.cardId).toBe('Hendricks');
+  });
+
+  it('does the same when every possible card beats each of mine', () => {
+    const others = [marino, fc('Other', 96, 50, 50)];
+    const clue: RivalClue = { fits: (c) => c.id === 'Marino' || c.id === 'Other', standIns: others, candidates: others };
+    expect(adviseAnswer(setup, [], 'att', clue)!.cardId).toBe('Hendricks');
+  });
+
+  it('still answers with a card that stops it when there is one', () => {
+    const weakAttack = fc('Weak', 60, 40, 40);
+    const known: RivalClue = { fits: (c) => c.id === 'Weak', standIns: [weakAttack], known: weakAttack };
+    expect(adviseAnswer(setup, [], 'att', known)!.cardId).not.toBe('Hendricks');
+  });
+});
+
+describe('My Club guide: my turn, who can beat my card', () => {
+  it('lists the rival cards whose counter stat beats mine, strongest first', () => {
+    const mine = fc('Henderson', 60, 70, 86);
+    const rivals = [fc('Jackson', 81, 50, 50), fc('McBurnie', 80, 50, 50), fc('Low', 70, 50, 50), fc('Big', 90, 50, 50)];
+    // DEF 86: the rival answers with ATA; only Big (90) beats it.
+    const cover = attackCover(mine, 'def', rivals);
+    expect(cover).toMatchObject({ total: 4, wins: 3, draws: 0, lostTo: ['Big'], worst: -1 });
+    expect(attackCover(mine, 'att', rivals).lostTo).toEqual([]); // ATA 60 against their DEF 50: no card beats it
   });
 });

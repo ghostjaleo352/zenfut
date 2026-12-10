@@ -1,7 +1,8 @@
 import { useDeferredValue, useEffect, useId, useMemo, useReducer, useRef, useState } from 'react';
 import { StepTrack } from '../../components/StepTrack';
 import type { DataBundle, Player } from '../../data/types';
-import type { Bonus, FatalCard } from '../../engine/fatal';
+import { rivalCardFor, type Bonus, type FatalCard } from '../../engine/fatal';
+import { attackCover } from '../../engine/myClubSafe';
 import {
   adviseAnswer, adviseChoice, GUIDE_RIVALS, guideStatus, type Advice, type GuideStatus, type Outcome, type RivalClue,
 } from '../../engine/myClubGuide';
@@ -146,7 +147,12 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr, bonuses, maxIc
       hintIndex, slots: slotOptions(data.formations), knownIndex: buildLockIndex(allowed), candidatesOf, labelOf,
     };
     return { rivalTools, clueOf };
-  }, [data.players, data.byId, data.formations, hintIndex, opponentMaxOvr]);
+  }, [data.players, data.byId, data.formations, hintIndex, opponentMaxOvr, bonuses]);
+  // My turn: every card the rival could answer with (under the cap, with the week bonuses), for "pierdes contra …".
+  const rivalPool = useMemo(() => {
+    const card = rivalCardFor(bonuses);
+    return data.players.filter((p) => p.rating <= opponentMaxOvr).map((p) => card(p));
+  }, [data.players, opponentMaxOvr, bonuses]);
   const info = useMemo(() => {
     const names = new Map(squad.map((p) => [p.id, p.name]));
     const byId = new Map(cards.map((c) => [c.id, { name: names.get(c.id) ?? c.id, card: c }]));
@@ -160,7 +166,12 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr, bonuses, maxIc
   const logs = useMemo(() => toPlayLogs(session.plays, clueOf), [session.plays, clueOf]);
   const status = useMemo(() => (setup ? guideStatus(setup, logs) : null), [setup, logs]);
   const deferredAdvice = useMemo(() => adviceFor(deferred, cards, rivals, clueOf), [deferred, cards, rivals, clueOf]);
-  const advice = pending ? null : deferredAdvice;
+  const advice = useMemo(() => {
+    if (pending || !deferredAdvice) return null;
+    if (deferredAdvice.cover || status?.phase !== 'choose') return deferredAdvice;
+    const mine = cards.find((c) => c.id === deferredAdvice.cardId);
+    return mine ? { ...deferredAdvice, cover: attackCover(mine, deferredAdvice.type, rivalPool) } : deferredAdvice;
+  }, [pending, deferredAdvice, status?.phase, cards, rivalPool]);
 
   // A button that disappears (the step changed) takes the focus with it: give it to the new step instead.
   const act = (action: GuideAction) => {

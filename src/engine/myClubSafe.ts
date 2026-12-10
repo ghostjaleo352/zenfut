@@ -56,6 +56,27 @@ export function coverOf(card: FatalCard, type: DuelType, ranked: readonly FatalC
   return { total: ranked.length, wins, draws, lostTo, worst };
 }
 
+/**
+ * My turn: how my card and stat fare against every card the rival could answer with (it answers with the counter stat).
+ * Same shape as the answer cover, so the guide shows it the same way: "pierdes contra …", strongest first.
+ */
+export function attackCover(card: FatalCard, type: DuelType, rivals: readonly FatalCard[]): AnswerCover {
+  const counter = COUNTER[type];
+  const ranked = rankCandidates(rivals, counter);
+  const lostTo: string[] = [];
+  let wins = 0;
+  let draws = 0;
+  let worst = 1;
+  for (const k of ranked) {
+    const r = duel(card, type, k, counter);
+    if (r > 0) wins += 1;
+    else if (r === 0) draws += 1;
+    else lostTo.push(k.id);
+    worst = Math.min(worst, r);
+  }
+  return { total: ranked.length, wins, draws, lostTo, worst };
+}
+
 /** > 0 when `a` is the safer answer, < 0 when `b` is, 0 when they tie. */
 export function compareCover(a: AnswerCover, b: AnswerCover): number {
   if (a.worst !== b.worst) return a.worst - b.worst;

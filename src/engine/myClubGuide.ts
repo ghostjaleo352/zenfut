@@ -247,5 +247,15 @@ export function adviseAnswer(setup: GuideSetup, plays: readonly PlayLog[], type:
     });
     return { card, type: counter, ...t, ...(ranked ? { cover: coverOf(card, type, ranked) } : {}) };
   });
+  // A duel lost whatever I play (the rival card is known, or every possible card beats each of mine): throw the weakest
+  // card and keep the good ones for later (user, 11-12-2026: Marino known, the guide spent Ngumoha instead of Hendricks).
+  const loses = (card: FatalCard) => {
+    const rivals = clue?.known ? [clue.known] : clue?.candidates ?? [];
+    return rivals.length > 0 && rivals.every((r) => duel(card, counter, r, type) < 0);
+  };
+  if (hand.length && hand.every(loses)) {
+    const weakest = lowestWorth(hand);
+    return best(options.filter((o) => o.card === weakest));
+  }
   return best(options);
 }
