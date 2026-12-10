@@ -1,27 +1,37 @@
-// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SCROLLING_CLASS, SETTLE_MS, initScrollGuard } from './scrollGuard';
+import { SCROLLING_CLASS, SETTLE_MS, initScrollGuard, type ScrollDoc } from './scrollGuard';
+
+/** A stand-in document: one scroll listener and the root's class list (no DOM library needed). */
+function fakeDoc() {
+  const classes = new Set<string>();
+  let listener: (() => void) | null = null;
+  const doc = {
+    documentElement: { classList: { add: (c: string) => { classes.add(c); }, remove: (c: string) => { classes.delete(c); } } },
+    addEventListener: (_type: string, fn: () => void) => { listener = fn; },
+    removeEventListener: () => { listener = null; },
+  } as unknown as ScrollDoc;
+  return { doc, scroll: () => listener?.(), marked: () => classes.has(SCROLLING_CLASS) };
+}
 
 describe('initScrollGuard', () => {
   afterEach(() => { vi.useRealTimers(); });
 
   it('marks the page while it scrolls and clears the mark once the scrolling settles', () => {
     vi.useFakeTimers();
-    const stop = initScrollGuard(document);
-    const box = document.createElement('div');
-    document.body.appendChild(box);
+    const { doc, scroll, marked } = fakeDoc();
+    const stop = initScrollGuard(doc);
 
-    box.dispatchEvent(new Event('scroll'));
-    expect(document.documentElement.classList.contains(SCROLLING_CLASS)).toBe(true);
+    scroll();
+    expect(marked()).toBe(true);
     vi.advanceTimersByTime(SETTLE_MS - 10);
-    box.dispatchEvent(new Event('scroll'));
+    scroll();
     vi.advanceTimersByTime(SETTLE_MS - 10);
-    expect(document.documentElement.classList.contains(SCROLLING_CLASS)).toBe(true);
+    expect(marked()).toBe(true);
     vi.advanceTimersByTime(20);
-    expect(document.documentElement.classList.contains(SCROLLING_CLASS)).toBe(false);
+    expect(marked()).toBe(false);
 
     stop();
-    box.dispatchEvent(new Event('scroll'));
-    expect(document.documentElement.classList.contains(SCROLLING_CLASS)).toBe(false);
+    scroll();
+    expect(marked()).toBe(false);
   });
 });
