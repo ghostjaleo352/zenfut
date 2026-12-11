@@ -76,6 +76,9 @@
 }
 .cup-detail-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
 .cup-detail-card { display: grid; place-items: center; }
+/* A card design without a player (one card of several) at the size of a player card, here and in the tiles. */
+.cup-detail-card > img { width: 190px; height: auto; max-width: none; }
+.cup-tile .sbcb-tile-art > img { width: 124px; height: auto; max-width: none; }
 .cup-detail-body .sbc-card { margin: 0; }
 @media (max-width: 900px) { .cup-detail-body { grid-template-columns: minmax(0, 1fr); } }
 
