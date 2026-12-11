@@ -1,8 +1,9 @@
 import type { SyntheticEvent } from 'react';
 import type { DataBundle, DraftCup, Player } from '../../data/types';
 import { draftCupBadgeUrl, hideOnError } from '../../lib/cards/assets';
-import { cupLeadReward } from '../../lib/draft/draftCups';
+import { cupLeadReward, isCardPool, poolCards, shownReward } from '../../lib/draft/draftCups';
 import { useT } from '../../lib/i18n/useT';
+import { t as tr } from '../../lib/i18n';
 import { objectiveConditionText } from '../../lib/objectives/objectiveText';
 import { rewardView } from '../../lib/sbc/rewardText';
 import { RewardArt } from '../sbcs/RewardArt';
@@ -71,6 +72,13 @@ export function DraftCupGrid({ data, onOpen }: { data: DataBundle; onOpen: (cup:
   );
 }
 
+/** "Una al azar entre: Verbruggen 89, Grimaldo 88, Konsa 89" for a cup whose card is one of several (null otherwise). */
+function poolText(cup: DraftCup, data: DataBundle): string | null {
+  const pool = cup.rewards.find(isCardPool);
+  const cards = pool ? poolCards(pool, data.byId) : [];
+  return cards.length ? tr('draft.poolDetail', { names: cards.map((p) => `${p.name} ${p.rating}`).join(', ') }) : null;
+}
+
 /**
  * One cup, informative like a Draft League box: badge, name and boost, its card big, and every reward for winning it.
  * A card opens its full sheet.
@@ -90,7 +98,10 @@ export function DraftCupDetail({ cup, data, onOpenCard }: { cup: DraftCup; data:
         {lead?.type === 'card' && (
           <div className="cup-detail-card"><RewardArt reward={lead} data={data} cardWidth={DETAIL_CARD_WIDTH} onOpenCard={onOpenCard} /></div>
         )}
-        <RewardList title={t('draft.cupRewards')} rewards={cup.rewards} data={data} onOpenCard={onOpenCard} />
+        <RewardList
+          title={t('draft.cupRewards')} rewards={cup.rewards.map(shownReward)} data={data} onOpenCard={onOpenCard}
+          describe={(r) => (r.type === 'card' && !r.ids?.length ? poolText(cup, data) : null)}
+        />
       </div>
     </article>
   );

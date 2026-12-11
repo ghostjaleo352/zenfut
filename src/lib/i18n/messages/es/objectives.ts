@@ -121,6 +121,7 @@ export const draft = {
   cupsEmpty: 'Los datos instalados no traen copas de draft.',
   boost: 'Boost',
   cupRewards: 'Premios por ganar la copa',
+  poolDetail: 'Una al azar entre: {names}',
   rewardsCount: { one: '{n} premio', other: '{n} premios' },
   openCup: 'Ver la copa {name}',
 };

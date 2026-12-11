@@ -122,6 +122,7 @@ export const draft: Messages['draft'] = {
   cupsEmpty: 'The installed data has no Draft Cups.',
   boost: 'Boost',
   cupRewards: 'Rewards for winning the cup',
+  poolDetail: 'One at random among: {names}',
   rewardsCount: { one: '{n} reward', other: '{n} rewards' },
   openCup: 'See the {name}',
 };
