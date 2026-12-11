@@ -83,6 +83,9 @@
 .draft-home { height: auto; grid-auto-rows: auto; }
 .draft-home .sbcb-apt { min-height: 380px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
 .draft-home .sbcb-collage-item { flex: none; }
+/* A card design without a player (a cup that gives one card of several) at the same size as the player cards. */
+.draft-home .sbcb-collage-item > img { width: 122px; height: auto; max-width: none; }
+.draft-home .sbcb-collage-item.n0 > img { width: 156px; height: auto; max-width: none; }
 .draft-home .sbcb-collage-item.n1 { margin-right: -44px; }
 .draft-home .sbcb-collage-item.n2 { margin-left: -44px; }
 @media (max-width: 1200px) { .draft-home { grid-template-columns: minmax(0, 1fr); } }
