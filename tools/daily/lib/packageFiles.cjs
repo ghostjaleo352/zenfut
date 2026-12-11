@@ -4,7 +4,7 @@ const { repoRoot } = require('./context.cjs');
 
 /** Data files every package must carry (the ones runUpdate writes) and the extra ones that are optional. */
 const REQUIRED_DATA = ['players.json', 'lookups.json', 'sbcs.json', 'evos.json', 'card_styles.json', 'fatal.json', 'objectives.json', 'meta.json', 'first_seen.json'];
-const OPTIONAL_DATA = ['fatal_squads.json', 'fatal_best.json', 'sbc_solutions.json'];
+const OPTIONAL_DATA = ['fatal_squads.json', 'fatal_best.json', 'sbc_solutions.json', 'draft_cups.json'];
 const SAFE_NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 const readJsonFile = (file) => JSON.parse(fs.readFileSync(file, 'utf-8'));

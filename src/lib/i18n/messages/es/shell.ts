@@ -16,6 +16,7 @@ export const shell = {
     ltm: 'Cartas LTM',
     evos: 'Evoluciones',
     draft: 'Draft',
+    badges: 'Special Badges',
     settings: 'Configuración',
   },
   navShort: {

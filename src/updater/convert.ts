@@ -1,5 +1,5 @@
 import type {
-  EliteEvo, EvoCondition, EvoRequirement, FatalPlantilla, FatalWeek, ObjectiveGroup, ObjectivePackCondition, ObjectiveTask, Sbc, SbcCondition,
+  DraftCup, EliteEvo, EvoCondition, EvoRequirement, FatalPlantilla, FatalWeek, ObjectiveGroup, ObjectivePackCondition, ObjectiveTask, Sbc, SbcCondition,
   SbcGroup, SbcReward, StandardEvo,
 } from '../data/types';
 import { HERO_CLUBS, ICON_LEAGUE } from '../engine/chemistry';
@@ -111,6 +111,30 @@ function queryReward(r: Raw): SbcReward {
     type: 'card', color: textOrNull(q.color), min: num(q.minRating, 0), max: num(q.maxRating, 0),
     ids: list(q.ids).filter((i): i is string => typeof i === 'string' && i !== ''), amount: num(r.amount, 0),
   };
+}
+
+/**
+ * The season's weekly Draft Cups of the server (draftCups/27_N), newest first, followed by the cups built into the game
+ * (`builtIn`, from the installed draft_cups.json). The daily cups are left out (they rotate every day). The badge is the file
+ * name of the cup's badge URL (the app shows its own copy, assets/img/draft/cups/<name>.webp, or a default badge).
+ */
+export function draftCupsFromServer(docs: readonly FsDocument[], builtIn: readonly DraftCup[]): DraftCup[] {
+  const server = docs.flatMap((doc): (DraftCup & { n: number })[] => {
+    const c = decodeDoc(doc);
+    const name = text(c.name);
+    if (c.isDaily === true || !name) return [];
+    const file = text(c.badgeUrl).split('/').pop()?.replace(/\.[a-z]+$/i, '') ?? '';
+    const b = asRaw(c.boostCondition);
+    const boost: SbcCondition | null = text(b.type)
+      ? { type: text(b.type), op: text(b.minmax) || 'min', attr: String(b.attribute ?? ''), value: num(b.value, 0) }
+      : null;
+    const n = Number(docId(doc).split('_')[1]);
+    return [{
+      id: docId(doc), name, badge: /^[A-Za-z0-9_-]{1,64}$/.test(file) ? file : '', boost, n: Number.isFinite(n) ? n : 0,
+      rewards: list(c.rewards).filter(Boolean).map((r) => queryReward(asRaw(r))),
+    }];
+  });
+  return [...server.sort((a, b) => b.n - a.n).map(({ n: _n, ...cup }) => cup), ...builtIn];
 }
 
 /** One "type,value" requirement string ("rating,70-82") → {type, value}; split on the first comma only. */

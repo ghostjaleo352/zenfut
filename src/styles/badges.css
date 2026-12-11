@@ -1,0 +1,26 @@
+/* Special Badges (pages/BadgesPage.tsx): SBC-style tiles (sbcBrowse.css) with the badge art, and a 3-level detail. */
+.badge-tile { align-items: center; text-align: center; }
+.badge-tile-art { display: grid; place-items: center; min-height: 140px; }
+.badge-tile-art img { width: 132px; height: 132px; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)); transition: transform 0.2s ease; }
+.badge-tile:hover .badge-tile-art img { transform: translateY(-3px) scale(1.04); }
+.badge-tile-name { margin: 0; font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: 0.01em; color: var(--neon-text); }
+.badge-tile-desc { margin: 0; font-size: 12.5px; line-height: 1.4; color: var(--text-2); }
+.badge-event {
+  align-self: center; padding: 2px 9px; border-radius: 999px; border: 1px solid rgba(255, 162, 60, 0.5); color: #ffa23c;
+  font-size: 11px; font-weight: 700;
+}
+.badge-detail-head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.badge-detail-head img { flex: none; width: 120px; height: 120px; object-fit: contain; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.55)); }
+.badge-detail-head > div { display: grid; gap: 6px; justify-items: start; min-width: 0; flex: 1; }
+.badge-detail-desc { margin: 0; color: var(--text-2); font-size: 14px; }
+.badge-levels { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.badge-level { display: grid; align-content: start; gap: 8px; min-width: 0; }
+.badge-level-head { margin: 0; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
+.badge-level-n {
+  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--neon);
+  color: var(--neon-text); font-weight: 900; font-size: 14px;
+}
+.badge-level.l3 .badge-level-n { background: var(--neon); color: var(--on-neon); }
+.badge-level-desc { margin: 0; font-size: 13px; color: var(--text); min-height: 2.6em; }
+.badge-level .sbc-card { margin: 0; }
+@media (max-width: 900px) { .badge-levels { grid-template-columns: minmax(0, 1fr); } }

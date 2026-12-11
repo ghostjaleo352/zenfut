@@ -1,0 +1,3012 @@
+{
+ "badges": [
+  {
+   "id": "specialBadgeDefault",
+   "order": 0,
+   "title": "{game} 27",
+   "desc": "Welcome to {game} 27! Click on a Special Badge to select it.",
+   "mode": null,
+   "image": "specialbadgedefault_large_27",
+   "levels": [
+    {
+     "desc": "",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "gold",
+       "amount": 1
+      },
+      {
+       "type": "silver",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 1000
+      }
+     ]
+    },
+    {
+     "desc": "",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "gold",
+       "amount": 1
+      },
+      {
+       "type": "silver",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 1000
+      }
+     ]
+    },
+    {
+     "desc": "",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "gold",
+       "amount": 1
+      },
+      {
+       "type": "silver",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 1000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraft121",
+   "order": 1,
+   "title": "121-RATED DRAFT",
+   "desc": "Build a 121-rated Draft, including a completed bench.",
+   "mode": null,
+   "image": "specialbadgedraft121_large",
+   "levels": [
+    {
+     "desc": "Build a 119+ Draft (rating + chemistry).",
+     "target": 119,
+     "rewards": [
+      {
+       "type": "pp_new_83_86",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Build a 120+ Draft (rating + chemistry).",
+     "target": 120,
+     "rewards": [
+      {
+       "type": "pp_special_85_88",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Build a 121+ Draft (rating + chemistry).",
+     "target": 121,
+     "rewards": [
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "double_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeCollection100",
+   "order": 2,
+   "title": "100% COLLECTION",
+   "desc": "Collect every single card in the game. The ultimate achievement.",
+   "mode": null,
+   "image": "specialbadgecollection100_large",
+   "levels": [
+    {
+     "desc": "Collect 85% of all cards in the game.",
+     "target": 85,
+     "rewards": [
+      {
+       "type": "token_92",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_88_92",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 95% of all cards in the game.",
+     "target": 95,
+     "rewards": [
+      {
+       "type": "93_special",
+       "amount": 1
+      },
+      {
+       "type": "token_93",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 100% of all cards in the game.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "token_110",
+       "amount": 1
+      },
+      {
+       "type": "random_special_9",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 400000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeSquadBuilder125",
+   "order": 3,
+   "title": "125 SQUAD BUILDER",
+   "desc": "Build a team in Squad Builder that has 33 Chemistry and 92+ Rating.",
+   "mode": null,
+   "image": "specialbadgesquadbuilder125_large",
+   "levels": [
+    {
+     "desc": "Build a squad with 33 Chemistry and 88+ Rating.",
+     "target": 121,
+     "rewards": [
+      {
+       "type": "double_special",
+       "amount": 1
+      },
+      {
+       "type": "totw",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Build a squad with 33 Chemistry and 90+ Rating.",
+     "target": 123,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Build a squad with 33 Chemistry and 92+ Rating.",
+     "target": 125,
+     "rewards": [
+      {
+       "type": "token_87",
+       "amount": 1
+      },
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftCupWinsInARow",
+   "order": 4,
+   "title": "DRAFT WINS IN A ROW",
+   "desc": "Win multiple Draft Cup matches in a row. No draws!",
+   "mode": null,
+   "image": "specialbadgedraftcupwinsinarow_large",
+   "levels": [
+    {
+     "desc": "Win 2 Draft Cup matches in a row.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "token_83",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Win 3 Draft Cup matches in a row.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_1",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Win 5 Draft Cup matches in a row.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_2",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFreePacks",
+   "order": 5,
+   "title": "FREE PACKS",
+   "desc": "Open 5K Free Packs. Take your time…",
+   "mode": null,
+   "image": "specialbadgefreepacks_large",
+   "levels": [
+    {
+     "desc": "Open 500 Free Packs.",
+     "target": 500,
+     "rewards": [
+      {
+       "type": "pp_special_83_86",
+       "amount": 1
+      },
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Open 2000 Free Packs.",
+     "target": 2000,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Open 5000 Free Packs.",
+     "target": 5000,
+     "rewards": [
+      {
+       "type": "random_special_1",
+       "amount": 3
+      },
+      {
+       "type": "token_87",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 90000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeCollectionIcons",
+   "order": 6,
+   "title": "ICONS COLLECTION",
+   "desc": "Collect all standard ICON cards in the game.",
+   "mode": null,
+   "image": "specialbadgecollectionicons_large",
+   "levels": [
+    {
+     "desc": "Collect 10% of all standard ICON cards.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "86_special",
+       "amount": 2
+      },
+      {
+       "type": "token_85",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 50% of all standard ICON cards.",
+     "target": 50,
+     "rewards": [
+      {
+       "type": "pp_new_87_91",
+       "amount": 2
+      },
+      {
+       "type": "rainbow",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 60000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 100% of all standard ICON cards.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "91_special",
+       "amount": 2
+      },
+      {
+       "type": "token_90",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftCupChamp",
+   "order": 7,
+   "title": "DRAFT CUP CHAMP",
+   "desc": "Win 7 WEEKLY Draft Cups - ultimate Draft mode competitions.",
+   "mode": null,
+   "image": "specialbadgedraftcupchamp_large",
+   "levels": [
+    {
+     "desc": "Win 2 weekly Draft Cups.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Win 4 weekly Draft Cups.",
+     "target": 4,
+     "rewards": [
+      {
+       "type": "88_special",
+       "amount": 2
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    },
+    {
+     "desc": "Win 7 weekly Draft Cups.",
+     "target": 7,
+     "rewards": [
+      {
+       "type": "random_special_7",
+       "amount": 1
+      },
+      {
+       "type": "token_89",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 140000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftCupInvincibles",
+   "order": 8,
+   "title": "DRAFT: INVINCIBLES",
+   "desc": "Win a WEEKLY Draft Cup without losing a single match.",
+   "mode": null,
+   "image": "specialbadgedraftcupinvincibles_large",
+   "levels": [
+    {
+     "desc": "Win a Draft Cup with maximum 2 losses.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "token_83",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Win a Draft Cup with maximum 1 loss.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "token_85",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Win a Draft Cup without losing a single match.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeCollectionRareGold",
+   "order": 9,
+   "title": "GOLD COLLECTION",
+   "desc": "Collect all Gold cards in the game.",
+   "mode": null,
+   "image": "specialbadgecollectionraregold_large",
+   "levels": [
+    {
+     "desc": "Collect 40% of all Gold cards.",
+     "target": 40,
+     "rewards": [
+      {
+       "type": "pp_new_83_86",
+       "amount": 1
+      },
+      {
+       "type": "token_84",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 90% of all Gold cards.",
+     "target": 90,
+     "rewards": [
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 100% of all Gold cards.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "token_92",
+       "amount": 1
+      },
+      {
+       "type": "91_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 150000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeCollectionSilver",
+   "order": 10,
+   "title": "SILVER COLLECTION",
+   "desc": "Collect all Silver cards in the game.",
+   "mode": null,
+   "image": "specialbadgecollectionsilver_large",
+   "levels": [
+    {
+     "desc": "Collect 30% of all Silver cards.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "double_special",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 70% of all Silver cards.",
+     "target": 70,
+     "rewards": [
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 100% of all Silver cards.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "token_89",
+       "amount": 1
+      },
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeCollectionBronze",
+   "order": 11,
+   "title": "BRONZE COLLECTION",
+   "desc": "Collect all Bronze cards in the game.",
+   "mode": null,
+   "image": "specialbadgecollectionbronze_large",
+   "levels": [
+    {
+     "desc": "Collect 30% of all Bronze cards in the game.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "pp_new_83_86",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 60% of all Bronze cards in the game.",
+     "target": 60,
+     "rewards": [
+      {
+       "type": "88_special",
+       "amount": 1
+      },
+      {
+       "type": "token_64",
+       "amount": 8
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 100% of all Bronze cards in the game.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "random_special_3",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeBulkSeller",
+   "order": 12,
+   "title": "BULK SELLER",
+   "desc": "Quick sell cards with rating 82 or higher.",
+   "mode": null,
+   "image": "specialbadgebulkseller_large",
+   "levels": [
+    {
+     "desc": "Quick sell 30 cards with rating 82 or higher.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "pp_special_83_86",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Quick sell 70 cards with rating 82 or higher.",
+     "target": 70,
+     "rewards": [
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "pp_special_83_86",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Quick sell 200 cards with rating 82 or higher.",
+     "target": 200,
+     "rewards": [
+      {
+       "type": "88_special",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 60000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraft124",
+   "order": 13,
+   "title": "124-RATED DRAFT",
+   "desc": "Build a 124-rated Draft, including a completed bench.",
+   "mode": null,
+   "image": "specialbadgedraft124_large",
+   "levels": [
+    {
+     "desc": "Build a 122+ Draft (rating + chemistry).",
+     "target": 122,
+     "rewards": [
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Build a 123+ Draft (rating + chemistry).",
+     "target": 123,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "triple_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Build a 124+ Draft (rating + chemistry).",
+     "target": 124,
+     "rewards": [
+      {
+       "type": "random_special_2",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftCupPenalty",
+   "order": 14,
+   "title": "PENALTY SPECIALIST",
+   "desc": "Win Draft Cup matches in penalty shoot-outs.",
+   "mode": null,
+   "image": "specialbadgedraftcuppenalty_large",
+   "levels": [
+    {
+     "desc": "Win 1 Draft Cup match in a penalty shoot-out.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "op_special",
+       "amount": 2
+      },
+      {
+       "type": "token_83",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Win 2 Draft Cup matches in penalty shoot-outs.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "pp_special_85_88",
+       "amount": 1
+      },
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Win 5 Draft Cup matches in penalty shoot-outs.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "token_89",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftCupDefenderGoals",
+   "order": 15,
+   "title": "DEFENDER GOALS",
+   "desc": "Score goals with defenders in Draft Cup matches.",
+   "mode": null,
+   "image": "specialbadgedraftcupdefendergoals_large",
+   "levels": [
+    {
+     "desc": "Score 2 goals with defenders in Draft Cup matches.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_81_84",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Score 5 goals with defenders in Draft Cup matches.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "token_83",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Score 10 goals with defenders in Draft Cup matches.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftCupCleanSheets15",
+   "order": 16,
+   "title": "15 CLEAN SHEETS",
+   "desc": "Play 15 Draft Cup matches without conceding a single goal.",
+   "mode": null,
+   "image": "specialbadgedraftcupcleansheets15_large",
+   "levels": [
+    {
+     "desc": "Keep 2 clean sheets in any Draft Cup matches. ",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "totw",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Keep 7 clean sheets in any Draft Cup matches. ",
+     "target": 7,
+     "rewards": [
+      {
+       "type": "token_84",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Keep 15 clean sheets in any Draft Cup matches. ",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "random_special_1",
+       "amount": 2
+      },
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 60000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftOneClub",
+   "order": 17,
+   "title": "ONE CLUB DRAFTS",
+   "desc": "Build Drafts that have at least 5 players from the same club and 33 Chem.",
+   "mode": null,
+   "image": "specialbadgedraftoneclub_large",
+   "levels": [
+    {
+     "desc": "Build 3 Drafts with 5 players from the same club and 33 Chem.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "token_81",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Build 10 Drafts with 5 players from the same club and 33 Chem.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "pp_special_85_88",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Build 20 Drafts with 5 players from the same club and 33 Chem.",
+     "target": 20,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeSquadBuilder128",
+   "order": 18,
+   "title": "128 SQUAD BUILDER",
+   "desc": "Build a team in Squad Builder that has 33 Chemistry and 95+ Rating.",
+   "mode": null,
+   "image": "specialbadgesquadbuilder128_large",
+   "levels": [
+    {
+     "desc": "Build a squad with 33 Chemistry and 93+ Rating.",
+     "target": 126,
+     "rewards": [
+      {
+       "type": "pp_special_86_89",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Build a squad with 33 Chemistry and 94+ Rating.",
+     "target": 127,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_1",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Build a squad with 33 Chemistry and 95+ Rating.",
+     "target": 128,
+     "rewards": [
+      {
+       "type": "random_special_3",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeSBCLive40",
+   "order": 19,
+   "title": "40 LIVE SBCS",
+   "desc": "Complete 40 DIFFERENT LIVE Squad Building Challenges.",
+   "mode": null,
+   "image": "specialbadgesbclive40_large",
+   "levels": [
+    {
+     "desc": "Complete 5 DIFFERENT LIVE SBCs.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "token_82",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 15000
+      }
+     ]
+    },
+    {
+     "desc": "Complete 15 DIFFERENT LIVE SBCs.",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 25000
+      }
+     ]
+    },
+    {
+     "desc": "Complete 40 DIFFERENT LIVE SBCs.",
+     "target": 40,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_1",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeLoginRewards",
+   "order": 20,
+   "title": "LOGIN REWARDS",
+   "desc": "Claim Daily Login Reward for 30 days in a row.",
+   "mode": null,
+   "image": "specialbadgeloginrewards_large",
+   "levels": [
+    {
+     "desc": "Claim Daily Login Reward for 7 days in a row.",
+     "target": 7,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Claim Daily Login Reward for 15 days in a row.",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Claim Daily Login Reward for 30 days in a row.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "token_90",
+       "amount": 1
+      },
+      {
+       "type": "90_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalMyClubWinsInARow",
+   "order": 21,
+   "title": "MY CLUB: 9 IN A ROW",
+   "desc": "Fatal My Club: win 9 matches in a row.",
+   "mode": null,
+   "image": "specialbadgefatalmyclubwinsinarow_large",
+   "levels": [
+    {
+     "desc": "Fatal My Club: win 3 matches in a row.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "pp_new_81_84",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal My Club: win 5 matches in a row.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "pp_new_83_86",
+       "amount": 1
+      },
+      {
+       "type": "token_83",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal My Club: win 9 matches in a row.",
+     "target": 9,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "double_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalMyClubInvincibles",
+   "order": 22,
+   "title": "MY CLUB: INVINCIBLES",
+   "desc": "Fatal My Club: win 5 separate Series without losing a single game.",
+   "mode": null,
+   "image": "specialbadgefatalmyclubinvincibles_large",
+   "levels": [
+    {
+     "desc": "Fatal My Club: win 1 Series without losing a single game.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal My Club: win 3 Series without losing a single game.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "token_87",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal My Club: win 5 Series without losing a single game.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "token_88",
+       "amount": 1
+      },
+      {
+       "type": "random_special_1",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalMyClubSeasons4",
+   "order": 23,
+   "title": "MY CLUB: 4 SEASONS",
+   "desc": "Fatal My Club: complete 4 full seasons (win every Series that week).",
+   "mode": null,
+   "image": "specialbadgefatalmyclubseasons4_large",
+   "levels": [
+    {
+     "desc": "Fatal My Club: win every Series in one week.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_83_86",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal My Club: complete 2 full seasons (win every Series).",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 2
+      },
+      {
+       "type": "87_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal My Club: complete 4 full seasons (win every Series).",
+     "target": 4,
+     "rewards": [
+      {
+       "type": "rainbow",
+       "amount": 2
+      },
+      {
+       "type": "88_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalDraftWinsInARow",
+   "order": 24,
+   "title": "FATAL DRAFT: 7 IN A ROW",
+   "desc": "Fatal Draft: win 7 matches in a row.",
+   "mode": null,
+   "image": "specialbadgefataldraftwinsinarow_large",
+   "levels": [
+    {
+     "desc": "Fatal Draft: win 2 matches in a row.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "token_85",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Draft: win 4 matches in a row.",
+     "target": 4,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Draft: win 7 matches in a row.",
+     "target": 7,
+     "rewards": [
+      {
+       "type": "pp_mega",
+       "amount": 1
+      },
+      {
+       "type": "token_88",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalDraftSeasons4",
+   "order": 25,
+   "title": "FATAL DRAFT: 4 SEASONS",
+   "desc": "Fatal Draft: win Div 1 four times.",
+   "mode": null,
+   "image": "specialbadgefataldraftseasons4_large",
+   "levels": [
+    {
+     "desc": "Fatal Draft: win 1st Division once.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_special_85_88",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Draft: win 1st Division 2 times.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "88_special",
+       "amount": 1
+      },
+      {
+       "type": "token_87",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Draft: win 1st Division 4 times.",
+     "target": 4,
+     "rewards": [
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "random_special_2",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftRanks100K",
+   "order": 26,
+   "title": "DRAFT: 100K POINTS",
+   "desc": "Earn 100K Draft Building Points.",
+   "mode": null,
+   "image": "specialbadgedraftranks100k_large",
+   "levels": [
+    {
+     "desc": "Earn 10K Draft building points.",
+     "target": 10000,
+     "rewards": [
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Earn 40K Draft building points.",
+     "target": 40000,
+     "rewards": [
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "double_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Earn 100K Draft building points.",
+     "target": 100000,
+     "rewards": [
+      {
+       "type": "88_special",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftRanksGold",
+   "order": 27,
+   "title": "DRAFT: GOLD I",
+   "desc": "Earn Gold I (or higher) Rank in Draft 10 times.",
+   "mode": null,
+   "image": "specialbadgedraftranksgold_large",
+   "levels": [
+    {
+     "desc": "Earn Gold I (or higher) Rank in Draft 2 times.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "85_special",
+       "amount": 2
+      },
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Gold I (or higher) Rank in Draft 6 times.",
+     "target": 6,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 2
+      },
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Gold I (or higher) Rank in Draft 10 times.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 2
+      },
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 90000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftRanksElite",
+   "order": 28,
+   "title": "DRAFT: ELITE I",
+   "desc": "Earn Elite I (or higher) Rank in Draft 7 times.",
+   "mode": null,
+   "image": "specialbadgedraftrankselite_large",
+   "levels": [
+    {
+     "desc": "Earn Elite I (or higher) Rank in Draft 2 times.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "random_special_1",
+       "amount": 2
+      },
+      {
+       "type": "token_85",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Elite I (or higher) Rank in Draft 4 times.",
+     "target": 4,
+     "rewards": [
+      {
+       "type": "random_special_1",
+       "amount": 4
+      },
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Elite I (or higher) Rank in Draft 7 times.",
+     "target": 7,
+     "rewards": [
+      {
+       "type": "random_special_2",
+       "amount": 3
+      },
+      {
+       "type": "token_87",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 90000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftRanksLegend",
+   "order": 29,
+   "title": "DRAFT: LEGEND",
+   "desc": "Earn Legend Weekly Rank in Draft 3 times.",
+   "mode": null,
+   "image": "specialbadgedraftrankslegend_large",
+   "levels": [
+    {
+     "desc": "Earn Legend Weekly Rank in Draft.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Legend Weekly Rank in Draft 2 times.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 2
+      },
+      {
+       "type": "token_87",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Legend Weekly Rank in Draft 3 times.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "89_special",
+       "amount": 3
+      },
+      {
+       "type": "token_88",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeHigherLowerStreak",
+   "order": 30,
+   "title": "H/L: STREAK",
+   "desc": "Reach a Win Streak of 50 in the Higher/Lower LTM.",
+   "mode": "higherLower",
+   "image": "specialbadgehigherlowerstreak_large",
+   "levels": [
+    {
+     "desc": "Reach a Win Streak of 15 in Higher/Lower.",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "totw",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a Win Streak of 30 in Higher/Lower.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a Win Streak of 50 in Higher/Lower.",
+     "target": 50,
+     "rewards": [
+      {
+       "type": "91_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_5",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 60000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeHigherLowerLTMCards",
+   "order": 31,
+   "title": "H/L: LTM CARDS",
+   "desc": "Upgrade all 3 LTM cards to their Maximum rating.",
+   "mode": "higherLower",
+   "image": "specialbadgehigherlowerltmcards_large",
+   "levels": [
+    {
+     "desc": "Upgrade 1 LTM card to the Max rating.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "random_special_2",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Upgrade 2 LTM cards to the Max rating.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "token_88",
+       "amount": 1
+      },
+      {
+       "type": "random_special_3",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Upgrade 3 LTM cards to the Max rating.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "91_special",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeHigherLowerLTMMarket",
+   "order": 32,
+   "title": "H/L: MARKET",
+   "desc": "Open every item in the LTM market during Higher/Lower LTM.",
+   "mode": "higherLower",
+   "image": "specialbadgehigherlowerltmmarket_large",
+   "levels": [
+    {
+     "desc": "Open every single item in LTM market in 1 week.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "85_special",
+       "amount": 1
+      },
+      {
+       "type": "triple_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Open every single item in LTM market in 2 weeks.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_2",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    },
+    {
+     "desc": "Open every single item in LTM market in 3 weeks.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "token_89",
+       "amount": 1
+      },
+      {
+       "type": "90_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalSimWinsInARow",
+   "order": 33,
+   "title": "FATAL SIM: 6 IN A ROW",
+   "desc": "Fatal Sim: win 6 matches in a row.",
+   "mode": null,
+   "image": "specialbadgefatalsimwinsinarow_large",
+   "levels": [
+    {
+     "desc": "Fatal Sim: win 2 matches in a row.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "token_82",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Sim: win 4 matches in a row.",
+     "target": 4,
+     "rewards": [
+      {
+       "type": "token_84",
+       "amount": 1
+      },
+      {
+       "type": "double_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Sim: win 6 matches in a row.",
+     "target": 6,
+     "rewards": [
+      {
+       "type": "token_86",
+       "amount": 1
+      },
+      {
+       "type": "triple_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeFatalSimSeasons3",
+   "order": 34,
+   "title": "FATAL SIM: 3 SEASONS",
+   "desc": "Fatal Sim: complete 3 full seasons (win every Series that week).",
+   "mode": null,
+   "image": "specialbadgefatalsimseasons3_large",
+   "levels": [
+    {
+     "desc": "Fatal Sim: win every Series in one week.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_83_86",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Sim: complete 2 full seasons (win every Series).",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "pp_new_85_88",
+       "amount": 1
+      },
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Fatal Sim: complete 3 full seasons (win every Series).",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "random_special_2",
+       "amount": 2
+      },
+      {
+       "type": "88_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftHybrid",
+   "order": 35,
+   "title": "HYBRID EXPERT",
+   "desc": "Build multiple Drafts with 33 Chemistry and 5+ Leagues.",
+   "mode": null,
+   "image": "specialbadgedrafthybrid_large",
+   "levels": [
+    {
+     "desc": "Build 10 Drafts with 33 Chemistry and 5+ Leagues.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "rainbow",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Build 30 Drafts with 33 Chemistry and 5+ Leagues.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "88_special",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Build 100 Drafts with 33 Chemistry and 5+ Leagues.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "rainbow",
+       "amount": 3
+      },
+      {
+       "type": "random_special_1",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeSpecialCards",
+   "order": 36,
+   "title": "SPECIAL CARDS",
+   "desc": "Collect 500 different Special Cards.",
+   "mode": null,
+   "image": "specialbadgespecialcards_large",
+   "levels": [
+    {
+     "desc": "Collect 50 different Special Cards.",
+     "target": 50,
+     "rewards": [
+      {
+       "type": "pp_special_83_86",
+       "amount": 1
+      },
+      {
+       "type": "special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 200 different Special Cards.",
+     "target": 200,
+     "rewards": [
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "op_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Collect 500 different Special Cards.",
+     "target": 500,
+     "rewards": [
+      {
+       "type": "pp_new_special",
+       "amount": 2
+      },
+      {
+       "type": "special",
+       "amount": 4
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgePackDuosLTMCards",
+   "order": 37,
+   "title": "PACK DUOS: LTM CARDS",
+   "desc": "Upgrade 3 LTM cards that were released with Pack Duos to their Maximum rating.",
+   "mode": "packDuos",
+   "image": "specialbadgepackduosltmcards_large",
+   "levels": [
+    {
+     "desc": "Upgrade 1 Pack Duos LTM card to the Max rating.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "pp_new_89_93",
+       "amount": 1
+      },
+      {
+       "type": "random_special_9",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Upgrade 2 Pack Duos LTM cards to the Max rating.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "token_93",
+       "amount": 1
+      },
+      {
+       "type": "92_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    },
+    {
+     "desc": "Upgrade 3 Pack Duos LTM cards to the Max rating.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "95_special",
+       "amount": 1
+      },
+      {
+       "type": "token_95",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgePackDuosLTMMarket",
+   "order": 38,
+   "title": "PACK DUOS: MARKET",
+   "desc": "Open every item in the LTM market during Pack Duos LTM.",
+   "mode": "packDuos",
+   "image": "specialbadgepackduosltmmarket_large",
+   "levels": [
+    {
+     "desc": "Open every single item in LTM market in 1 week.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "93_special",
+       "amount": 1
+      },
+      {
+       "type": "triple_special",
+       "amount": 3
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Open every single item in LTM market in 2 weeks.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "94_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_9",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    },
+    {
+     "desc": "Open every single item in LTM market in 3 weeks.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "token_110",
+       "amount": 1
+      },
+      {
+       "type": "91_special",
+       "amount": 3
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgePackDuosElite1",
+   "order": 39,
+   "title": "PACK DUOS: ELITE I",
+   "desc": "Earn Elite I (or higher) Rank in Pack Duos LTM 5 times.",
+   "mode": "packDuos",
+   "image": "specialbadgepackduoselite1_large",
+   "levels": [
+    {
+     "desc": "Earn Elite I (or higher) Rank in Pack Duos LTM.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "random_special_5",
+       "amount": 1
+      },
+      {
+       "type": "token_92",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Elite I (or higher) Rank in Pack Duos LTM 3 times.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "93_special",
+       "amount": 1
+      },
+      {
+       "type": "random_special_3",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Elite I (or higher) Rank in Pack Duos LTM 5 times.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "95_special",
+       "amount": 1
+      },
+      {
+       "type": "token_94",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgePackDuosLegend",
+   "order": 40,
+   "title": "PACK DUOS: LEGEND",
+   "desc": "Earn Legend Weekly Rank in Pack Duos LTM 3 times.",
+   "mode": "packDuos",
+   "image": "specialbadgepackduoslegend_large",
+   "levels": [
+    {
+     "desc": "Earn Legend Weekly Rank in Pack Duos LTM.",
+     "target": 1,
+     "rewards": [
+      {
+       "type": "93_special",
+       "amount": 1
+      },
+      {
+       "type": "token_93",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Legend Weekly Rank in Pack Duos LTM 2 times.",
+     "target": 2,
+     "rewards": [
+      {
+       "type": "93_special",
+       "amount": 2
+      },
+      {
+       "type": "random_special_5",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    },
+    {
+     "desc": "Earn Legend Weekly Rank in Pack Duos LTM 3 times.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "94_special",
+       "amount": 2
+      },
+      {
+       "type": "random_special_9",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 150000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgePackDuosFullBingo",
+   "order": 41,
+   "title": "PACK DUOS: FULL BINGO",
+   "desc": "You and your partner must complete all 4 Pack Duos bingos 20 times.",
+   "mode": "packDuos",
+   "image": "specialbadgepackduosfullbingo_large",
+   "levels": [
+    {
+     "desc": "Complete a full bingo in Pack Duos 3 times.",
+     "target": 3,
+     "rewards": [
+      {
+       "type": "pp_new_88_92",
+       "amount": 1
+      },
+      {
+       "type": "89_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Complete a full bingo in Pack Duos 10 times.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "token_93",
+       "amount": 1
+      },
+      {
+       "type": "91_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 70000
+      }
+     ]
+    },
+    {
+     "desc": "Complete a full bingo in Pack Duos 20 times.",
+     "target": 20,
+     "rewards": [
+      {
+       "type": "token_95",
+       "amount": 1
+      },
+      {
+       "type": "92_special",
+       "amount": 3
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftLeagues30Titles",
+   "order": 42,
+   "title": "LEAGUES: WIN 30 TITLES",
+   "desc": "Win 30 league titles in Draft Leagues. You can win the same league multiple times.",
+   "mode": null,
+   "image": "specialbadgedraftleagues30titles_large",
+   "levels": [
+    {
+     "desc": "Win 5 league titles in Draft Leagues.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "random_special_3",
+       "amount": 2
+      },
+      {
+       "type": "pp_new_88_92",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Win 15 league titles in Draft Leagues.",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "92_special",
+       "amount": 1
+      },
+      {
+       "type": "token_90",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 120000
+      }
+     ]
+    },
+    {
+     "desc": "Win 30 league titles in Draft Leagues.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "token_110",
+       "amount": 1
+      },
+      {
+       "type": "random_special_9",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 250000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftLeagues500Wins",
+   "order": 43,
+   "title": "LEAGUES: 500 WINS",
+   "desc": "Win 500 matches in Draft Leagues.",
+   "mode": null,
+   "image": "specialbadgedraftleagues500wins_large",
+   "levels": [
+    {
+     "desc": "Win 50 matches in Draft Leagues.",
+     "target": 50,
+     "rewards": [
+      {
+       "type": "90_special",
+       "amount": 1
+      },
+      {
+       "type": "random",
+       "amount": 7
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Win 250 matches in Draft Leagues.",
+     "target": 250,
+     "rewards": [
+      {
+       "type": "token_91",
+       "amount": 1
+      },
+      {
+       "type": "random_special_5",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    },
+    {
+     "desc": "Win 500 matches in Draft Leagues.",
+     "target": 500,
+     "rewards": [
+      {
+       "type": "guar_world_potm_nominee_100",
+       "amount": 3
+      },
+      {
+       "type": "93_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 200000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftLeagues2000Goals",
+   "order": 44,
+   "title": "LEAGUES: 2000 GOALS",
+   "desc": "Score 2,000 goals in Draft Leagues matches.",
+   "mode": null,
+   "image": "specialbadgedraftleagues2000goals_large",
+   "levels": [
+    {
+     "desc": "Score 200 goals in Draft Leagues.",
+     "target": 200,
+     "rewards": [
+      {
+       "type": "guar_world_potm_nominee_100",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Score 1,000 goals in Draft Leagues.",
+     "target": 1000,
+     "rewards": [
+      {
+       "type": "random_special_9",
+       "amount": 1
+      },
+      {
+       "type": "token_92",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    },
+    {
+     "desc": "Score 2,000 goals in Draft Leagues.",
+     "target": 2000,
+     "rewards": [
+      {
+       "type": "94_special",
+       "amount": 1
+      },
+      {
+       "type": "random",
+       "amount": 10
+      },
+      {
+       "type": "coins",
+       "amount": 200000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftLeagues200CleanSheets",
+   "order": 45,
+   "title": "LEAGUES: 200 CLEANS",
+   "desc": "Keep 200 clean sheets in Draft Leagues.",
+   "mode": null,
+   "image": "specialbadgedraftleagues200cleansheets_large",
+   "levels": [
+    {
+     "desc": "Keep 20 clean sheets in Draft Leagues.",
+     "target": 20,
+     "rewards": [
+      {
+       "type": "token_89",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Keep 100 clean sheets in Draft Leagues.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "92_special",
+       "amount": 1
+      },
+      {
+       "type": "token_91",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 90000
+      }
+     ]
+    },
+    {
+     "desc": "Keep 200 clean sheets in Draft Leagues.",
+     "target": 200,
+     "rewards": [
+      {
+       "type": "token_110",
+       "amount": 1
+      },
+      {
+       "type": "random",
+       "amount": 5
+      },
+      {
+       "type": "coins",
+       "amount": 250000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeDraftLeagues15WinStreak",
+   "order": 46,
+   "title": "LEAGUES: WIN STREAK",
+   "desc": "Reach a Win Streak of 15 in Draft Leagues.",
+   "mode": null,
+   "image": "specialbadgedraftleagues15winstreak_large",
+   "levels": [
+    {
+     "desc": "Reach a Win Streak of 5 in Draft Leagues.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "87_special",
+       "amount": 1
+      },
+      {
+       "type": "random",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a Win Streak of 10 in Draft Leagues.",
+     "target": 10,
+     "rewards": [
+      {
+       "type": "inc_world_potm_nominee_20",
+       "amount": 2
+      },
+      {
+       "type": "random_special_3",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a Win Streak of 15 in Draft Leagues.",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "guar_world_potm_nominee_100",
+       "amount": 1
+      },
+      {
+       "type": "89_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 80000
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

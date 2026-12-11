@@ -31,7 +31,7 @@ const RUNNER_STATE_PATH = 'data/runner_state.json';
 const VERSION_NAME_RX = /^v[A-Za-z0-9._-]{1,63}$/;
 /** Data files a package must carry (the ones runUpdate writes) and the ones it may carry. */
 const REQUIRED_DATA = ['players.json', 'lookups.json', 'sbcs.json', 'evos.json', 'card_styles.json', 'fatal.json', 'objectives.json', 'meta.json', 'first_seen.json'];
-const OPTIONAL_DATA = ['fatal_squads.json', 'fatal_best.json', 'sbc_solutions.json'];
+const OPTIONAL_DATA = ['fatal_squads.json', 'fatal_best.json', 'sbc_solutions.json', 'draft_cups.json'];
 const IMAGE_RX = /^assets\/img\/(card|sbc)\/[A-Za-z0-9_-]{1,64}\.png$/;
 const RUNNER_TEXT_FIELDS = ['configId', 'gameVersionSeen', 'standardSeen', 'fatalSeen', 'objectivesSeen', 'sourcesSeen'] as const;
 const MAX_RUNNER_TEXT = 4000;

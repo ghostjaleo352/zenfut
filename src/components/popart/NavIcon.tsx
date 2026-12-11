@@ -18,6 +18,7 @@ import draft1 from '../../assets/nav/draft-1.webp';
 import draft2 from '../../assets/nav/draft-2.webp';
 import draft3 from '../../assets/nav/draft-3.webp';
 import draft4 from '../../assets/nav/draft-4.webp';
+import badgesArt from '../../assets/nav/badges.webp';
 import { GearArt, TargetArt } from './NavArt';
 
 interface Props {
@@ -40,6 +41,8 @@ interface Props {
  */
 const IMAGE_ART: Partial<Record<PageId, string>> = {
   home: homeArt, players: playersArt, sbcs: sbcsArt, ltm: ltmArt,
+  // Special Badges (user's choice 11-12-2026): the game's 100% Collection badge, the one that sums the whole section up.
+  badges: badgesArt,
 };
 
 const TURN_FRAMES: Partial<Record<PageId, readonly string[]>> = {

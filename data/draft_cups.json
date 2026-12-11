@@ -1,0 +1,284 @@
+{
+ "cups": [
+  {
+   "id": "27_8",
+   "name": "WPOTM Attacker Cup",
+   "boost": {
+    "type": "nation",
+    "op": "min",
+    "attr": "27",
+    "value": 3
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "world_potm_nominee",
+     "min": 47,
+     "max": 99,
+     "ids": [
+      "id049"
+     ],
+     "amount": 1
+    },
+    {
+     "type": "89_special",
+     "amount": 1
+    },
+    {
+     "type": "random_special_3",
+     "amount": 1
+    },
+    {
+     "type": "coins",
+     "amount": 40000
+    }
+   ],
+   "badge": "worldPotmNovemberBadge"
+  },
+  {
+   "id": "27_7",
+   "name": "WPOTM Defender Cup",
+   "boost": {
+    "type": "color",
+    "op": "min",
+    "attr": "world_potm",
+    "value": 1
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "world_potm_nominee",
+     "min": 47,
+     "max": 99,
+     "ids": [
+      "id028",
+      "id029",
+      "id030"
+     ],
+     "amount": 1
+    },
+    {
+     "type": "88_special",
+     "amount": 1
+    },
+    {
+     "type": "random_special_2",
+     "amount": 2
+    },
+    {
+     "type": "coins",
+     "amount": 40000
+    }
+   ],
+   "badge": "worldPotmOctoberBadge"
+  },
+  {
+   "id": "27_6",
+   "name": "WPOTM Midfielder Cup",
+   "boost": {
+    "type": "color",
+    "op": "min",
+    "attr": "world_potm_nominee",
+    "value": 2
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "world_potm_nominee",
+     "min": 47,
+     "max": 99,
+     "ids": [
+      "id024",
+      "id025",
+      "id026"
+     ],
+     "amount": 1
+    },
+    {
+     "type": "89_special",
+     "amount": 1
+    },
+    {
+     "type": "random_special_2",
+     "amount": 2
+    },
+    {
+     "type": "coins",
+     "amount": 40000
+    }
+   ],
+   "badge": "worldPotmOctoberBadge"
+  },
+  {
+   "id": "27_5",
+   "name": "Premier League Cup",
+   "boost": {
+    "type": "league",
+    "op": "min",
+    "attr": "13",
+    "value": 7
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "special",
+     "min": 88,
+     "max": 91,
+     "ids": [],
+     "amount": 1
+    },
+    {
+     "type": "inc_world_potm_nominee_20",
+     "amount": 1
+    },
+    {
+     "type": "random_special_2",
+     "amount": 2
+    },
+    {
+     "type": "coins",
+     "amount": 40000
+    }
+   ],
+   "badge": "eplBadge"
+  },
+  {
+   "id": "27_4",
+   "name": "WPOTM October Cup",
+   "boost": {
+    "type": "color",
+    "op": "min",
+    "attr": "world_potm_nominee",
+    "value": 1
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "world_potm_nominee",
+     "min": 47,
+     "max": 99,
+     "ids": [
+      "id019",
+      "id020",
+      "id021"
+     ],
+     "amount": 1
+    },
+    {
+     "type": "pp_new_85_88",
+     "amount": 1
+    },
+    {
+     "type": "random_special_2",
+     "amount": 2
+    },
+    {
+     "type": "coins",
+     "amount": 30000
+    }
+   ],
+   "badge": "worldPotmOctoberBadge"
+  },
+  {
+   "id": "apk_3",
+   "name": "Debut Icon Cup",
+   "boost": {
+    "type": "nation",
+    "op": "min",
+    "attr": "52",
+    "value": 1
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "debut_icon",
+     "min": 0,
+     "max": 0,
+     "ids": [
+      "id67261943"
+     ],
+     "amount": 1
+    },
+    {
+     "type": "85_special",
+     "amount": 1
+    },
+    {
+     "type": "random_special_1",
+     "amount": 1
+    },
+    {
+     "type": "coins",
+     "amount": 40000
+    }
+   ],
+   "badge": "draft_cup_badge_debut_icon"
+  },
+  {
+   "id": "apk_2",
+   "name": "Spanish Trophy",
+   "boost": {
+    "type": "nation",
+    "op": "min",
+    "attr": "45",
+    "value": 4
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "special",
+     "min": 87,
+     "max": 92,
+     "ids": [],
+     "amount": 1
+    },
+    {
+     "type": "token_86",
+     "amount": 1
+    },
+    {
+     "type": "rainbow",
+     "amount": 1
+    },
+    {
+     "type": "coins",
+     "amount": 50000
+    }
+   ],
+   "badge": "draft_cup_badge_spain"
+  },
+  {
+   "id": "apk_1",
+   "name": "Saudi League Cup",
+   "boost": {
+    "type": "league",
+    "op": "min",
+    "attr": "350",
+    "value": 1
+   },
+   "rewards": [
+    {
+     "type": "card",
+     "color": "special",
+     "min": 87,
+     "max": 90,
+     "ids": [],
+     "amount": 1
+    },
+    {
+     "type": "op_special",
+     "amount": 2
+    },
+    {
+     "type": "double_special",
+     "amount": 1
+    },
+    {
+     "type": "coins",
+     "amount": 60000
+    }
+   ],
+   "badge": "draft_cup_badge_saudi_league"
+  }
+ ]
+}

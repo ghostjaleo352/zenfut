@@ -17,6 +17,10 @@ export const fatalPanelUrl = (mode: string) => `${ASSETS}/img/ui/fatal/${seg(mod
 export const fatalRatingUrl = (mode: string, cap: number) => `${ASSETS}/img/ui/fatal/${seg(mode)}_${seg(cap)}.webp`;
 /** Draft Leagues badges and pack images cut out of the APK (img/draft/<file>.webp). */
 export const draftImgUrl = (file: string) => `${ASSETS}/img/draft/${seg(file)}`;
+/** Draft Cup badges (img/draft/cups/<name>.webp); the default one is shown for a cup the app has no badge of yet. */
+export const draftCupBadgeUrl = (name: string) => `${ASSETS}/img/draft/cups/${seg(name || 'draft_cup_badge_default')}.webp`;
+/** Special Badge artwork from the APK (img/badge/<image>.webp). */
+export const badgeImgUrl = (image: string) => `${ASSETS}/img/badge/${seg(image)}.webp`;
 export const cardBgUrl = (bg: string) => `${ASSETS}/img/card/${seg(bg)}.png`;
 /** Evolution mode icons from the APK (img/evo/<stem>.png, e.g. evos_mode_pack). */
 export const evoIconUrl = (img: string) => `${ASSETS}/img/evo/${seg(img)}.png`;

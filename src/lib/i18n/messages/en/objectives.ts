@@ -109,4 +109,32 @@ export const draft: Messages['draft'] = {
   coins: '{amount} coins',
   pick: 'Player pick {rating} ×{count}',
   pack: '{label} pack ×{count}',
+  home: {
+    label: 'Draft sections',
+    leagues: 'Leagues',
+    cups: 'Cups',
+    open: 'Open {name}',
+    count: 'In the game',
+    latest: 'Latest',
+  },
+  leaguesSub: 'Win a league in Draft Leagues mode to earn its cards: the first for winning it <b>once</b>, the second at <b>2</b> wins and the third at <b>3</b>. Tap a card to see its details.',
+  cupsSub: 'The game\u2019s Draft Cups (without the Daily Cup). Win the cup to earn its rewards; the boost tells which cards help in the draft.',
+  cupsEmpty: 'The installed data has no Draft Cups.',
+  boost: 'Boost',
+  cupRewards: 'Rewards for winning the cup',
+  rewardsCount: { one: '{n} reward', other: '{n} rewards' },
+  openCup: 'See the {name}',
+};
+
+export const badges: Messages['badges'] = {
+  kicker: 'ZENFUT · Badges',
+  title: 'Special Badges',
+  sub: 'The game\u2019s challenges that give rewards, in the game\u2019s order. Every badge has 3 levels: tap one to see what each level asks for and gives.',
+  empty: 'The installed data has no Special Badges.',
+  event: 'Event: {mode}',
+  modes: { higherLower: 'Higher Lower', packDuos: 'Pack Duos' },
+  level: 'Level {n}',
+  rewards: 'Level {n} rewards',
+  open: 'See the {name} badge',
+  levelsLabel: 'Levels of {name}',
 };

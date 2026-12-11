@@ -190,6 +190,20 @@ export interface DraftLeague {
 /** colors = the game's 27_draft_league_* colour resources (#rrggbb). */
 export interface DraftData { leagues: DraftLeague[]; colors?: Record<string, string> }
 
+/**
+ * A Draft Cup (data/draft_cups.json): the weekly cups of the server and the ones built into the game, newest first.
+ * `badge` = file under assets/img/draft/cups/ (webp); `boost` = the squad condition that boosts the draft.
+ */
+export interface DraftCup { id: string; name: string; badge: string; boost: SbcCondition | null; rewards: SbcReward[] }
+
+/** One of the 3 levels of a Special Badge: what to do, its target and the rewards. */
+export interface SpecialBadgeLevel { desc: string; target: number; rewards: SbcReward[] }
+/**
+ * A Special Badge (data/special_badges.json, from the APK), in the game's order. `{game}` in the texts is the game's name;
+ * `mode` = the event it belongs to (only shown in the game while that event runs); `image` = file under assets/img/badge/.
+ */
+export interface SpecialBadge { id: string; order: number; title: string; desc: string; mode: string | null; image: string; levels: SpecialBadgeLevel[] }
+
 export interface DataBundle {
   players: Player[];
   byId: Map<string, Player>;
@@ -204,6 +218,10 @@ export interface DataBundle {
   objectives: ObjectivesData;
   /** Draft Leagues (data/draft.json); null when the file is missing. */
   draft: DraftData | null;
+  /** Draft Cups (data/draft_cups.json), newest first; absent or empty when the file is missing. */
+  draftCups?: DraftCup[];
+  /** Special Badges (data/special_badges.json), in the game's order; absent or empty when the file is missing. */
+  specialBadges?: SpecialBadge[];
   /** Precomputed automatic Fatal squads (data/fatal_squads.json, unvalidated); null when the file is missing. */
   fatalSquads: unknown;
   /** Precomputed "Best" squads (data/fatal_best.json, unvalidated); absent or null when the file is missing. */

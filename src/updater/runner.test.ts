@@ -116,8 +116,8 @@ describe('daily update', () => {
     const again = await runUpdate(io);
     expect(again.status).toBe('unchanged');
     expect(again.summary).toBe('Sin novedades');
-    // The fast path lists the configs, the evosStandard rotation, the two Fatal collections and the objectives (none tied to the config) and stops.
-    expect(calls).toHaveLength(9);
+    // The fast path lists the configs, the evosStandard rotation, the two Fatal collections, the objectives and the Draft Cups (none tied to the config) and stops.
+    expect(calls).toHaveLength(10);
   });
 
   it('a new Fatal generator (FATAL_SQUADS_VERSION) skips the fast path even with no new publication', async () => {
@@ -128,7 +128,7 @@ describe('daily update', () => {
     calls.length = 0;
     await runUpdate(io);
     // The full run (not the 9-call fast path): the update is rebuilt, so its squads are made by the current generator.
-    expect(calls.length).toBeGreaterThan(9);
+    expect(calls.length).toBeGreaterThan(10);
     expect(((await io.store.readJson('state.json')) as { fatalSquadsVersion: number }).fatalSquadsVersion).toBeGreaterThan(1);
   });
 
@@ -553,7 +553,7 @@ describe('edits of existing documents', () => {
     expect(await versionDirs(io)).toEqual(dirs);
     calls.length = 0;
     expect((await runUpdate(io)).status).toBe('unchanged');
-    expect(calls).toHaveLength(9);
+    expect(calls).toHaveLength(10);
   });
 });
 
@@ -650,7 +650,7 @@ describe('cards the server sends incomplete are retried', () => {
     expect((await readState(io)).sourcesSeen).not.toBeNull();
     calls.length = 0;
     expect((await runUpdate(io)).status).toBe('unchanged');
-    expect(calls).toHaveLength(9);
+    expect(calls).toHaveLength(10);
   });
 });
 

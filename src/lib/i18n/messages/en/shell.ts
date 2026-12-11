@@ -17,6 +17,7 @@ export const shell: Messages['shell'] = {
     ltm: 'LTM cards',
     evos: 'Evolutions',
     draft: 'Draft',
+    badges: 'Special Badges',
     settings: 'Settings',
   },
   navShort: {

@@ -65,3 +65,25 @@
   .draft-trophies svg { width: 15px; height: 15px; }
   .draft-era { font-size: 8px; padding: 2px 5px; }
 }
+
+/* Draft > Copas (pages/draft/DraftCups.tsx): SBC-style tiles and an informative cup box. */
+.cup-badge { flex: none; object-fit: contain; filter: drop-shadow(0 0 8px rgba(0, 0, 0, 0.5)); }
+.cup-boost { margin: 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--text); }
+.cup-boost img { object-fit: contain; }
+.cup-boost-tag {
+  padding: 1px 7px; border-radius: 6px; background: var(--neon); color: var(--on-neon); font-size: 10.5px; font-weight: 900;
+  font-style: italic; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.cup-detail-body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 14px; }
+.cup-detail-card { display: grid; place-items: center; }
+.cup-detail-body .sbc-card { margin: 0; }
+@media (max-width: 900px) { .cup-detail-body { grid-template-columns: minmax(0, 1fr); } }
+
+/* Draft home (pages/draft/DraftHome.tsx): the SBC home boxes, one row of two, with room for the 3 cards. */
+.draft-home { height: auto; grid-auto-rows: auto; }
+.draft-home .sbcb-apt { min-height: 380px; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+.draft-home .sbcb-collage-item { flex: none; }
+.draft-home .sbcb-collage-item.n1 { margin-right: -44px; }
+.draft-home .sbcb-collage-item.n2 { margin-left: -44px; }
+@media (max-width: 1200px) { .draft-home { grid-template-columns: minmax(0, 1fr); } }
+

@@ -4,6 +4,8 @@ import { parseFirstSeen } from '../lib/cards/newPlayers';
 import { BASES } from '../lib/platform/platform';
 import type { CardStyle, DataBundle, DraftData, EvoData, FatalData, Formation, LtmData, Lookups, Player, RewardInfo, SbcData } from './types';
 import { t } from '../lib/i18n';
+import { asDraftCups } from '../lib/draft/draftCups';
+import { asSpecialBadges } from '../lib/badges/specialBadges';
 
 const DATA_URL = BASES.data;
 
@@ -56,7 +58,7 @@ export function asDraft(raw: unknown): DraftData | null {
 }
 
 export async function loadData(): Promise<DataBundle> {
-  const [players, lookups, cardStyles, formations, sbcs, rewards, evos, ltm, fatal, fatalSquads, fatalBest, firstSeen, objectives, draft, releaseDates, sbcSolutions, sbcSeen] = await Promise.all([
+  const [players, lookups, cardStyles, formations, sbcs, rewards, evos, ltm, fatal, fatalSquads, fatalBest, firstSeen, objectives, draft, releaseDates, sbcSolutions, sbcSeen, draftCups, specialBadges] = await Promise.all([
     getJson<{ cols: string[]; rows: unknown[][] }>('players.json'),
     getJson<Lookups>('lookups.json'),
     getJson<Record<string, CardStyle>>('card_styles.json'),
@@ -75,6 +77,9 @@ export async function loadData(): Promise<DataBundle> {
     getOptionalJson('sbc_solutions.json'),
     // When each SBC / group first came out, from the published data packages (installed with the app; the updater stamps newer ones).
     getOptionalJson('sbc_seen.json'),
+    // Draft Cups (server cups, updated by the updater, plus the game's built-in ones) and the Special Badges (from the APK).
+    getOptionalJson('draft_cups.json'),
+    getOptionalJson('special_badges.json'),
   ]);
   const list = rowsToPlayers(players.cols, players.rows);
   return {
@@ -84,5 +89,6 @@ export async function loadData(): Promise<DataBundle> {
     // on this PC, which made weeks-old SBCs look new after a fresh install.
     firstSeen: { ...parseFirstSeen(firstSeen), ...parseFirstSeen(sbcSeen) }, objectives: asObjectives(objectives),
     draft: asDraft(draft), releaseDates: parseReleaseDates(releaseDates), sbcSolutions,
+    draftCups: asDraftCups(draftCups), specialBadges: asSpecialBadges(specialBadges),
   };
 }

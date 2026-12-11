@@ -1,117 +1,82 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Card } from '../components/Card';
-import { StatsPanel } from '../components/StatsPanel';
-import type { DataBundle } from '../data/types';
-import { draftImgUrl, hideOnError } from '../lib/cards/assets';
-import { draftLeagueView, eraLabel, extraText, winsText, type DraftLeagueView, type DraftRewardView } from '../lib/objectives/draftView';
+import { BackHeader, unsavedEscapeNotice } from '../components/BackHeader';
+import { scrollMainTop } from '../components/MobileBack';
+import type { DataBundle, DraftCup, Player } from '../data/types';
+import { useEscapeBack } from '../hooks/useEscapeBack';
 import { buildIndex, type IndexedPlayer } from '../lib/cards/playerFilters';
-import { useCardFlight } from '../lib/motion/useCardFlight';
-import { useElementWidth } from '../lib/platform/useElementWidth';
+import { cupCard } from '../lib/draft/draftCups';
+import { cupPreview, leaguePreview } from '../lib/draft/draftHome';
+import { Rich } from '../lib/i18n/Rich';
+import { useT } from '../lib/i18n/useT';
+import { draftLeagueView } from '../lib/objectives/draftView';
+import { DraftCupDetail, DraftCupGrid } from './draft/DraftCups';
+import { DraftHome, type DraftPlace } from './draft/DraftHome';
+import { DraftLeagues } from './draft/DraftLeagues';
 import { PlayerDetail } from './players/PlayerDetail';
 import '../styles/players.css';
 import '../styles/draft.css';
-import { useT } from '../lib/i18n/useT';
-import { Rich } from '../lib/i18n/Rich';
+import '../styles/sbcBrowse.css';
+import '../styles/sbcs.css';
 
-const MAX_CARD = 190;
-const MIN_CARD = 92;
-/** Horizontal room of one reward column besides the card (gaps + padding of the league box). */
-const COLUMN_GAP = 16;
-const BOX_PADDING = 44;
-
-/** Card width so the 3 cards of a league fit side by side in the list width. */
-const cardWidth = (listWidth: number): number =>
-  Math.max(MIN_CARD, Math.min(MAX_CARD, Math.floor((listWidth - BOX_PADDING - COLUMN_GAP * 2) / 3)));
-
-function Trophies({ count }: { count: number }) {
-  return (
-    <span className="draft-trophies" aria-hidden="true">
-      {Array.from({ length: count }, (_, i) => (
-        <svg key={i} viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4" /></svg>
-      ))}
-    </span>
-  );
-}
-
-interface RewardProps { reward: DraftRewardView; width: number; data: DataBundle; onOpen: (id: string) => void }
-
-function DraftReward({ reward: r, width, data, onOpen }: RewardProps) {
-  const t = useT();
-  return (
-    <li className={`draft-reward ${r.era}`}>
-      <div className="draft-reward-goal">
-        <Trophies count={r.wins} />
-        <p className="draft-wins">{winsText(r.wins)}</p>
-      </div>
-      <div className="draft-reward-card" style={{ width }}>
-        <span className="draft-era">{eraLabel(r.era)}</span>
-        {r.player
-          ? <Card player={r.player} style={data.cardStyles[r.player.cardBg]} width={width} onClick={() => onOpen(r.player!.id)} />
-          : <div className="draft-missing" style={{ width, height: Math.round(width * 1.38) }}>{t('draft.missing')}</div>}
-      </div>
-      {/* The game stats (ATA / CON / DEF) under the card, like the home screen. */}
-      {r.player && <div className="draft-reward-stats" style={{ width }}><StatsPanel player={r.player} /></div>}
-    </li>
-  );
-}
-
-function DraftLeagueBox({ view, width, data, onOpen }: { view: DraftLeagueView; width: number; data: DataBundle; onOpen: (id: string) => void }) {
-  const t = useT();
-  const { league } = view;
-  const titleId = `draft-${league.id}`;
-  return (
-    <li className="panel draft-league reveal" aria-labelledby={titleId}>
-      <div className="draft-league-head">
-        {league.badge && (
-          <img className="draft-badge" src={draftImgUrl(league.badge)} alt="" width={56} height={56} loading="lazy" onError={hideOnError} />
-        )}
-        <h2 id={titleId} className="draft-league-name">{league.name}</h2>
-        {league.extras.length > 0 && (
-          <ul className="draft-extras" aria-label={t('draft.extrasLabel', { name: league.name })}>
-            {league.extras.map((x) => <li key={extraText(x)}>{extraText(x)}</li>)}
-          </ul>
-        )}
-      </div>
-      <ol className="draft-rewards" aria-label={t('draft.cardsLabel', { name: league.name })}>
-        {view.rewards.map((r) => <DraftReward key={r.wins} reward={r} width={width} data={data} onOpen={onOpen} />)}
-      </ol>
-    </li>
-  );
-}
+interface Place { view: DraftPlace | null; cup: string | null }
+const HOME: Place = { view: null, cup: null };
 
 /**
- * "Draft": the game's Draft Leagues mode. Each league gives 3 cards: one for winning it once, one for twice and one for
- * three times (the game tags them Future / Present / Past), plus some other rewards. A card opens its full sheet.
+ * "Draft": a first screen with two boxes like the SBC home (user's decision 11-12-2026), Ligas (the Draft Leagues mode:
+ * 3 cards per league for winning it 1, 2 and 3 times) and Copas (the game's Draft Cups, informative: boost and rewards).
  */
 export function DraftPage({ data }: { data: DataBundle }) {
   const t = useT();
-  const leagues = useMemo(() => (data.draft?.leagues ?? []).map((l) => draftLeagueView(l, data.byId)), [data.draft, data.byId]);
-  const index = useMemo(() => {
-    const cards = leagues.flatMap((v) => v.rewards.flatMap((r) => (r.player ? [r.player] : [])));
+  const [place, setPlace] = useState<Place>(HOME);
+  const go = useCallback((next: Place) => { setPlace(next); scrollMainTop(); }, []);
+  const leagueCards = useMemo(
+    () => leaguePreview((data.draft?.leagues ?? []).map((l) => draftLeagueView(l, data.byId))), [data.draft, data.byId],
+  );
+  const cups = useMemo(() => data.draftCups ?? [], [data.draftCups]);
+  const cupRewards = useMemo(() => cupPreview(cups), [cups]);
+  const cup = cups.find((c) => c.id === place.cup) ?? null;
+
+  // A cup's card opens its full sheet.
+  const cupIndex = useMemo(() => {
+    const cards = cups.flatMap((c) => cupCard(c, data.byId) ?? []);
     return new Map(buildIndex(cards, data.lookups).map((e) => [e.p.id, e]));
-  }, [leagues, data.lookups]);
-  const [selected, setSelected] = useState<IndexedPlayer | null>(null);
-  const close = useCallback(() => setSelected(null), []);
-  const flight = useCardFlight();
-  const open = (id: string) => flight.launch(() => setSelected(index.get(id) ?? null));
-  const listRef = useRef<HTMLOListElement>(null);
-  const width = cardWidth(useElementWidth(listRef, 900));
+  }, [cups, data.byId, data.lookups]);
+  const [sheet, setSheet] = useState<IndexedPlayer | null>(null);
+  const openCard = useCallback((p: Player) => setSheet(cupIndex.get(p.id) ?? null), [cupIndex]);
+
+  const back = useCallback(() => go(place.cup ? { ...place, cup: null } : HOME), [go, place]);
+  const rootRef = useRef<HTMLElement>(null);
+  const askingToLeave = useEscapeBack(place.view !== null, back, rootRef);
+  const notice = askingToLeave ? unsavedEscapeNotice() : null;
+
+  let body;
+  let sub = null;
+  if (place.view === 'leagues') {
+    sub = <Rich k="draft.leaguesSub" />;
+    body = <><BackHeader backLabel={t('draft.title')} title={t('draft.home.leagues')} onBack={back} notice={notice} /><DraftLeagues data={data} /></>;
+  } else if (place.view === 'cups' && cup) {
+    body = <><BackHeader backLabel={t('draft.home.cups')} title={cup.name} onBack={back} notice={notice} /><DraftCupDetail cup={cup} data={data} onOpenCard={openCard} /></>;
+  } else if (place.view === 'cups') {
+    sub = t('draft.cupsSub');
+    body = (
+      <>
+        <BackHeader backLabel={t('draft.title')} title={t('draft.home.cups')} onBack={back} notice={notice} />
+        <DraftCupGrid data={data} onOpen={(c: DraftCup) => go({ view: 'cups', cup: c.id })} />
+      </>
+    );
+  } else {
+    body = <DraftHome data={data} leagueCards={leagueCards} cupRewards={cupRewards} onOpen={(view) => go({ view, cup: null })} />;
+  }
 
   return (
-    <section className="draft-page" aria-labelledby="draft-title">
+    <section ref={rootRef} className="draft-page" aria-labelledby="draft-title">
       <header className="draft-head reveal">
         <p className="draft-kicker">{t('draft.kicker')}</p>
         <h1 id="draft-title" className="draft-title">{t('draft.title')}</h1>
-        <p className="draft-sub"><Rich k="draft.sub" /></p>
+        {sub && <p className="draft-sub">{sub}</p>}
       </header>
-      {leagues.length === 0
-        ? <p className="panel draft-empty">{t('draft.empty')}</p>
-        : (
-          <ol ref={listRef} className="draft-leagues" {...flight.bind}>
-            {leagues.map((v) => <DraftLeagueBox key={v.league.id} view={v} width={width} data={data} onOpen={open} />)}
-          </ol>
-        )}
-      {selected && <PlayerDetail entry={selected} cardStyle={data.cardStyles[selected.p.cardBg]} onClose={close} />}
+      {body}
+      {sheet && <PlayerDetail entry={sheet} cardStyle={data.cardStyles[sheet.p.cardBg]} onClose={() => setSheet(null)} />}
     </section>
   );
 }

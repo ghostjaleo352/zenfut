@@ -1,4 +1,4 @@
-export type PageId = 'home' | 'players' | 'generator' | 'sbcs' | 'objectives' | 'ltm' | 'evos' | 'draft' | 'settings';
+export type PageId = 'home' | 'players' | 'generator' | 'sbcs' | 'objectives' | 'ltm' | 'evos' | 'draft' | 'badges' | 'settings';
 
 export interface PageDef {
   id: PageId;
@@ -20,6 +20,8 @@ export const PAGES: PageDef[] = [
   { id: 'evos', short: true, icon: 'M4 18l5-6 4 3 7-9M15 6h5v5' },
   // Draft Leagues: a trophy (each league gives a card for winning it 1, 2 and 3 times).
   { id: 'draft', icon: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4' },
+  // Special Badges: a badge shield (the sidebar shows the game's 100% Collection badge, see NavIcon).
+  { id: 'badges', icon: 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4' },
   // Configuración: updates, sync and "Acerca de" (more blocks slot into src/pages/settings/sections.ts).
   { id: 'settings', short: true, pinned: true, icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1 2-3.4z' },
 ];

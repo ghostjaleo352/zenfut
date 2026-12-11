@@ -3,7 +3,7 @@ import { common, shell } from './shell';
 import { settings } from './settings';
 import { components, stats } from './components';
 import { home, players } from './players';
-import { draft, objectives } from './objectives';
+import { badges, draft, objectives } from './objectives';
 import { sbc } from './sbc';
 import { rewards } from './rewards';
 import { evos, ltm } from './evos';
@@ -11,7 +11,7 @@ import { generator } from './generator';
 import { fatal } from './fatal';
 import { guide } from './guide';
 
-export const es = { common, shell, settings, stats, components, home, players, objectives, draft, sbc, rewards, ltm, evos, generator, fatal, guide };
+export const es = { common, shell, settings, stats, components, home, players, objectives, draft, badges, sbc, rewards, ltm, evos, generator, fatal, guide };
 
 /** Shape every other language must have (see ../en). */
 export type Messages = typeof es;

@@ -14,6 +14,7 @@ import { GeneratorPage } from './pages/GeneratorPage';
 import { SbcPage } from './pages/SbcPage';
 import { EvosPage } from './pages/EvosPage';
 import { DraftPage } from './pages/DraftPage';
+import { BadgesPage } from './pages/BadgesPage';
 import { ObjectivesPage } from './pages/ObjectivesPage';
 import { LtmPage } from './pages/LtmPage';
 import { prefersReducedMotion } from './lib/cards/assets';
@@ -174,6 +175,7 @@ export function App() {
   else if (page === 'objectives') content = <ObjectivesPage data={data} />;
   else if (page === 'evos') content = <EvosPage data={data} evo={evo} />;
   else if (page === 'draft') content = <DraftPage data={data} />;
+  else if (page === 'badges') content = <BadgesPage data={data} />;
   else if (KEEP_ALIVE.includes(page)) content = null; // kept mounted below so their state survives navigation
 
   return (

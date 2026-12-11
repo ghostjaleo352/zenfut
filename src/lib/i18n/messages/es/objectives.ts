@@ -108,4 +108,33 @@ export const draft = {
   coins: '{amount} monedas',
   pick: 'Elección de jugador {rating} ×{count}',
   pack: 'Sobre {label} ×{count}',
+  home: {
+    label: 'Apartados del Draft',
+    leagues: 'Ligas',
+    cups: 'Copas',
+    open: 'Abrir {name}',
+    count: 'En el juego',
+    latest: 'Lo último',
+  },
+  leaguesSub: 'Gana una liga del modo Draft Leagues para llevarte sus cartas: la primera al ganarla <b>1 vez</b>, la segunda a las <b>2</b> y la tercera a las <b>3</b>. Pulsa una carta para ver su ficha.',
+  cupsSub: 'Las Draft Cups del juego (sin la Daily Cup). Gana la copa para llevarte sus premios; el boost dice qué cartas ayudan en el draft.',
+  cupsEmpty: 'Los datos instalados no traen copas de draft.',
+  boost: 'Boost',
+  cupRewards: 'Premios por ganar la copa',
+  rewardsCount: { one: '{n} premio', other: '{n} premios' },
+  openCup: 'Ver la copa {name}',
+};
+
+/** Special Badges: the game's challenges with 3 levels of rewards (Badges > SPECIAL). */
+export const badges = {
+  kicker: 'ZENFUT · Badges',
+  title: 'Special Badges',
+  sub: 'Los retos del juego que dan premios, en el orden del juego. Cada badge tiene 3 niveles: pulsa una para ver qué pide cada nivel y qué da.',
+  empty: 'Los datos instalados no traen Special Badges.',
+  event: 'Evento: {mode}',
+  modes: { higherLower: 'Higher Lower', packDuos: 'Pack Duos' },
+  level: 'Nivel {n}',
+  rewards: 'Premios del nivel {n}',
+  open: 'Ver la badge {name}',
+  levelsLabel: 'Niveles de {name}',
 };
