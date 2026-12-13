@@ -1,13 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
+import { BRAND } from '../../brand';
 import { IS_WEB } from '../../lib/platform/platform';
 import { qrImage } from '../../lib/sync/qr';
-import { WEB_APP_URL, formatSyncCode, generateSyncCode, normalizeSyncCode, syncLink } from '../../lib/sync/syncDoc';
+import { formatSyncCode, generateSyncCode, normalizeSyncCode, syncLink } from '../../lib/sync/syncDoc';
 import { getCloudSync, useSyncState } from '../../lib/sync/syncRuntime';
 import { syncStatusText } from '../../lib/sync/syncText';
 import { ConfirmBar } from '../../components/ConfirmBar';
 import { t as translate } from '../../lib/i18n';
 import { useT } from '../../lib/i18n/useT';
 
+/**
+ * The public address of the web app (no code): what can be shared with anyone. Not in syncDoc: the server Functions
+ * share that module and cannot read the build-time brand (their deploy failed with `__BRAND__ is not defined`).
+ */
+const WEB_APP_URL = BRAND.siteUrl;
 const NOTE_MS = 5000;
 
 async function copyText(text: string): Promise<boolean> {

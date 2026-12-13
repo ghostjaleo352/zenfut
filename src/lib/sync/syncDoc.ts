@@ -1,4 +1,3 @@
-import { BRAND } from '../../brand';
 /**
  * The document the cloud sync moves between the PC, the phone and the server (functions/api/sync.ts), plus the rules that
  * decide which side wins. Pure and dependency-free: the browser, the Electron renderer and the Cloudflare Function all
@@ -150,9 +149,6 @@ export function normalizeSyncCode(text: string): string | null {
 
 /** "ABCDE-FGHIJ-KLMNO-PQRST-UVWXY-Z" style grouping for display (the first groups have 5 characters). */
 export const formatSyncCode = (code: string): string => (code.match(/.{1,5}/g) ?? []).join('-');
-
-/** The public address of the web app (no code): what can be shared with anyone. */
-export const WEB_APP_URL = BRAND.siteUrl;
 
 /** The link the QR code carries: opening it on the phone stores the code (the fragment is never sent to a server). */
 export const syncLink = (origin: string, code: string): string => `${origin.replace(/\/+$/, '')}/#sync=${code}`;
