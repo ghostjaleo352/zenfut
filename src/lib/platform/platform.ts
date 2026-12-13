@@ -7,7 +7,7 @@ import { formatDate, t } from '../i18n';
 export interface Bases { data: string; assets: string }
 
 export const ELECTRON_BASES: Bases = { data: 'zenfut://data', assets: 'zenfut://assets' };
-export const WEB_BASES: Bases = { data: './data', assets: '../cards/assets' };
+export const WEB_BASES: Bases = { data: './data', assets: './assets' };
 /** The game's own CDN, the only place faces are loaded from in the web build (they are never shipped: 133 MB). */
 export const FACE_CDN = BRAND.cdnBase;
 

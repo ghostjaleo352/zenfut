@@ -7,7 +7,7 @@ describe('basesFor', () => {
     expect(basesFor(false)).toEqual({ data: 'zenfut://data', assets: 'zenfut://assets' });
   });
   it('uses paths relative to the page in the web build', () => {
-    expect(basesFor(true)).toEqual({ data: './data', assets: '../cards/assets' });
+    expect(basesFor(true)).toEqual({ data: './data', assets: './assets' });
   });
 });
 
