@@ -209,6 +209,9 @@ ipc.on('win:toggle-maximize', (e) => {
   else w.maximize();
 });
 ipc.on('win:close', (e) => fromSender(e)?.close());
+// localStorage reaches the disk lazily: a preference saved just before the app is killed (Task Manager, shutdown) was
+// lost. The page asks for this after every save so it is on disk at once.
+ipc.on('storage:flush', () => session.defaultSession.flushStorageData());
 ipc.handle('win:is-maximized', (e) => Boolean(fromSender(e)?.isMaximized()));
 // Read-only: the app's version (package.json) for Configuración > Acerca de.
 ipc.handle('app:version', () => app.getVersion());

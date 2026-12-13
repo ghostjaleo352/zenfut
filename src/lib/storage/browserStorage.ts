@@ -15,6 +15,15 @@ export function browserStorage(): Storage | null {
   }
 }
 
+/** Asks the desktop app to write localStorage to disk now, so a just-saved preference survives the app being killed. */
+function flushToDisk(): void {
+  try {
+    if (typeof window !== 'undefined') window.zenfut?.flushStorage?.();
+  } catch {
+    // no bridge (web build, tests): the browser keeps it
+  }
+}
+
 /**
  * `parse` of the raw text saved under `key` (null when nothing is saved or there is no storage), or `fallback` when
  * reading or parsing throws (storage blocked).
@@ -32,6 +41,7 @@ export function writeStoredJson(storage: Pick<Storage, 'setItem'> | null, key: s
   if (!storage) return false;
   try {
     storage.setItem(key, JSON.stringify(value));
+    flushToDisk();
     return true;
   } catch {
     return false;
@@ -43,6 +53,7 @@ export function writeStoredText(storage: Pick<Storage, 'setItem'> | null, key: s
   if (!storage) return false;
   try {
     storage.setItem(key, text);
+    flushToDisk();
     return true;
   } catch {
     return false;

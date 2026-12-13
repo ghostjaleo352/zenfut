@@ -114,3 +114,16 @@ export function ltmCardsForCap(
     return [ltmCardAt(base, card, ltmRatingForCap(card, saved, cap) ?? clampLtmRating(card, saved))];
   });
 }
+
+/**
+ * The game's cards as a rival can field them under `cap`: every LTM card levelled up as far as the cap allows (the
+ * rival is assumed to have maxed it), in place of its start-rating game card. Used by the My Club duel guide, whose
+ * rival squads and clue candidates otherwise only knew the LTM cards at their start rating.
+ */
+export function rivalPlayersWithLtm(
+  players: readonly Player[], data: LtmData, byId: ReadonlyMap<string, Player>, cap: number,
+): Player[] {
+  const maxed = Object.fromEntries(data.cards.map((c) => [c.id, c.maxRating]));
+  const levelled = new Map(ltmCardsForCap(data, byId, maxed, cap).map((p) => [p.id, p]));
+  return levelled.size ? players.map((p) => levelled.get(p.id) ?? p) : [...players];
+}

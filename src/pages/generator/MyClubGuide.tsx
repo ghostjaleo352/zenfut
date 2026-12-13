@@ -3,6 +3,7 @@ import { StepTrack } from '../../components/StepTrack';
 import type { DataBundle, Player } from '../../data/types';
 import { rivalCardFor, type Bonus, type FatalCard } from '../../engine/fatal';
 import { attackCover } from '../../engine/myClubSafe';
+import { rivalPlayersWithLtm } from '../../engine/ltm';
 import {
   adviseAnswer, adviseChoice, GUIDE_RIVALS, guideStatus, type Advice, type GuideStatus, type Outcome, type RivalClue,
 } from '../../engine/myClubGuide';
@@ -103,13 +104,18 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr, bonuses, maxIc
   const rootRef = useRef<HTMLElement>(null);
   const refocus = useRef(false);
 
+  // The rival's cards: the game's, with every LTM card levelled up as far as the rival cap allows.
+  const rivalCards = useMemo(() => {
+    const players = rivalPlayersWithLtm(data.players, data.ltm, data.byId, opponentMaxOvr);
+    return { players, byId: new Map(players.map((p) => [p.id, p])) };
+  }, [data.players, data.ltm, data.byId, opponentMaxOvr]);
   const rivals = useMemo(
-    () => sampleOpponents(data.players, data.formations, opponentMaxOvr, GUIDE_RIVALS, GUIDE_SEED, bonuses, 'myclub', maxIcons),
-    [data.players, data.formations, opponentMaxOvr, bonuses, maxIcons],
+    () => sampleOpponents(rivalCards.players, data.formations, opponentMaxOvr, GUIDE_RIVALS, GUIDE_SEED, bonuses, 'myclub', maxIcons),
+    [rivalCards, data.formations, opponentMaxOvr, bonuses, maxIcons],
   );
   const hintIndex = useMemo(() => buildHintIndex(data.lookups), [data.lookups]);
   const { rivalTools, clueOf } = useMemo(() => {
-    const allowed = data.players.filter((p) => p.rating <= opponentMaxOvr);
+    const allowed = rivalCards.players.filter((p) => p.rating <= opponentMaxOvr);
     // Candidates (slot + attribute) and clues are computed the first time they are used.
     const candidates = new Map<string, readonly Player[]>();
     const clues = new Map<string, RivalClue>();
@@ -124,10 +130,10 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr, bonuses, maxIc
       return found;
     };
     const makeClue = (input: RivalInput): RivalClue => {
-      const known = input.known ? data.byId.get(input.known.id) : undefined;
+      const known = input.known ? rivalCards.byId.get(input.known.id) : undefined;
       if (known) return knownClue(known, bonuses);
       if (input.slot) return candidatesClue(candidatesOf(input.slot, input.hints) ?? [], bonuses);
-      if (input.hints.length) return hintClue(input.hints, data.players, data.byId, opponentMaxOvr, bonuses);
+      if (input.hints.length) return hintClue(input.hints, rivalCards.players, rivalCards.byId, opponentMaxOvr, bonuses);
       return { fits: () => true, standIns: [] };
     };
     const clueOf = (input: RivalInput) => {
@@ -140,19 +146,19 @@ export function MyClubGuide({ squad, cards, data, opponentMaxOvr, bonuses, maxIc
       return clue;
     };
     const labelOf = (id: string) => {
-      const p = data.byId.get(id);
+      const p = rivalCards.byId.get(id);
       return p ? cardLabel(p) : id;
     };
     const rivalTools: RivalTools = {
       hintIndex, slots: slotOptions(data.formations), knownIndex: buildLockIndex(allowed), candidatesOf, labelOf,
     };
     return { rivalTools, clueOf };
-  }, [data.players, data.byId, data.formations, hintIndex, opponentMaxOvr, bonuses]);
+  }, [rivalCards, data.formations, hintIndex, opponentMaxOvr, bonuses]);
   // My turn: every card the rival could answer with (under the cap, with the week bonuses), for "pierdes contra …".
   const rivalPool = useMemo(() => {
     const card = rivalCardFor(bonuses);
-    return data.players.filter((p) => p.rating <= opponentMaxOvr).map((p) => card(p));
-  }, [data.players, opponentMaxOvr, bonuses]);
+    return rivalCards.players.filter((p) => p.rating <= opponentMaxOvr).map((p) => card(p));
+  }, [rivalCards, opponentMaxOvr, bonuses]);
   const info = useMemo(() => {
     const names = new Map(squad.map((p) => [p.id, p.name]));
     const byId = new Map(cards.map((c) => [c.id, { name: names.get(c.id) ?? c.id, card: c }]));

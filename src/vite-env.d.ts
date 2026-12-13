@@ -4,6 +4,8 @@ interface AppBridge {
   minimize(): void;
   toggleMaximize(): void;
   close(): void;
+  /** Writes the page's localStorage to disk now (missing in bridges older than 1.35.5). */
+  flushStorage?(): void;
   isMaximized(): Promise<boolean>;
   onMaximizedChange(cb: (maximized: boolean) => void): () => void;
   /** Desktop only: the page zoom in percent after Ctrl + wheel / Ctrl +/-/0. */

@@ -11,6 +11,7 @@ contextBridge.exposeInMainWorld('zenfut', {
   minimize: () => ipcRenderer.send('win:minimize'),
   toggleMaximize: () => ipcRenderer.send('win:toggle-maximize'),
   close: () => ipcRenderer.send('win:close'),
+  flushStorage: () => ipcRenderer.send('storage:flush'),
   isMaximized: () => ipcRenderer.invoke('win:is-maximized'),
   onMaximizedChange: (cb) => subscribe('win:maximized', cb, Boolean),
   onZoomChange: (cb) => subscribe('zoom:changed', cb, Number),

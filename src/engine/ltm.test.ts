@@ -5,7 +5,7 @@ import { rowsToPlayers } from '../data/store';
 import type { LtmData, Player } from '../data/types';
 import { formatPoints } from '../lib/cards/ltmView';
 import {
-  clampLtmRating, costTable, LTM_STATS, ltmCardAt, ltmCardsForCap, ltmDataProblems, ltmRatingForCap, upgradeCost,
+  clampLtmRating, costTable, LTM_STATS, ltmCardAt, ltmCardsForCap, ltmDataProblems, ltmRatingForCap, rivalPlayersWithLtm, upgradeCost,
 } from './ltm';
 
 const dataDir = resolve(__dirname, '../../data');
@@ -156,5 +156,31 @@ describe('LTM cards under a Fatal rating cap', () => {
     expect(forCap.find((p) => p.id === comuzzo.id)).toEqual(ltmCardAt(base, comuzzo, 82));
     expect(forCap.find((p) => p.id === card('Karetsas').id)!.rating).toBe(85); // dropped by the cap filter
     expect(forCap.find((p) => p.id === card('Ngumoha').id)).toBe(byId.get(card('Ngumoha').id));
+  });
+});
+
+describe('rivalPlayersWithLtm (My Club duel guide rivals)', () => {
+  it('replaces each LTM game card with the card levelled up to its max when the cap allows it', () => {
+    const out = rivalPlayersWithLtm(players, ltm, byId, 99);
+    expect(out).toHaveLength(players.length);
+    for (const c of ltm.cards) {
+      const p = out.find((x) => x.id === c.id)!;
+      expect(p.rating).toBe(c.maxRating);
+      expect(p.PAC).toBe(c.statsByRating[c.maxRating].PAC);
+    }
+  });
+
+  it('under a lower cap the LTM card plays at the cap, not at its start rating', () => {
+    const c = ltm.cards[0];
+    const cap = c.startRating + 5;
+    expect(rivalPlayersWithLtm(players, ltm, byId, cap).find((x) => x.id === c.id)!.rating).toBe(cap);
+  });
+
+  it('leaves every other card as it is and does not touch the input', () => {
+    const before = players.map((p) => p.rating);
+    const out = rivalPlayersWithLtm(players, ltm, byId, 99);
+    const ltmIds = new Set(ltm.cards.map((c) => c.id));
+    out.forEach((p, i) => { if (!ltmIds.has(p.id)) expect(p).toBe(players[i]); });
+    expect(players.map((p) => p.rating)).toEqual(before);
   });
 });
