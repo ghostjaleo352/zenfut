@@ -80,6 +80,7 @@ export const fatal = {
       queued: 'en cola: empieza en breve',
       waitingBest: 'esperando a que termine el Best',
       etaUnknown: 'calculando el tiempo restante…',
+      working: 'plantilla {n} de {total} · lleva {m} min',
       etaUnderMinute: 'menos de 1 min',
       etaMinutes: 'faltan ~{m} min',
       etaHours: 'faltan ~{h} h {m} min',

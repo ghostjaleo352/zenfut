@@ -81,6 +81,7 @@ export const fatal: Messages['fatal'] = {
       queued: 'queued: starting soon',
       waitingBest: 'waiting for the Best squads to finish',
       etaUnknown: 'working out the time left…',
+      working: 'plantilla {n} of {total} · {m} min so far',
       etaUnderMinute: 'less than 1 min',
       etaMinutes: '~{m} min left',
       etaHours: '~{h} h {m} min left',

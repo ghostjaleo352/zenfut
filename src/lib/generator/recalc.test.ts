@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { etaText, recalcDay, remainingMs } from './recalc';
+import { etaText, progressText, recalcDay, remainingMs } from './recalc';
 
 const MIN = 60_000;
 
@@ -20,6 +20,14 @@ describe('time left of a recalculation', () => {
     expect(etaText(30_000)).toBe('menos de 1 min');
     expect(etaText(12.4 * MIN)).toBe('faltan ~12 min');
     expect(etaText(95 * MIN)).toBe('faltan ~1 h 35 min');
+  });
+
+  it('before a pace exists, names the plantilla being computed and the minutes spent (never a frozen 0%)', () => {
+    expect(progressText({ done: 1, total: 14, startedAt: 0, startDone: 1 }, 3.5 * MIN)).toBe('plantilla 2 de 14 · lleva 3 min');
+    expect(progressText({ done: 0, total: 14, startedAt: 0, startDone: 0 }, 20_000)).toBe('plantilla 1 de 14 · lleva 0 min');
+    // With a pace or without a start time it is the usual time-left text.
+    expect(progressText({ done: 6, total: 14, startedAt: 0, startDone: 2 }, 20 * MIN)).toBe('faltan ~40 min');
+    expect(progressText({ done: 0, total: 14, startedAt: null, startDone: null }, MIN)).toBe('calculando el tiempo restante…');
   });
 
   it('names the day as dd/mm/yy', () => {

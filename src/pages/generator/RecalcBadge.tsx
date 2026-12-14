@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { BestShown } from '../../engine/bestFile';
-import { etaText, recalcDay, remainingMs } from '../../lib/generator/recalc';
+import { progressText, recalcDay } from '../../lib/generator/recalc';
 import type { FatalSquadsState } from './fatalSquadsService';
 import { t } from '../../lib/i18n';
 
@@ -17,7 +17,7 @@ export function bestRecalc(shown: BestShown | null, now: number): RecalcInfo | n
   if (!p) return null;
   return {
     title: t('fatal.best.recalc.title', { day: recalcDay(p.startedAt ?? now) }),
-    detail: p.computing ? etaText(remainingMs(p, now)) : t('fatal.best.recalc.queued'),
+    detail: p.computing ? progressText(p, now) : t('fatal.best.recalc.queued'),
     fraction: p.total > 0 ? p.done / p.total : 0,
   };
 }
@@ -29,7 +29,7 @@ export function fatalRecalc(state: FatalSquadsState, now: number): RecalcInfo | 
   if (!state.personalizing) return null;
   return {
     title: t('fatal.best.recalc.title', { day: recalcDay(p.startedAt ?? now) }),
-    detail: etaText(remainingMs(p, now)),
+    detail: progressText(p, now),
     fraction: p.total > 0 ? Math.min(1, (p.done + p.fraction) / p.total) : 0,
   };
 }

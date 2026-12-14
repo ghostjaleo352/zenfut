@@ -34,6 +34,18 @@ export function etaText(ms: number | null): string {
   return t('fatal.best.recalc.etaHours', { h: Math.floor(minutes / HOUR_MIN), m: minutes % HOUR_MIN });
 }
 
+/**
+ * The badge's detail line: the time left once this run has a pace; before that (the first plantilla can take several
+ * minutes) the plantilla being computed and the minutes spent on this run, so the badge visibly moves instead of
+ * sitting at "calculando el tiempo restante… · 0%" and looking stuck.
+ */
+export function progressText(p: RunProgress, now: number): string {
+  const ms = remainingMs(p, now);
+  if (ms !== null || p.startedAt === null) return etaText(ms);
+  const minutes = Math.max(0, Math.floor((now - p.startedAt) / MINUTE_MS));
+  return t('fatal.best.recalc.working', { n: Math.min(p.done + 1, p.total), total: p.total, m: minutes });
+}
+
 const two = (n: number): string => String(n).padStart(2, '0');
 
 /** The day as the badge names it: dd/mm/yy (local time). */
