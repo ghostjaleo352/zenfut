@@ -15,12 +15,14 @@
  * these data in them are handed to the search as seeds, so no Best plantilla ends below one (never throws, never needed).
  */
 const FILE = 'fatal_best.json';
-/** The partial file as the cloud document wants it (without the local `updatedAt` stamp). */
-const plain = (file) => {
-  const copy = { ...file };
-  delete copy.updatedAt;
-  return copy;
-};
+/** The fields of a squads file the cloud document accepts (src/lib/squads/squadsDoc.ts isSquadsFile). */
+const CLOUD_FIELDS = ['version', 'bestVersion', 'key', 'caps', 'sim', 'myclub'];
+/**
+ * The partial file as the cloud document wants it: only CLOUD_FIELDS. A partial file read back from disk also carries
+ * the local stamps (updatedAt, startedAt, startDone), and the server refuses unknown fields: every Best upload of a
+ * resumed or restarted run failed with HTTP 400, so the phone never got those Best squads.
+ */
+const plain = (file) => Object.fromEntries(CLOUD_FIELDS.filter((k) => file[k] !== undefined).map((k) => [k, file[k]]));
 
 /**
  * Latest-wins saver: at most one write in flight; while it runs, only the newest value is kept and written next, so the

@@ -87,3 +87,29 @@ describe('Best precompute partial saves', () => {
     expect((partials[partials.length - 1].data as { sim: unknown[] }).sim.filter(Boolean)).toHaveLength(2);
   });
 });
+
+describe('best precompute cloud upload', () => {
+  it('uploads only the fields the cloud document accepts, even when it resumes a partial file with local stamps', async () => {
+    // A partial file read back from disk carries the local stamps of the run that wrote it; the server refuses unknown
+    // fields (HTTP 400 bad_file), so they must not reach the upload.
+    const resumed = { key: KEY, sim: [{ i: 0 }, null, null], myclub: [null, null, null], updatedAt: 1, startedAt: 2, startDone: 1 };
+    const uploads: { part: string; file: Json }[] = [];
+    const best = createBestPrecompute({
+      core: (() => ({ ...fakeCore(), readPartialBest: () => resumed })) as unknown as Deps['core'],
+      readData: async (file) => (file === 'fatal_best.json' ? null : file === 'fatal_squads.json' ? null : {}),
+      store: slowStore(), activeVersion: () => 'v1', note: () => undefined,
+      upload: (async (part: string, payload: { file: Json }) => { uploads.push({ part, file: payload.file }); return true; }) as unknown as Deps['upload'],
+      runWorker: (_job, { onEntry }) => {
+        const p = Promise.resolve().then(() => onEntry({ mode: 'sim', index: 1, entry: { i: 1 } }))
+          .then(() => ({ key: KEY, sim: [], myclub: [] })) as Promise<Json> & { cancel(): void };
+        p.cancel = () => undefined;
+        return p;
+      },
+    });
+    await best.run();
+    expect(uploads.length).toBeGreaterThan(0);
+    for (const { file } of uploads) {
+      expect(Object.keys(file).sort()).toEqual(['key', 'myclub', 'sim']);
+    }
+  });
+});
