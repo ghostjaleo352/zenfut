@@ -51,7 +51,9 @@ describe('evo top 5: the most OP evolved cards', () => {
     const before = top.map((t) => t.base.id);
     const third = top[2];
     expect(withPicked(top, third).map((t) => t.base.id)).toEqual([third.base.id, before[0], before[1], before[3], before[4]]);
-    const outsider = { base: eligible[eligible.length - 1], evolved: eligible[eligible.length - 1] };
+    // A card that is really outside the top 5 (the last eligible one can be in it, depending on the data).
+    const out = eligible.find((p) => !before.includes(p.id))!;
+    const outsider = { base: out, evolved: out };
     const mixed = withPicked(top, outsider);
     expect(mixed).toHaveLength(TOP_EVOLVED);
     expect(mixed.map((t) => t.base.id)).toEqual([outsider.base.id, ...before.slice(0, 4)]);

@@ -34,9 +34,10 @@ export function cardBackground(p: Pick<ServerPlayer, 'color' | 'baseId'> & { pac
   return !BASE_COLORS.has(p.color) && available.has('special') ? 'special' : 'default';
 }
 
-/** bit0 icon, bit1 hero / Hall of FUT, bit2 special (not a base colour). */
+/** bit0 icon, bit1 hero / Hall of FUT, bit2 special (not a base colour), bit3 women's card. */
 const playerFlags = (p: ServerPlayer): number =>
-  (p.leagueId === ICON_LEAGUE ? 1 : 0) | (HERO_CLUBS.has(p.clubId) ? 2 : 0) | (BASE_COLORS.has(p.color) ? 0 : 4);
+  (p.leagueId === ICON_LEAGUE ? 1 : 0) | (HERO_CLUBS.has(p.clubId) ? 2 : 0) | (BASE_COLORS.has(p.color) ? 0 : 4)
+  | (p.man === false ? 8 : 0);
 
 /** p<card id> = special face, n<real player id> = normal face. */
 export const faceKey = (p: ServerPlayer): string => (p.url ? `p${p.id.slice(2)}` : `n${p.baseId}`);

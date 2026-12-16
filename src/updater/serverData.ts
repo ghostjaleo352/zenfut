@@ -24,6 +24,8 @@ export interface ServerPlayer {
   date: number;
   /** true = special face image (by card id), false = normal face (by real player). */
   url: boolean;
+  /** false = a women's card (the game's `man`); absent counts as a men's card. */
+  man: boolean;
 }
 
 const TEXT_FIELDS = ['id', 'name', 'position', 'color'] as const;
@@ -50,6 +52,7 @@ export function asServerPlayer(x: unknown): ServerPlayer | null {
     itemId: num('itemId'), totwNumber: num('totwNumber'), packable: num('packable'), date: num('date'),
     tradable: Boolean(o.tradable), inTokens: Boolean(o.inTokens), inPicks: Boolean(o.inPicks),
     specialChem: typeof o.specialChem === 'string' ? o.specialChem : '', url: Boolean(o.url),
+    man: o.man !== false,
   };
 }
 

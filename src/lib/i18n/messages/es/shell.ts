@@ -17,6 +17,7 @@ export const shell = {
     evos: 'Evoluciones',
     draft: 'Draft',
     badges: 'Special Badges',
+    higherlower: 'Higher / Lower',
     settings: 'Configuración',
   },
   navShort: {

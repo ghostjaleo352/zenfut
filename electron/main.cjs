@@ -382,22 +382,31 @@ async function startApp() {
   // It is enabled on the first launch; a user choice to turn it off is remembered.
   await ensureSchedule().catch((err) => console.error('update schedule setup failed:', err));
   // Know whether a downloaded update is in use before the first data request.
-  await updater.status().catch((err) => console.error('update status failed:', err));
+  const startStatus = await updater.status().catch((err) => { console.error('update status failed:', err); return null; });
   protocol.handle(SCHEME, serveResource);
   createWindow();
   // Data the GitHub job published since the last scheduled run show at once (the page offers to reload). Then some SBC
   // solutions or this week's Best may still be missing (a local update without a package, an update run with the app
   // open, or the user opened it during the scheduled run); with a current package both checks are a no-op.
-  void checkPackageAtStart().finally(() => setTimeout(() => { void precomputeInApp(); }, PRECOMPUTE_START_DELAY_MS));
+  // A new app version brings new installed data, so the downloaded update (built on the old data) is no longer used and
+  // the app fell back to the installer's server data (e.g. an old week's Fatal caps) until the next scheduled run. When
+  // that happens and no package fits, the full update runs at once and rebuilds the server data on the new base.
+  void checkPackageAtStart()
+    .then((installed) => (!installed && startStatus?.current && !startStatus.active ? runUpdate({ notifyUser: false }) : undefined))
+    .catch((err) => console.error('update after a new version failed:', err))
+    .finally(() => setTimeout(() => { void precomputeInApp(); }, PRECOMPUTE_START_DELAY_MS));
 }
 
-/** The newest GitHub data package, if any (see updater.checkPackage); never rejects. */
+/** The newest GitHub data package, if any (see updater.checkPackage); true when one was installed. Never rejects. */
 async function checkPackageAtStart() {
   try {
     const pkg = await updater.checkPackage();
-    if (pkg.status === 'installed') broadcast('update:changed', { result: pkg.result, status: await updater.status() });
+    if (pkg.status !== 'installed') return false;
+    broadcast('update:changed', { result: pkg.result, status: await updater.status() });
+    return true;
   } catch (err) {
     console.error('package check failed:', err);
+    return false;
   }
 }
 

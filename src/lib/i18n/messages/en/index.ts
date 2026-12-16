@@ -11,5 +11,6 @@ import { evos, ltm } from './evos';
 import { generator } from './generator';
 import { fatal } from './fatal';
 import { guide } from './guide';
+import { higherLower } from './higherLower';
 
-export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft, badges, sbc, rewards, ltm, evos, generator, fatal, guide };
+export const en: Messages = { common, shell, settings, stats, components, home, players, objectives, draft, badges, sbc, rewards, ltm, evos, generator, fatal, guide, higherLower };

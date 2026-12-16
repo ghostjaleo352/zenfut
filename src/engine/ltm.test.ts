@@ -17,12 +17,14 @@ const ltm = load<LtmData>('ltm.json');
 const card = (name: string) => ltm.cards.find((c) => c.name === name)!;
 
 describe('LTM data (real game data)', () => {
-  it('4 cards (Comuzzo arrived with 27.0.6), each with its base card in players.json and a full stats table up to 96', () => {
-    expect(ltm.cards.map((c) => c.name)).toEqual(['Comuzzo', 'Ngumoha', 'Xavi Espart', 'Karetsas']);
+  it('6 cards (Comuzzo arrived with 27.0.6, Ethan Mbappe and Esposito with 27.2), each with its base card in players.json and a full stats table', () => {
+    expect(ltm.cards.map((c) => c.name)).toEqual(['Ethan Mbappe', 'Esposito', 'Comuzzo', 'Ngumoha', 'Xavi Espart', 'Karetsas']);
+    const maxOf: Record<string, number> = { 'Ethan Mbappe': 97, Esposito: 97 };
     for (const c of ltm.cards) {
       const base = byId.get(c.id)!;
       expect(base).toMatchObject({ color: 'ltm', rating: c.startRating });
-      expect(c.maxRating).toBe(96);
+      expect(c.maxRating).toBe(maxOf[c.name] ?? 96);
+      expect(Object.keys(c.statsByRating).map(Number).sort((a, b) => a - b).at(-1)).toBe(c.maxRating);
     }
     expect(ltmDataProblems(ltm, byId)).toEqual([]);
   });
@@ -98,33 +100,36 @@ describe('LTM card at a rating [R5/d.n, R5/d.a]', () => {
 });
 
 describe('LTM points [g5/C$a.i]', () => {
+  // 27.2 raised the costs (75 → 76 was 2,200 points in 27.0–27.1, now 2,700) and the table now goes up to 98 → 99.
   it('cost from r to r+1 is costToNext[r]; ranges add up', () => {
-    expect(upgradeCost(ltm.costToNext, 75, 76)).toBe(2200);
+    expect(upgradeCost(ltm.costToNext, 75, 76)).toBe(2700);
     expect(upgradeCost(ltm.costToNext, 75, 75)).toBe(0);
-    expect(upgradeCost(ltm.costToNext, 75, 77)).toBe(2200 + 2500);
-    expect(upgradeCost(ltm.costToNext, 75, 96)).toBe(263400);
-    expect(upgradeCost(ltm.costToNext, 67, 96)).toBe(271400);
-    expect(upgradeCost(ltm.costToNext, 76, 96)).toBe(261200);
+    expect(upgradeCost(ltm.costToNext, 75, 77)).toBe(2700 + 3100);
+    expect(upgradeCost(ltm.costToNext, 75, 96)).toBe(328200);
+    expect(upgradeCost(ltm.costToNext, 67, 96)).toBe(337950);
+    expect(upgradeCost(ltm.costToNext, 76, 96)).toBe(325500);
+    expect(upgradeCost(ltm.costToNext, 74, 97)).toBe(385400);
+    expect(upgradeCost(ltm.costToNext, 77, 97)).toBe(377400);
   });
 
   it('a missing step makes the total unknown (null), never a smaller number', () => {
     const { 80: _gone, ...costs } = ltm.costToNext;
     expect(upgradeCost(costs, 75, 90)).toBeNull();
     expect(upgradeCost(costs, 81, 90)).not.toBeNull();
-    expect(costTable({ ...ltm, costToNext: costs }).find((r) => r.from === 85)!.cumulative).toEqual([null, null, null, null]);
+    expect(costTable({ ...ltm, costToNext: costs }).find((r) => r.from === 85)!.cumulative).toEqual([null, null, null, null, null, null]);
   });
 
   it('table: one row per game step, cumulative points per card only inside its range', () => {
     const rows = costTable(ltm);
-    expect(rows[0]).toMatchObject({ from: 64, to: 65, cost: 150 });
-    expect(rows.at(-1)).toMatchObject({ from: 98, to: 99, cost: 60000 });
-    const row75 = rows.find((r) => r.from === 75)!;
-    // Columns follow ltm.cards: Comuzzo (75), Ngumoha (75), Xavi Espart (67), Karetsas (76).
-    expect(row75.cumulative).toEqual([2200, 2200, 350 + 500 + 700 + 900 + 1100 + 1250 + 1400 + 1800 + 2200, null]);
-    expect(rows.find((r) => r.from === 76)!.cumulative[3]).toBe(2500);
-    expect(rows.find((r) => r.from === 66)!.cumulative).toEqual([null, null, null, null]);
-    expect(rows.find((r) => r.from === 96)!.cumulative).toEqual([null, null, null, null]);
-    expect(rows.find((r) => r.from === 95)!.cumulative).toEqual([263400, 263400, 271400, 261200]);
+    expect(rows[0]).toMatchObject({ from: 64, to: 65, cost: 200 });
+    expect(rows.at(-1)).toMatchObject({ from: 98, to: 99, cost: 75000 });
+    // Columns follow ltm.cards: Ethan Mbappe (74→97), Esposito (77→97), Comuzzo (75), Ngumoha (75), Xavi Espart (67), Karetsas (76).
+    expect(rows.find((r) => r.from === 75)!.cumulative).toEqual([2200 + 2700, null, 2700, 2700, 12450, null]);
+    expect(rows.find((r) => r.from === 76)!.cumulative[5]).toBe(3100);
+    expect(rows.find((r) => r.from === 77)!.cumulative[1]).toBe(3600);
+    expect(rows.find((r) => r.from === 66)!.cumulative).toEqual([null, null, null, null, null, null]);
+    expect(rows.find((r) => r.from === 97)!.cumulative).toEqual([null, null, null, null, null, null]);
+    expect(rows.find((r) => r.from === 96)!.cumulative).toEqual([385400, 377400, null, null, null, null]);
   });
 
   it('points are written with a dot every 3 digits, also for 4-digit numbers', () => {

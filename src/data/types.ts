@@ -237,3 +237,5 @@ export interface DataBundle {
 export const FLAG_ICON = 1;
 export const FLAG_HERO = 2;
 export const FLAG_SPECIAL = 4;
+/** A women's card (the game's `man: false`); the Higher/Lower mode never deals them. */
+export const FLAG_WOMAN = 8;

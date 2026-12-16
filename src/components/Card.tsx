@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { useCardTilt } from '../hooks/useCardTilt';
 import type { CardStyle, Player } from '../data/types';
 import { cardBgUrl, clubUrl, faceUrl, hideOnError, leagueUrl, nationUrl, silhouetteOnError } from '../lib/cards/assets';
@@ -18,11 +18,18 @@ interface Props {
   interactive?: boolean;
   showStats?: boolean;
   onClick?: (p: Player) => void;
+  /**
+   * Higher/Lower: the stat the game marked (overall or a face stat) is highlighted; with onPick, the overall and the 6
+   * stats become buttons to choose it.
+   */
+  statMark?: { selected: string | null; onPick?: (stat: StatKey) => void };
 }
+
+export type StatKey = 'rating' | typeof FC_STATS[number];
 
 
 /** Reusable game card: real rarity background + face + FC stats + nation/league/club badges. */
-export function Card({ player: p, style = DEFAULT_STYLE, width = 180, interactive = true, showStats = false, onClick }: Props) {
+export function Card({ player: p, style = DEFAULT_STYLE, width = 180, interactive = true, showStats = false, onClick, statMark }: Props) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const artIncluded = p.cardBg.startsWith('ltm_'); // LTM backgrounds already contain the player art
@@ -51,12 +58,12 @@ export function Card({ player: p, style = DEFAULT_STYLE, width = 180, interactiv
         {!artIncluded && (
           <img key={p.face} className="card-face" src={faceUrl(p.face)} alt="" loading="lazy" draggable={false} onError={silhouetteOnError} />
         )}
-        <div className="card-rating">{p.rating}</div>
+        <StatValue mark={statMark} stat="rating" label={t('components.card.overall')} className="card-rating">{p.rating}</StatValue>
         <div className="card-pos">{p.pos}</div>
         <div className="card-name" title={p.name}>{p.name}</div>
         <div className="card-stats">
           {FC_STATS.map((k) => (
-            <div key={k} className="card-stat"><span>{k}</span><b>{p[k]}</b></div>
+            <StatValue key={k} mark={statMark} stat={k} label={k} className="card-stat"><span>{k}</span><b>{p[k]}</b></StatValue>
           ))}
         </div>
         <div className="card-badges">
@@ -74,5 +81,21 @@ export function Card({ player: p, style = DEFAULT_STYLE, width = 180, interactiv
         </figcaption>
       )}
     </figure>
+  );
+}
+
+/** A rating or face stat: a plain block, highlighted when it is the marked stat, a button when it can be picked. */
+function StatValue({ mark, stat, label, className, children }: {
+  mark: Props['statMark']; stat: StatKey; label: string; className: string; children: ReactNode;
+}) {
+  const on = mark?.selected === stat;
+  const cls = `${className}${on ? ' card-stat-on' : ''}`;
+  if (!mark?.onPick) return <div className={cls}>{children}</div>;
+  const pick = mark.onPick;
+  return (
+    <button type="button" className={`${cls} card-stat-pick`} aria-pressed={on} aria-label={label}
+      onClick={(e) => { e.stopPropagation(); pick(stat); }}>
+      {children}
+    </button>
   );
 }

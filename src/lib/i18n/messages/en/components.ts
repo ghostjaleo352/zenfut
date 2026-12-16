@@ -24,6 +24,7 @@ export const components: Messages['components'] = {
   points: '{value} points',
   pitch: 'Line-up on the pitch',
   cards: { one: '{n} card', other: '{n} cards' },
+  card: { overall: 'Overall' },
   unsavedEscape: 'You have unsaved changes (swapped cards or a guide match in progress). Press Esc again to leave and discard them.',
   range: {
     title: '{label} range',

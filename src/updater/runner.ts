@@ -19,7 +19,7 @@ import type { DataPackage, PackageWanted } from './packageInstall';
  */
 export const FIRESTORE = `https://firestore.googleapis.com/v1/projects/${BRAND.firestoreProject}/databases/(default)/documents`;
 /** Game version the installed data was extracted from (sources/apk27). Change it when the APK is extracted again. */
-export const BUNDLED_GAME_VERSION = '27.1';
+export const BUNDLED_GAME_VERSION = '27.2';
 const PAGE_SIZE = 300;
 const MAX_PAGES = 10;
 const DOWNLOADS_AT_ONCE = 4;

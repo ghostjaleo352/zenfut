@@ -18,6 +18,7 @@ export const shell: Messages['shell'] = {
     evos: 'Evolutions',
     draft: 'Draft',
     badges: 'Special Badges',
+    higherlower: 'Higher / Lower',
     settings: 'Settings',
   },
   navShort: {

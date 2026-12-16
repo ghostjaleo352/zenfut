@@ -24,6 +24,7 @@ export const components = {
   points: '{value} puntos',
   pitch: 'Alineación sobre el campo',
   cards: { one: '{n} carta', other: '{n} cartas' },
+  card: { overall: 'Media' },
   unsavedEscape: 'Tienes cambios sin guardar (cartas cambiadas o un partido de la guía en curso). Pulsa Esc otra vez para salir y descartarlos.',
   range: {
     title: 'Rango de {label}',
