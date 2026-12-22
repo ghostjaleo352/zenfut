@@ -6,20 +6,26 @@ import type { CardStyle, DataBundle, DraftData, EvoData, FatalData, Formation, L
 import { t } from '../lib/i18n';
 import { asDraftCups } from '../lib/draft/draftCups';
 import { asSpecialBadges } from '../lib/badges/specialBadges';
+import { GAME_PLACEHOLDER, showGameName } from '../updater/safeInput';
 
 const DATA_URL = BASES.data;
 
 async function getJson<T>(file: string): Promise<T> {
   const res = await fetch(`${DATA_URL}/${file}`);
   if (!res.ok) throw new Error(t('shell.app.fileFailed', { file, status: res.status }));
-  return (await res.json()) as T;
+  return readJsonText(await res.text()) as T;
+}
+
+/** Parses a data file; the neutral game-name placeholder of the published data is shown as the game's name. */
+function readJsonText(text: string): unknown {
+  return JSON.parse(text.includes(GAME_PLACEHOLDER) ? showGameName(text) : text);
 }
 
 /** A file the app can live without (it falls back to computing the data itself): null when missing or unreadable. */
 async function getOptionalJson(file: string, init?: RequestInit): Promise<unknown> {
   try {
     const res = await fetch(`${DATA_URL}/${file}`, init);
-    return res.ok ? ((await res.json()) as unknown) : null;
+    return res.ok ? readJsonText(await res.text()) : null;
   } catch {
     return null;
   }
@@ -30,7 +36,7 @@ async function getOptionalJson(file: string, init?: RequestInit): Promise<unknow
 export async function loadFreshOptionalJson(file: string): Promise<unknown> {
   try {
     const res = await fetch(`${DATA_URL}/${file}`, { cache: 'no-store' });
-    return res.ok ? ((await res.json()) as unknown) : null;
+    return res.ok ? readJsonText(await res.text()) : null;
   } catch {
     return null;
   }

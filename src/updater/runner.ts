@@ -9,7 +9,7 @@ import { fatalSquadsJobKey, type FatalSquadsJob } from './fatalSquadsJob';
 import { asObjectives } from '../lib/objectives/objectives';
 import { decodeDoc, docId, seasonNumber, type FsDocument } from './firestore';
 import { BRAND } from '../brand';
-import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, resolveCdnUrl } from './safeInput';
+import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, neutralizeGameName, resolveCdnUrl } from './safeInput';
 import type { DataPackage, PackageWanted } from './packageInstall';
 
 /**
@@ -469,10 +469,12 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
       : {};
     const newStyles = await newDesigns(io, imageDocs, new Set(Object.keys(base.cardStyles)), warnings, inUseStyles);
     const knownRewards = new Set(Object.keys((await io.bundled.readJson('rewards.json')) as object));
-    const result = buildUpdate(base, {
+    const built = buildUpdate(base, {
       config, updates: updateDocs, sbcGroups: groupDocs, evosElite: eliteDocs[0] ?? null, evosStandard: standardDoc,
       fatalSim: fatalSimDoc, fatalMyClub: fatalMyclubDoc, images: imageDocs, objectives: objectiveDocs, newStyles,
     }, { knownRewards, gameVersion: BUNDLED_GAME_VERSION, hasImage: (kind, id) => io.bundled.hasAsset(`img/${kind}/${id}.png`) });
+    // No game name in the saved / published data (the package check refuses it): same neutral ids in every file.
+    const result = { ...built, bundle: neutralizeGameName(built.bundle) };
     warnings.push(...result.problems.warnings);
     // A source with cards that failed validation is not marked as seen: the next run looks at it again.
     const retrySources = result.rejectedFrom.includes('updates') || result.rejectedFrom.includes('sbcGroups') || result.rejectedFrom.includes('evosElite');

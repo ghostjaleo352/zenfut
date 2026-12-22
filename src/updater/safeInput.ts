@@ -10,6 +10,27 @@ const FIRESTORE_HOST = 'firestore.googleapis.com';
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 /** Placeholder the committed data files use for the CDN base (resolved with BRAND.cdnBase where it is read). */
 export const CDN_PLACEHOLDER = '__CDN_BASE__';
+/** Stands for the game's name in published texts (e.g. a card type named after the game); the app shows BRAND.gameName. */
+export const GAME_PLACEHOLDER = '__GAME__';
+
+const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Server data made neutral (the published packages must not carry the game's name): ids such as `<gameId>_icon` (card
+ * types, reward types `inc_<gameId>_icon_30`) become `game_icon`, and the name left in texts becomes GAME_PLACEHOLDER.
+ * Works on the JSON text of a whole bundle, so every file uses the same ids.
+ */
+export function neutralizeGameName<T>(data: T): T {
+  if (!BRAND.gameId) return data;
+  const id = escapeRe(BRAND.gameId);
+  const text = JSON.stringify(data)
+    .replace(new RegExp(`${id}_`, 'gi'), 'game_')
+    .replace(new RegExp(id, 'gi'), GAME_PLACEHOLDER);
+  return JSON.parse(text) as T;
+}
+
+/** GAME_PLACEHOLDER back to the game's name for display (data loaded by the app). */
+export const showGameName = (text: string): string => text.split(GAME_PLACEHOLDER).join(BRAND.gameName ?? 'Game');
 
 export const isSafeId = (id: unknown): id is string => typeof id === 'string' && SAFE_ID.test(id);
 

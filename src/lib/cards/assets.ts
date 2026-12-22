@@ -1,4 +1,5 @@
 import type { SyntheticEvent } from 'react';
+import { BRAND } from '../../brand';
 import { BASES, IS_WEB, cdnFaceUrl } from '../platform/platform';
 
 const ASSETS = BASES.assets;
@@ -21,7 +22,14 @@ export const draftImgUrl = (file: string) => `${ASSETS}/img/draft/${seg(file)}`;
 export const draftCupBadgeUrl = (name: string) => `${ASSETS}/img/draft/cups/${seg(name || 'draft_cup_badge_default')}.webp`;
 /** Special Badge artwork from the APK (img/badge/<image>.webp). */
 export const badgeImgUrl = (image: string) => `${ASSETS}/img/badge/${seg(image)}.webp`;
-export const cardBgUrl = (bg: string) => `${ASSETS}/img/card/${seg(bg)}.png`;
+/**
+ * A card type named after the game (`<gameId>_xxx`, e.g. its own icons) has its design stored as game_xxx (the public repo
+ * carries no brand name): any caller passing the raw colour (SBC reward packs, filters) gets the right file.
+ */
+export const cardBgUrl = (bg: string) => {
+  const file = bg.startsWith(`${BRAND.gameId}_`) ? `game_${bg.slice(BRAND.gameId.length + 1)}` : bg;
+  return `${ASSETS}/img/card/${seg(file)}.png`;
+};
 /** Evolution mode icons from the APK (img/evo/<stem>.png, e.g. evos_mode_pack). */
 export const evoIconUrl = (img: string) => `${ASSETS}/img/evo/${seg(img)}.png`;
 /** Pack / pick / token / coins image extracted from the APK (img/reward/<stem>.png). */

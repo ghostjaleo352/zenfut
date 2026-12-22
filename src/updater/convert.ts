@@ -25,12 +25,18 @@ export type PlayerRow = unknown[];
 const DRAFT_ERA: Readonly<Record<number, string>> = { [-8]: 'past', [-9]: 'present' };
 
 /** Card background: one for this exact card, else its colour, else the generic special / default one. */
+/** `<gameId>_xxx` -> `game_xxx` (the design file of a card type named after the game); other colours as they are. */
+export const gameNeutralColor = (color: string): string =>
+  (color.startsWith(`${BRAND.gameId}_`) ? `game_${color.slice(BRAND.gameId.length + 1)}` : color);
+
 export function cardBackground(p: Pick<ServerPlayer, 'color' | 'baseId'> & { packable?: number }, available: ReadonlySet<string>): string {
   if (p.color === 'draft_league') {
     const era = `draft_league_${DRAFT_ERA[p.packable ?? 0] ?? 'future'}`;
     if (available.has(era)) return era;
   }
-  for (const key of [`${p.color}_${p.baseId}`, p.color]) if (available.has(key)) return key;
+  // Card types named after the game (e.g. its own icons) have their design stored as game_<rest>: no brand name in the repo.
+  const color = gameNeutralColor(p.color);
+  for (const key of [`${color}_${p.baseId}`, color]) if (available.has(key)) return key;
   return !BASE_COLORS.has(p.color) && available.has('special') ? 'special' : 'default';
 }
 

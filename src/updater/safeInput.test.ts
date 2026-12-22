@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BRAND } from '../brand';
-import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, resolveCdnUrl } from './safeInput';
+import { assertAllowedUrl, cleanText, GAME_PLACEHOLDER, isAllowedUrl, isSafeId, neutralizeGameName, resolveCdnUrl, showGameName } from './safeInput';
 
 const cdnHost = new URL(BRAND.cdnBase).host;
 
@@ -41,5 +41,16 @@ describe('cleanText', () => {
     expect(cleanText('a\r\nb\u0000c\u001b[31m')).toBe('a  b c [31m');
     expect(cleanText('x'.repeat(300), 10)).toBe('xxxxxxxxxx...');
     expect(cleanText(undefined)).toBe('');
+  });
+});
+
+describe('neutralizeGameName (published data carries no game name)', () => {
+  const id = BRAND.gameId;
+  it('turns <gameId>_ ids into game_ and the name in texts into the placeholder; the app shows it back', () => {
+    const raw = { color: `${id}_icon`, reward: `inc_${id}_icon_30`, name: `${id[0].toUpperCase()}${id.slice(1)} Icon`, other: 'rare_gold' };
+    const out = neutralizeGameName(raw);
+    expect(out).toEqual({ color: 'game_icon', reward: 'inc_game_icon_30', name: `${GAME_PLACEHOLDER} Icon`, other: 'rare_gold' });
+    expect(JSON.stringify(out).toLowerCase()).not.toContain(id.toLowerCase());
+    expect(showGameName(out.name)).toBe(`${BRAND.gameName ?? 'Game'} Icon`);
   });
 });
