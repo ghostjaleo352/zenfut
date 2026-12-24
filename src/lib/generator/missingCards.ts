@@ -88,6 +88,38 @@ function update(next: MissingIds): void {
   writeStoredMissing(browserStorage(), next);
 }
 
+/* ---- unsaved edits of the "Cartas faltantes" tab: kept in memory (they survive switching tabs, not closing the app)
+   until "Guardar" applies them, so the Fatal squads are recomputed once, not after every card (user, 24-12-2026) ---- */
+
+let draft: MissingIds | null = null;
+
+const sameList = (a: MissingIds, b: MissingIds): boolean => a.length === b.length && a.every((id, i) => id === b[i]);
+
+/** The list the tab shows: the unsaved edits, else the saved list. */
+const readDraft = (): MissingIds => draft ?? read();
+
+function setDraft(next: MissingIds): void {
+  const saved = read();
+  const value = sameList(next, saved) ? null : next;
+  if (value === draft) return;
+  draft = value;
+  listeners.forEach((l) => l());
+}
+
+/** Applies the unsaved edits (nothing when there are none). */
+export function saveMissingDraft(): void {
+  if (draft === null) return;
+  const next = draft;
+  draft = null;
+  if (sameList(next, read())) listeners.forEach((l) => l());
+  else update(next);
+}
+
+/** Drops the unsaved edits (tests; the app keeps them until saved or closed). */
+export function discardMissingDraft(): void {
+  setDraft(read());
+}
+
 export const addMissing = (ids: readonly string[]): void => update(withMissing(read(), ids));
 export const removeMissing = (ids: readonly string[]): void => update(withoutMissing(read(), ids));
 export const clearMissing = (): void => update(NONE);
@@ -118,6 +150,31 @@ const toSet = (ids: MissingIds): ReadonlySet<string> => {
 /** The user's missing cards, shared by the whole app and restored on the next start. `set` is stable while `ids` is. */
 export function useMissingCards(): MissingCards {
   const ids = useSyncExternalStore(subscribe, read);
-  const toggle = useCallback((id: string) => update(toggleMissing(read(), id)), []);
+  const toggle = useCallback((id: string) => {
+    if (draft !== null) setDraft(toggleMissing(draft, id)); // a card marked on the pitch also counts in the tab's edits
+    update(toggleMissing(read(), id));
+  }, []);
   return { ids, set: toSet(ids), add: addMissing, remove: removeMissing, toggle, clear: clearMissing };
+}
+
+export interface MissingDraft extends MissingCards {
+  /** True while there are edits not saved yet. */
+  dirty: boolean;
+  save: () => void;
+}
+
+export const draftAdd = (ids: readonly string[]): void => setDraft(withMissing(readDraft(), ids));
+export const draftRemove = (ids: readonly string[]): void => setDraft(withoutMissing(readDraft(), ids));
+/** What the tab shows now: its list and whether it has unsaved edits. */
+export const missingDraftState = (): { ids: MissingIds; dirty: boolean; saved: MissingIds } => ({ ids: readDraft(), dirty: draft !== null, saved: read() });
+const draftClear = (): void => setDraft(NONE);
+const draftToggle = (id: string): void => setDraft(toggleMissing(readDraft(), id));
+
+/** The "Cartas faltantes" tab: edits the list without applying it until save(). */
+export function useMissingDraft(): MissingDraft {
+  const ids = useSyncExternalStore(subscribe, readDraft);
+  return {
+    ids, set: toSet(ids), add: draftAdd, remove: draftRemove, toggle: draftToggle, clear: draftClear,
+    dirty: draft !== null, save: saveMissingDraft,
+  };
 }

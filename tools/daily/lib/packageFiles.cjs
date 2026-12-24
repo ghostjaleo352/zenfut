@@ -4,7 +4,7 @@ const { repoRoot } = require('./context.cjs');
 
 /** Data files every package must carry (the ones runUpdate writes) and the extra ones that are optional. */
 const REQUIRED_DATA = ['players.json', 'lookups.json', 'sbcs.json', 'evos.json', 'card_styles.json', 'fatal.json', 'objectives.json', 'meta.json', 'first_seen.json'];
-const OPTIONAL_DATA = ['fatal_squads.json', 'fatal_best.json', 'sbc_solutions.json', 'draft_cups.json'];
+const OPTIONAL_DATA = ['fatal_squads.json', 'fatal_best.json', 'sbc_solutions.json', 'draft_cups.json', 'draft.json'];
 const SAFE_NAME = /^[A-Za-z0-9_-]{1,64}$/;
 
 const readJsonFile = (file) => JSON.parse(fs.readFileSync(file, 'utf-8'));
@@ -19,6 +19,14 @@ function referencedImages(versionDir) {
     const name = String(badge ?? '').split('/').pop().replace(/\.png$/, '');
     if (SAFE_NAME.test(name)) out.push(`sbc/${name}.png`);
   }
+  // Badges of the Draft Leagues added from the server (draft.json badgeSbc), stored with the SBC badges.
+  const draftFile = path.join(versionDir, 'draft.json');
+  const leagues = fs.existsSync(draftFile) ? readJsonFile(draftFile).leagues : [];
+  for (const l of Array.isArray(leagues) ? leagues : []) if (SAFE_NAME.test(String(l?.badgeSbc ?? ''))) out.push(`sbc/${l.badgeSbc}.png`);
+  // Badges of the weekly Draft Cups (draft_cups.json badge), downloaded as PNG next to the installed ones.
+  const cupsFile = path.join(versionDir, 'draft_cups.json');
+  const cups = fs.existsSync(cupsFile) ? readJsonFile(cupsFile).cups : [];
+  for (const c of Array.isArray(cups) ? cups : []) if (SAFE_NAME.test(String(c?.badge ?? ''))) out.push(`draft/cups/${c.badge}.png`);
   return out;
 }
 

@@ -6,6 +6,8 @@ interface AppBridge {
   close(): void;
   /** Writes the page's localStorage to disk now (missing in bridges older than 1.35.5). */
   flushStorage?(): void;
+  /** The interface language kept in a file of the app's folder (missing in bridges older than 1.36.6). */
+  prefs?: { getLang(): string | null; setLang(lang: string): void };
   isMaximized(): Promise<boolean>;
   onMaximizedChange(cb: (maximized: boolean) => void): () => void;
   /** Desktop only: the page zoom in percent after Ctrl + wheel / Ctrl +/-/0. */

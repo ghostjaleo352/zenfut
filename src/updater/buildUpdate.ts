@@ -33,6 +33,8 @@ export interface ServerSnapshot {
   images: FsDocument[];
   /** Objective groups (season 27 only is used). */
   objectives: FsDocument[];
+  /** Draft Leagues added from the server (their 3 reward cards are only published there). */
+  draftLeagues?: FsDocument[];
   /** Styles of the new card designs, computed from their images (see cardStyle.ts). */
   newStyles: Record<string, CardStyle>;
 }
@@ -67,7 +69,7 @@ export interface Changes {
 }
 export interface Problems { errors: string[]; warnings: string[] }
 /** Server collections whose cards go into the data (a rejected card there makes the run retry that collection next time). */
-export type CardSource = 'updates' | 'sbcGroups' | 'objectives' | 'evosElite';
+export type CardSource = 'updates' | 'sbcGroups' | 'objectives' | 'evosElite' | 'draftLeagues';
 export interface UpdateResult {
   bundle: Bundle; changes: Changes; problems: Problems;
   /** Collections with at least one card that failed validation (their valid cards are still installed). */
@@ -303,6 +305,7 @@ export function buildUpdate(base: Bundle, server: ServerSnapshot, options: Updat
     ...groupDocs.flatMap((g) => readCards('sbcGroups', g.players)),
     ...objectiveDocs.flatMap((d) => readCards('objectives', decodeDoc(d).players)),
     ...list(eliteDoc?.evos).flatMap((e) => readCards('evosElite', (e as Record<string, unknown> | null)?.players)),
+    ...bySeason(server.draftLeagues ?? []).flatMap((d) => readCards('draftLeagues', decodeDoc(d).players)),
   ];
   if (rejected) warnings.push(`${rejected} cartas del servidor venían incompletas y se han ignorado (se volverá a intentar en la próxima actualización).`);
   const merged = mergePlayers(base.players, incoming, backgrounds);

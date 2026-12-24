@@ -67,6 +67,7 @@ function guardIpc(ipcMain, isTrustedSender, onRefused = () => undefined) {
       ipcMain.on(channel, (event, ...args) => {
         if (!isTrustedSender(event)) {
           onRefused(channel, event);
+          event.returnValue = null; // a refused sendSync must not leave the page waiting
           return;
         }
         listener(event, ...args);

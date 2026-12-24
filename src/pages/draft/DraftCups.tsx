@@ -1,6 +1,6 @@
 import type { SyntheticEvent } from 'react';
 import type { DataBundle, DraftCup, Player } from '../../data/types';
-import { draftCupBadgeUrl, hideOnError } from '../../lib/cards/assets';
+import { draftCupBadgePngUrl, draftCupBadgeUrl, hideOnError } from '../../lib/cards/assets';
 import { cupLeadReward, isCardPool, poolCards, shownReward } from '../../lib/draft/draftCups';
 import { useT } from '../../lib/i18n/useT';
 import { t as tr } from '../../lib/i18n';
@@ -12,12 +12,21 @@ import { RewardList } from '../sbcs/RewardList';
 const TILE_CARD_WIDTH = 124;
 const DETAIL_CARD_WIDTH = 190;
 
-/** A cup's badge; a cup the app has no badge of yet (a new weekly cup) shows the game's default cup badge. */
+/**
+ * A cup's badge: the installed one (.webp), else the one the updater downloaded (.png, a new weekly cup), else the
+ * game's default cup badge.
+ */
 export function CupBadge({ cup, size }: { cup: DraftCup; size: number }) {
   const onError = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget;
-    if (img.dataset.fallback !== '1') {
+    const step = Number(img.dataset.fallback ?? '0');
+    if (step === 0 && cup.badge) {
       img.dataset.fallback = '1';
+      img.src = draftCupBadgePngUrl(cup.badge);
+      return;
+    }
+    if (step < 2) {
+      img.dataset.fallback = '2';
       img.src = draftCupBadgeUrl('');
       return;
     }

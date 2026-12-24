@@ -9,7 +9,7 @@ describe('special badges', () => {
   const badges = asSpecialBadges(raw);
 
   it('reads the season badges in the game order, 3 levels each', () => {
-    expect(badges).toHaveLength(47);
+    expect(badges).toHaveLength(50);
     expect(badges.slice(0, 4).map((b) => b.id)).toEqual(['specialBadgeDefault', 'specialBadgeDraft121', 'specialBadgeCollection100', 'specialBadgeSquadBuilder125']);
     expect(badges.every((b) => b.levels.length === 3 && b.image !== '')).toBe(true);
     expect(badges.filter((b) => b.mode).map((b) => b.mode)).toEqual(expect.arrayContaining(['higherLower', 'packDuos']));

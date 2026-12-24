@@ -95,6 +95,10 @@ describe('language preference', () => {
     expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'fr' }))).toBe('en');
     expect(readLocalePreference({ getItem: () => { throw new Error('blocked'); } })).toBe('en');
     expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'es' }))).toBe('es');
+    // The desktop file wins over a localStorage that lost the choice (or never had it).
+    expect(readLocalePreference(null, 'es')).toBe('es');
+    expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'en' }), 'es')).toBe('es');
+    expect(readLocalePreference(memoryStorage({ [LANG_STORAGE_KEY]: 'es' }), 'xx')).toBe('es');
   });
 
   it('saves a known language under <prefix>.lang and reads it back', () => {

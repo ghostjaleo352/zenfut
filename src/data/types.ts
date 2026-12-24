@@ -167,7 +167,7 @@ export interface ObjectiveGroup {
 /** Objective groups, newest first (app/data/objectives.json). */
 export interface ObjectivesData { groups: ObjectiveGroup[] }
 
-/** Draft Leagues mode (app/data/draft.json, from the APK code): which era tag a reward card carries. */
+/** Draft Leagues mode (app/data/draft.json: the APK's leagues + the server's draftLeagues): which era tag a reward card carries. */
 export type DraftEra = 'future' | 'present' | 'past';
 /** The card won for winning the league `wins` times (1, 2 or 3). */
 export interface DraftReward { wins: 1 | 2 | 3; era: DraftEra; playerId: string } // playerId = Player.id in players.json
@@ -183,6 +183,8 @@ export interface DraftLeague {
   leagueId: number | null;
   /** File under assets/img/draft/ (webp). */
   badge: string | null;
+  /** A league added from the server: its badge, downloaded by the updater as assets/img/sbc/<name>.png. */
+  badgeSbc?: string;
   /** The 3 cards, sorted by wins. */
   rewards: DraftReward[];
   extras: DraftExtra[];

@@ -2,7 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { Card } from '../../components/Card';
 import { StatsPanel } from '../../components/StatsPanel';
 import type { DataBundle } from '../../data/types';
-import { draftImgUrl, hideOnError } from '../../lib/cards/assets';
+import { draftImgUrl, hideOnError, sbcBadgeUrl } from '../../lib/cards/assets';
 import { draftLeagueView, eraLabel, extraText, winsText, type DraftLeagueView, type DraftRewardView } from '../../lib/objectives/draftView';
 import { buildIndex, type IndexedPlayer } from '../../lib/cards/playerFilters';
 import { useCardFlight } from '../../lib/motion/useCardFlight';
@@ -61,8 +61,11 @@ function DraftLeagueBox({ view, width, data, onOpen }: { view: DraftLeagueView; 
   return (
     <li className="panel draft-league reveal" aria-labelledby={titleId}>
       <div className="draft-league-head">
-        {league.badge && (
-          <img className="draft-badge" src={draftImgUrl(league.badge)} alt="" width={56} height={56} loading="lazy" onError={hideOnError} />
+        {(league.badge || league.badgeSbc) && (
+          <img
+            className="draft-badge" src={league.badgeSbc ? sbcBadgeUrl(league.badgeSbc) : draftImgUrl(league.badge ?? '')}
+            alt="" width={56} height={56} loading="lazy" onError={hideOnError}
+          />
         )}
         <h2 id={titleId} className="draft-league-name">{league.name}</h2>
         {league.extras.length > 0 && (

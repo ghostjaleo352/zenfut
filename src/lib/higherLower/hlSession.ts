@@ -51,3 +51,22 @@ export function hlReducer(s: HlSession, a: HlAction): HlSession {
       return NEW_HL_SESSION;
   }
 }
+
+/* ---- the run in progress, kept while the app is open: switching to another section and back finds it as it was ---- */
+
+let stored: HlSession = NEW_HL_SESSION;
+const sessionListeners = new Set<() => void>();
+
+export const readHlSession = (): HlSession => stored;
+
+export function dispatchHl(a: HlAction): void {
+  const next = hlReducer(stored, a);
+  if (next === stored) return;
+  stored = next;
+  sessionListeners.forEach((l) => l());
+}
+
+export function subscribeHl(listener: () => void): () => void {
+  sessionListeners.add(listener);
+  return () => { sessionListeners.delete(listener); };
+}

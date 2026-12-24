@@ -76,6 +76,21 @@ function cardReward(r: SbcReward, lookups: Lookups, byId: ReadonlyMap<string, Pl
   };
 }
 
+/**
+ * Market tokens (token_<n>): pick a card. The game's catalog does not list them, so the app names them itself and
+ * shows their art (market_token_<n>_small): up to 99 = a card up to that rating, 100 = an Icon, 110 = any card.
+ */
+function tokenReward(type: string, amount: number): RewardView | null {
+  const m = /^token_(\d+)$/.exec(type);
+  if (!m) return null;
+  const n = Number(m[1]);
+  const [title, detail] = n === 110 ? [t('rewards.tokenAnyTitle'), t('rewards.tokenAny')]
+    : n === 100 ? [t('rewards.tokenIconTitle'), t('rewards.tokenIcon')]
+      : n <= 99 ? [t('rewards.tokenTitle', { rating: n }), t('rewards.token', { rating: n })]
+        : [t('rewards.tokenSpecialTitle'), t('rewards.tokenSpecial')];
+  return { title, detail, amount: amount > 1 ? `×${amount}` : null, img: `market_token_${n}_small`, cards: [], cardBg: null };
+}
+
 export function rewardView(
   r: SbcReward, catalog: Readonly<Record<string, RewardInfo>>, lookups: Lookups, byId: ReadonlyMap<string, Player>,
 ): RewardView {
@@ -85,6 +100,8 @@ export function rewardView(
     return { title: t('rewards.ltmPoints', { n: formatNumber(r.amount) }), detail: t('rewards.ltmPointsDetail'), amount: null, img: null, cards: [], cardBg: null };
   }
   if (r.type === 'coins') return { title: t('rewards.coins', { n: formatNumber(r.amount) }), detail: '', amount: null, img: info?.img ?? null, cards: [], cardBg: null };
+  const token = info ? null : tokenReward(r.type, r.amount);
+  if (token) return token;
   const official = info?.desc ?? '';
   const chance = info ? null : chancePack(r.type, lookups);
   if (chance) return { ...chance, amount: r.amount > 1 ? `×${r.amount}` : null, img: null, cards: [] };

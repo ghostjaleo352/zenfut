@@ -20,6 +20,8 @@ export const fatalRatingUrl = (mode: string, cap: number) => `${ASSETS}/img/ui/f
 export const draftImgUrl = (file: string) => `${ASSETS}/img/draft/${seg(file)}`;
 /** Draft Cup badges (img/draft/cups/<name>.webp); the default one is shown for a cup the app has no badge of yet. */
 export const draftCupBadgeUrl = (name: string) => `${ASSETS}/img/draft/cups/${seg(name || 'draft_cup_badge_default')}.webp`;
+/** A weekly cup's badge downloaded by the updater (img/draft/cups/<name>.png). */
+export const draftCupBadgePngUrl = (name: string) => `${ASSETS}/img/draft/cups/${seg(name)}.png`;
 /** Special Badge artwork from the APK (img/badge/<image>.webp). */
 export const badgeImgUrl = (image: string) => `${ASSETS}/img/badge/${seg(image)}.webp`;
 /**

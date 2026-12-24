@@ -1,15 +1,17 @@
-import { useMemo, useReducer, useRef, useState } from 'react';
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { Card, type StatKey } from '../components/Card';
 import type { DataBundle, Player } from '../data/types';
 import { hlCandidates, hlOdds, hlPool, hlRecommendation, type HlStat } from '../engine/higherLower';
 import { prefersReducedMotion } from '../lib/cards/assets';
-import { hlReducer, NEW_HL_SESSION } from '../lib/higherLower/hlSession';
+import { dispatchHl, readHlSession, subscribeHl, type HlAction } from '../lib/higherLower/hlSession';
 import { useT } from '../lib/i18n/useT';
 import { CardGrid } from './higherLower/CardGrid';
 import { CluePickers } from './higherLower/CluePickers';
 import { MysteryCard } from './higherLower/MysteryCard';
 import { OddsButtons } from './higherLower/OddsButtons';
 import { playHlTransfer } from './higherLower/hlTransfer';
+import { closeSlotShutter } from './higherLower/hlSlotShutter';
 import '../styles/higherLower.css';
 
 const CARD_W = 210;
@@ -21,7 +23,9 @@ const CARD_W = 210;
  */
 export function HigherLowerPage({ data }: { data: DataBundle }) {
   const t = useT();
-  const [s, dispatch] = useReducer(hlReducer, NEW_HL_SESSION);
+  // The run lives outside the page: leaving Higher/Lower and coming back keeps it (until the app is closed).
+  const s = useSyncExternalStore(subscribeHl, readHlSession);
+  const dispatch = (a: HlAction) => dispatchHl(a);
   const [squashing, setSquashing] = useState(false);
   const tableRef = useRef<HTMLDivElement>(null);
 
@@ -33,14 +37,21 @@ export function HigherLowerPage({ data }: { data: DataBundle }) {
   const best = odds ? hlRecommendation(odds) : null;
 
   const styleOf = (p: Player) => data.cardStyles[p.cardBg];
-  // Win with the next card known: it flies onto the known card in 3D (hlTransfer.ts), then the round moves on.
+  // Win with the next card known: it flies onto the known card in 3D (hlTransfer.ts) while the generator's shutter closes
+  // the empty slot on the right; the round moves on behind it and the shutter rolls up on the new "?" card.
   const moveOn = () => {
     const table = tableRef.current;
-    const nextCard = table?.querySelector<HTMLElement>('.hl-next-slot .card');
+    const slot = table?.querySelector<HTMLElement>('.hl-next-slot');
+    const nextCard = slot?.querySelector<HTMLElement>('.card');
     const knownCard = table?.querySelector<HTMLElement>('.hl-col-known .card');
-    if (prefersReducedMotion() || !nextCard || !knownCard) { dispatch({ type: 'advance' }); return; }
+    if (prefersReducedMotion() || !slot || !nextCard || !knownCard) { dispatch({ type: 'advance' }); return; }
     setSquashing(true);
-    playHlTransfer(nextCard, knownCard, table, () => { setSquashing(false); dispatch({ type: 'advance' }); });
+    const shutter = closeSlotShutter(nextCard);
+    playHlTransfer(nextCard, knownCard, table, () => {
+      // Committed at once, before the flying copy is removed: the new card is on the table in the same frame (no flash).
+      flushSync(() => { setSquashing(false); dispatch({ type: 'advance' }); });
+      shutter.open();
+    });
   };
   const win = () => (s.nextId ? moveOn() : dispatch({ type: 'win' }));
   // The picker opened by "Gané": choosing the card that came up reveals it and moves it onto the table.

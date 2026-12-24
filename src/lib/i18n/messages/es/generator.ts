@@ -172,6 +172,8 @@ export const generator = {
     listLabel: 'Tus cartas faltantes',
     listTitle: 'Tus cartas faltantes ({n})',
     empty: 'Vaciar lista',
+    save: 'Guardar',
+    unsaved: 'Cambios sin guardar: los Fatal se recalculan al guardar',
     confirmClear: '¿Quitar las {n} cartas de la lista?',
     confirmClearYes: 'Sí, vaciar',
     none: 'Todavía no has marcado ninguna carta. Añádelas abajo o con «No la tengo» sobre el campo.',

@@ -1,15 +1,15 @@
-import type { CardStyle } from '../data/types';
+import type { CardStyle, DraftLeague } from '../data/types';
 import { sbcSeenKeys } from '../lib/sbc/sbcSeen';
 import { buildUpdate, changeSummary, diffBundles, titleCase, type Bundle, type Changes } from './buildUpdate';
 import { missingDesigns, pixelStats, styleFromDesign } from './cardStyle';
-import { draftCupsFromServer, faceUrl } from './convert';
+import { draftCupsFromServer, draftLeaguesFromServer, faceUrl } from './convert';
 import { asDraftCups } from '../lib/draft/draftCups';
 import { FATAL_SQUADS_VERSION, type FatalSquadsFile } from '../engine/fatalSquads';
 import { fatalSquadsJobKey, type FatalSquadsJob } from './fatalSquadsJob';
 import { asObjectives } from '../lib/objectives/objectives';
 import { decodeDoc, docId, seasonNumber, type FsDocument } from './firestore';
 import { BRAND } from '../brand';
-import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, neutralizeGameName, resolveCdnUrl } from './safeInput';
+import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, neutralFileName, neutralizeGameName, resolveCdnUrl } from './safeInput';
 import type { DataPackage, PackageWanted } from './packageInstall';
 
 /**
@@ -65,6 +65,12 @@ const FATAL_SQUADS_FILE = 'fatal_squads.json';
 const BEST_FILE = 'fatal_best.json';
 const FIRST_SEEN_FILE = 'first_seen.json';
 const DRAFT_CUPS_FILE = 'draft_cups.json';
+const DRAFT_FILE = 'draft.json';
+/**
+ * Raised whenever the conversion of server documents changes (a fix must reach data already built from unchanged
+ * documents). 2: SBC group card from the reward query ids (Nani), neutral Draft Cups with their badges (1.36.6).
+ */
+export const CONVERT_VERSION = 2;
 const SBC_SOLUTIONS_FILE = 'sbc_solutions.json';
 /** first_seen.json entries older than this are dropped (the home screen only needs the last 7 days). */
 const FIRST_SEEN_KEEP_DAYS = 30;
@@ -100,6 +106,8 @@ export interface UpdateState {
   sourcesSeen: string | null;
   /** FATAL_SQUADS_VERSION the in-use squads were computed with: a new generator recomputes them even with no new data. */
   fatalSquadsVersion: number | null;
+  /** CONVERT_VERSION the data in use was built with: a fixed converter rebuilds it even with nothing new on the server. */
+  convertVersion?: number | null;
   /** Sequence of the last data package from GitHub installed or looked at (packageInstall.ts); null = none yet. */
   packageSequence: number | null;
   lastCheck: string | null;
@@ -401,9 +409,45 @@ async function saveFirstSeen(io: RunnerIO, dir: string, bundle: Bundle, inUse: s
 }
 
 /** draft_cups.json of a data folder: the server's weekly cups, then the ones built into the game (from the installed file). */
-async function writeDraftCups(io: RunnerIO, dir: string, docs: readonly FsDocument[]): Promise<void> {
+async function writeDraftCups(io: RunnerIO, dir: string, docs: readonly FsDocument[], warnings: string[]): Promise<void> {
   const builtIn = asDraftCups(await tryRead(() => io.bundled.readJson(DRAFT_CUPS_FILE))).filter((c) => c.id.startsWith('apk_'));
-  await io.store.writeJson(`${dir}/${DRAFT_CUPS_FILE}`, { cups: draftCupsFromServer(docs, builtIn) });
+  // Neutral like the rest of the data (a cup named after the game): the badge file name first, then the texts and ids.
+  const cups = neutralizeGameName(draftCupsFromServer(docs, builtIn).map((c) => ({ ...c, badge: neutralFileName(c.badge) })));
+  await io.store.writeJson(`${dir}/${DRAFT_CUPS_FILE}`, { cups });
+  // A new weekly cup's badge: downloaded next to the installed ones (img/draft/cups), as PNG.
+  for (const doc of docs) {
+    const url = resolveCdnUrl(String(decodeDoc(doc).badgeUrl ?? ''));
+    const name = neutralFileName((url.split('/').pop() ?? '').replace(/\.png$/i, ''));
+    if (!url.startsWith('https://') || !isAllowedUrl(url) || !isSafeId(name)) {
+      if (url) warnings.push('Insignia de copa Draft ignorada: dirección o nombre no permitidos.');
+      continue;
+    }
+    const file = `img/draft/cups/${name}`;
+    if (!io.bundled.hasAsset(`${file}.webp`) && !io.bundled.hasAsset(`${file}.png`) && !io.store.has(`assets/${file}.png`)) {
+      await download(io, url, `assets/${file}.png`);
+    }
+  }
+}
+
+/**
+ * draft.json of a data folder: the server's Draft Leagues (draftLeagues/27_N), then the ones built into the game (from the
+ * installed file). Downloads the badge of each server league next to the SBC badges.
+ */
+async function writeDraftLeagues(io: RunnerIO, dir: string, docs: readonly FsDocument[], warnings: string[]): Promise<void> {
+  const installed = (await tryRead(() => io.bundled.readJson(DRAFT_FILE))) as { leagues?: unknown; colors?: unknown } | null;
+  const builtIn = (Array.isArray(installed?.leagues) ? installed.leagues as DraftLeague[] : []).filter((l) => !l.id.startsWith('server_'));
+  const leagues = draftLeaguesFromServer(docs, builtIn);
+  if (!leagues.length) return;
+  await io.store.writeJson(`${dir}/${DRAFT_FILE}`, { leagues, ...(installed?.colors ? { colors: installed.colors } : {}) });
+  for (const doc of docs) {
+    const url = resolveCdnUrl(String(decodeDoc(doc).badgeUrl ?? ''));
+    const name = (url.split('/').pop() ?? '').replace(/\.png$/i, '');
+    if (!url.startsWith('https://') || !isAllowedUrl(url) || !isSafeId(name)) {
+      if (url) warnings.push('Insignia de liga Draft ignorada: dirección o nombre no permitidos.');
+      continue;
+    }
+    if (!io.bundled.hasAsset(`img/sbc/${name}.png`) && !io.store.has(`assets/img/sbc/${name}.png`)) await download(io, url, `assets/img/sbc/${name}.png`);
+  }
 }
 
 /** Anything in the data itself (a new game version alone needs no new data folder). */
@@ -440,20 +484,20 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
     const objectiveRefs = await listDocs(io, 'objectives', warnings);
     const objectivesSeen = objectiveRefs.length ? objectiveRefs.map((r) => `${r.id}@${r.updateTime}`).sort().join('|') : null;
     // Documents edited in place (same id, new updateTime) do not touch the config either: fingerprint their versions.
-    const [updates, sbcGroups, images, eliteRefs, cupRefs] = await Promise.all(
-      ['updates', 'sbcGroups', 'images', 'evosElite', 'draftCups'].map((c) => listDocs(io, c, warnings)),
+    const [updates, sbcGroups, images, eliteRefs, cupRefs, leagueRefs] = await Promise.all(
+      ['updates', 'sbcGroups', 'images', 'evosElite', 'draftCups', 'draftLeagues'].map((c) => listDocs(io, c, warnings)),
     );
-    const sourcesSeen = hashText([['updates', updates], ['sbcGroups', sbcGroups], ['images', images], ['evosElite', eliteRefs], ['draftCups', cupRefs]]
+    const sourcesSeen = hashText([['updates', updates], ['sbcGroups', sbcGroups], ['images', images], ['evosElite', eliteRefs], ['draftCups', cupRefs], ['draftLeagues', leagueRefs]]
       .flatMap(([c, refs]) => (refs as { id: string; updateTime: string }[]).map((r) => `${c}/${r.id}@${r.updateTime}`)).sort().join('|'));
     if (!options.force && state.configId === latest.id && state.baseBundle === meta.generatedAt
         && state.sourcesSeen === sourcesSeen && state.standardSeen === standardSeen && state.fatalSeen === fatalSeen && state.objectivesSeen === objectivesSeen
-        && state.fatalSquadsVersion === FATAL_SQUADS_VERSION) {
+        && state.fatalSquadsVersion === FATAL_SQUADS_VERSION && state.convertVersion === CONVERT_VERSION) {
       return await saveResult(io, state, { status: 'unchanged', summary: 'Sin novedades', warnings: [], errors: [], changes: null });
     }
 
     const config = decodeDoc(await getDoc(io, 'configs', latest));
     const eliteRef = eliteRefs.find((r) => seasonNumber(r.id) === config.evosElite);
-    const [updateDocs, groupDocs, imageDocs, objectiveDocs, eliteDocs, standardDoc, fatalSimDoc, fatalMyclubDoc, cupDocs] = await Promise.all([
+    const [updateDocs, groupDocs, imageDocs, objectiveDocs, eliteDocs, standardDoc, fatalSimDoc, fatalMyclubDoc, cupDocs, leagueDocs] = await Promise.all([
       getAll(io, 'updates', updates), getAll(io, 'sbcGroups', sbcGroups), getAll(io, 'images', images),
       getAll(io, 'objectives', objectiveRefs),
       getAll(io, 'evosElite', eliteRef ? [eliteRef] : []),
@@ -461,6 +505,7 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
       fatalSimRef ? getDoc(io, 'fatalSim', fatalSimRef) : Promise.resolve(null),
       fatalMyclubRef ? getDoc(io, 'fatalMyClub', fatalMyclubRef) : Promise.resolve(null),
       getAll(io, 'draftCups', cupRefs),
+      getAll(io, 'draftLeagues', leagueRefs),
     ]);
 
     const base = await readBundle((f) => io.bundled.readJson(f));
@@ -472,6 +517,7 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
     const built = buildUpdate(base, {
       config, updates: updateDocs, sbcGroups: groupDocs, evosElite: eliteDocs[0] ?? null, evosStandard: standardDoc,
       fatalSim: fatalSimDoc, fatalMyClub: fatalMyclubDoc, images: imageDocs, objectives: objectiveDocs, newStyles,
+      draftLeagues: leagueDocs,
     }, { knownRewards, gameVersion: BUNDLED_GAME_VERSION, hasImage: (kind, id) => io.bundled.hasAsset(`img/${kind}/${id}.png`) });
     // No game name in the saved / published data (the package check refuses it): same neutral ids in every file.
     const result = { ...built, bundle: neutralizeGameName(built.bundle) };
@@ -509,7 +555,9 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
       fatalPending = !reused && io.computeFatalSquads !== undefined;
     }
     // The Draft Cups change weekly, apart from the cards: the data folder in use always gets this week's list.
-    if (current) await writeDraftCups(io, `versions/${current}`, cupDocs);
+    if (current) await writeDraftCups(io, `versions/${current}`, cupDocs, warnings);
+    // Draft Leagues added from the server (their cards are in players.json): the data folder in use gets the full list.
+    if (current) await writeDraftLeagues(io, `versions/${current}`, leagueDocs, warnings);
     const nextPrevious = state.current && state.current !== current ? state.current : state.previous;
     // Never remove the version in use, the one rollback goes back to, or the one just written.
     const keep = new Set([current, state.current, nextPrevious].filter(Boolean));
@@ -519,7 +567,7 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
       ...state, current, previous: nextPrevious,
       baseBundle: meta.generatedAt, configId: latest.id, gameVersionSeen: result.changes.gameVersion, standardSeen, fatalSeen,
       objectivesSeen: retryObjectives ? state.objectivesSeen : objectivesSeen, sourcesSeen: retrySources ? state.sourcesSeen : sourcesSeen,
-      fatalSquadsVersion: FATAL_SQUADS_VERSION,
+      fatalSquadsVersion: FATAL_SQUADS_VERSION, convertVersion: CONVERT_VERSION,
     };
     const status: RunStatus = summary === 'Sin novedades' ? 'unchanged' : 'updated';
     return await saveResult(io, next, { status, summary, warnings, errors: [], changes: news, fatalPending });

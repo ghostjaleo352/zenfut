@@ -67,3 +67,17 @@ describe('missing cards view helpers', () => {
     expect(unknown).toEqual(['x']);
   });
 });
+
+describe('unsaved edits of the missing cards tab', () => {
+  it('edits stay apart from the saved list until saved, and an edit back to the saved list is not "unsaved"', async () => {
+    const mod = await import('./missingCards');
+    mod.draftAdd(['a', 'b']);
+    expect(mod.missingDraftState()).toEqual({ ids: ['a', 'b'], dirty: true, saved: [] });
+    mod.draftRemove(['a', 'b']);
+    expect(mod.missingDraftState().dirty).toBe(false);
+    mod.draftAdd(['c']);
+    mod.saveMissingDraft();
+    expect(mod.missingDraftState()).toEqual({ ids: ['c'], dirty: false, saved: ['c'] });
+    mod.clearMissing();
+  });
+});

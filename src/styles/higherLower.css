@@ -24,7 +24,11 @@
 .card-stat-on span, .card-stat-on b { color: #fff !important; opacity: 1; }
 
 /* The unknown next card. */
-.hl-mystery-blank { background: linear-gradient(160deg, #2a2234, #0f0c14); border-radius: 12%; border: 1px solid rgba(255, 255, 255, 0.12); }
+.hl-mystery-blank .hl-mystery-ghost { filter: grayscale(1) brightness(0.34) contrast(1.15) drop-shadow(0 0 1px rgba(255, 255, 255, 0.35)); }
+.hl-mystery-blank .hl-mystery-q { color: rgba(255, 255, 255, 0.42); }
+/* The generator's storage shutter over the right slot (pages/higherLower/hlSlotShutter.ts; look: styles/shutter.css). */
+.hl-shutter { position: fixed; z-index: 60; pointer-events: none; }
+.hl-shutter-clip { position: absolute; inset: 0; overflow: hidden; border-radius: 9%; isolation: isolate; }
 .hl-mystery-q { position: absolute; left: 0; right: 0; top: 16%; height: 48%; display: grid; place-items: center; font-family: 'Barlow Condensed', sans-serif;
   font-size: 40cqw; font-weight: 700; color: rgba(255, 255, 255, 0.2); pointer-events: none; }
 

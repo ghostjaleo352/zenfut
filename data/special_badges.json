@@ -1923,13 +1923,13 @@
   {
    "id": "specialBadgeHigherLowerStreak",
    "order": 30,
-   "title": "H/L: STREAK",
-   "desc": "Reach a Win Streak of 50 in the Higher/Lower LTM.",
+   "title": "H/L: 50 STREAK",
+   "desc": "Reach a streak of 50 correct guesses in the Higher/Lower LTM.",
    "mode": "higherLower",
    "image": "specialbadgehigherlowerstreak_large",
    "levels": [
     {
-     "desc": "Reach a Win Streak of 15 in Higher/Lower.",
+     "desc": "Reach a streak of 15 in Higher/Lower.",
      "target": 15,
      "rewards": [
       {
@@ -1947,7 +1947,7 @@
      ]
     },
     {
-     "desc": "Reach a Win Streak of 30 in Higher/Lower.",
+     "desc": "Reach a streak of 30 in Higher/Lower.",
      "target": 30,
      "rewards": [
       {
@@ -1965,7 +1965,7 @@
      ]
     },
     {
-     "desc": "Reach a Win Streak of 50 in Higher/Lower.",
+     "desc": "Reach a streak of 50 in Higher/Lower.",
      "target": 50,
      "rewards": [
       {
@@ -1985,10 +1985,202 @@
    ]
   },
   {
-   "id": "specialBadgeHigherLowerLTMCards",
+   "id": "specialBadgeHigherLowerStreak100",
    "order": 31,
+   "title": "H/L: 100 STREAK",
+   "desc": "Reach a streak of 100 correct guesses in the Higher/Lower LTM.",
+   "mode": "higherLower",
+   "image": "specialbadgehigherlowerstreak100_large",
+   "levels": [
+    {
+     "desc": "Reach a streak of 60 in Higher/Lower.",
+     "target": 60,
+     "rewards": [
+      {
+       "type": "triple_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_special",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 20000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a streak of 75 in Higher/Lower.",
+     "target": 75,
+     "rewards": [
+      {
+       "type": "token_89",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 50000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a streak of 100 in Higher/Lower.",
+     "target": 100,
+     "rewards": [
+      {
+       "type": "token_110",
+       "amount": 1
+      },
+      {
+       "type": "random_special_5",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeHigherLower5000Guesses",
+   "order": 32,
+   "title": "H/L: 5000 GUESSES",
+   "desc": "Make 5000 correct guesses in the Higher/Lower LTM.",
+   "mode": "higherLower",
+   "image": "specialbadgehigherlower5000guesses_large",
+   "levels": [
+    {
+     "desc": "Make 500 correct guesses in Higher/Lower.",
+     "target": 500,
+     "rewards": [
+      {
+       "type": "86_special",
+       "amount": 1
+      },
+      {
+       "type": "random",
+       "amount": 3
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Make 2500 correct guesses in Higher/Lower.",
+     "target": 2500,
+     "rewards": [
+      {
+       "type": "pp_new_87_91",
+       "amount": 1
+      },
+      {
+       "type": "random_special_2",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 40000
+      }
+     ]
+    },
+    {
+     "desc": "Make 5000 correct guesses in Higher/Lower.",
+     "target": 5000,
+     "rewards": [
+      {
+       "type": "guar_world_potm_nominee_100",
+       "amount": 2
+      },
+      {
+       "type": "token_90",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 90000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeHigherLowerStreak3030",
+   "order": 33,
+   "title": "H/L: 30x30",
+   "desc": "Reach a streak of 30 or more 30 times in the Higher/Lower LTM.",
+   "mode": "higherLower",
+   "image": "specialbadgehigherlowerstreak3030_large",
+   "levels": [
+    {
+     "desc": "Reach a streak of 30 or more 5 times in Higher/Lower.",
+     "target": 5,
+     "rewards": [
+      {
+       "type": "random",
+       "amount": 7
+      },
+      {
+       "type": "86_special",
+       "amount": 2
+      },
+      {
+       "type": "coins",
+       "amount": 10000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a streak of 30 or more 15 times in Higher/Lower.",
+     "target": 15,
+     "rewards": [
+      {
+       "type": "pp_new_special",
+       "amount": 2
+      },
+      {
+       "type": "random_special_5",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 30000
+      }
+     ]
+    },
+    {
+     "desc": "Reach a streak of 30 or more 30 times in Higher/Lower.",
+     "target": 30,
+     "rewards": [
+      {
+       "type": "93_special",
+       "amount": 1
+      },
+      {
+       "type": "pp_new_88_92",
+       "amount": 1
+      },
+      {
+       "type": "coins",
+       "amount": 100000
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "specialBadgeHigherLowerLTMCards",
+   "order": 34,
    "title": "H/L: LTM CARDS",
-   "desc": "Upgrade all 3 LTM cards to their Maximum rating.",
+   "desc": "Upgrade 3 LTM cards to their Maximum rating.",
    "mode": "higherLower",
    "image": "specialbadgehigherlowerltmcards_large",
    "levels": [
@@ -2050,9 +2242,9 @@
   },
   {
    "id": "specialBadgeHigherLowerLTMMarket",
-   "order": 32,
+   "order": 35,
    "title": "H/L: MARKET",
-   "desc": "Open every item in the LTM market during Higher/Lower LTM.",
+   "desc": "Open every item in the LTM market 3 times during Higher/Lower LTM.",
    "mode": "higherLower",
    "image": "specialbadgehigherlowerltmmarket_large",
    "levels": [
@@ -2114,7 +2306,7 @@
   },
   {
    "id": "specialBadgeFatalSimWinsInARow",
-   "order": 33,
+   "order": 36,
    "title": "FATAL SIM: 6 IN A ROW",
    "desc": "Fatal Sim: win 6 matches in a row.",
    "mode": null,
@@ -2178,7 +2370,7 @@
   },
   {
    "id": "specialBadgeFatalSimSeasons3",
-   "order": 34,
+   "order": 37,
    "title": "FATAL SIM: 3 SEASONS",
    "desc": "Fatal Sim: complete 3 full seasons (win every Series that week).",
    "mode": null,
@@ -2242,7 +2434,7 @@
   },
   {
    "id": "specialBadgeDraftHybrid",
-   "order": 35,
+   "order": 38,
    "title": "HYBRID EXPERT",
    "desc": "Build multiple Drafts with 33 Chemistry and 5+ Leagues.",
    "mode": null,
@@ -2306,7 +2498,7 @@
   },
   {
    "id": "specialBadgeSpecialCards",
-   "order": 36,
+   "order": 39,
    "title": "SPECIAL CARDS",
    "desc": "Collect 500 different Special Cards.",
    "mode": null,
@@ -2370,7 +2562,7 @@
   },
   {
    "id": "specialBadgePackDuosLTMCards",
-   "order": 37,
+   "order": 40,
    "title": "PACK DUOS: LTM CARDS",
    "desc": "Upgrade 3 LTM cards that were released with Pack Duos to their Maximum rating.",
    "mode": "packDuos",
@@ -2434,7 +2626,7 @@
   },
   {
    "id": "specialBadgePackDuosLTMMarket",
-   "order": 38,
+   "order": 41,
    "title": "PACK DUOS: MARKET",
    "desc": "Open every item in the LTM market during Pack Duos LTM.",
    "mode": "packDuos",
@@ -2498,7 +2690,7 @@
   },
   {
    "id": "specialBadgePackDuosElite1",
-   "order": 39,
+   "order": 42,
    "title": "PACK DUOS: ELITE I",
    "desc": "Earn Elite I (or higher) Rank in Pack Duos LTM 5 times.",
    "mode": "packDuos",
@@ -2562,7 +2754,7 @@
   },
   {
    "id": "specialBadgePackDuosLegend",
-   "order": 40,
+   "order": 43,
    "title": "PACK DUOS: LEGEND",
    "desc": "Earn Legend Weekly Rank in Pack Duos LTM 3 times.",
    "mode": "packDuos",
@@ -2626,7 +2818,7 @@
   },
   {
    "id": "specialBadgePackDuosFullBingo",
-   "order": 41,
+   "order": 44,
    "title": "PACK DUOS: FULL BINGO",
    "desc": "You and your partner must complete all 4 Pack Duos bingos 20 times.",
    "mode": "packDuos",
@@ -2690,7 +2882,7 @@
   },
   {
    "id": "specialBadgeDraftLeagues30Titles",
-   "order": 42,
+   "order": 45,
    "title": "LEAGUES: WIN 30 TITLES",
    "desc": "Win 30 league titles in Draft Leagues. You can win the same league multiple times.",
    "mode": null,
@@ -2754,7 +2946,7 @@
   },
   {
    "id": "specialBadgeDraftLeagues500Wins",
-   "order": 43,
+   "order": 46,
    "title": "LEAGUES: 500 WINS",
    "desc": "Win 500 matches in Draft Leagues.",
    "mode": null,
@@ -2818,7 +3010,7 @@
   },
   {
    "id": "specialBadgeDraftLeagues2000Goals",
-   "order": 44,
+   "order": 47,
    "title": "LEAGUES: 2000 GOALS",
    "desc": "Score 2,000 goals in Draft Leagues matches.",
    "mode": null,
@@ -2882,7 +3074,7 @@
   },
   {
    "id": "specialBadgeDraftLeagues200CleanSheets",
-   "order": 45,
+   "order": 48,
    "title": "LEAGUES: 200 CLEANS",
    "desc": "Keep 200 clean sheets in Draft Leagues.",
    "mode": null,
@@ -2946,7 +3138,7 @@
   },
   {
    "id": "specialBadgeDraftLeagues15WinStreak",
-   "order": 46,
+   "order": 49,
    "title": "LEAGUES: WIN STREAK",
    "desc": "Reach a Win Streak of 15 in Draft Leagues.",
    "mode": null,

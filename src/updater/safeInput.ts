@@ -29,6 +29,10 @@ export function neutralizeGameName<T>(data: T): T {
   return JSON.parse(text) as T;
 }
 
+/** A file name taken from the server with the game's name made neutral (madeupIconBadge -> gameIconBadge). */
+export const neutralFileName = (name: string): string =>
+  (BRAND.gameId ? name.replace(new RegExp(escapeRe(BRAND.gameId), 'gi'), 'game') : name);
+
 /** GAME_PLACEHOLDER back to the game's name for display (data loaded by the app). */
 export const showGameName = (text: string): string => text.split(GAME_PLACEHOLDER).join(BRAND.gameName ?? 'Game');
 

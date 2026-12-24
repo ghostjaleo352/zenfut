@@ -48,5 +48,5 @@ export function translatorFor(locale: Locale): Translate {
 
 export type { Locale } from './types';
 export { LOCALES, DEFAULT_LOCALE, isLocale } from './types';
-export { getLocale, setLocale, subscribeLocale, readLocalePreference, saveLocalePreference, LANG_STORAGE_KEY } from './locale';
+export { getLocale, setLocale, subscribeLocale, readLocalePreference, saveLocalePreference, keepLocaleOnDesktop, LANG_STORAGE_KEY } from './locale';
 export { formatNumber, formatDate, numberFormat, dateFormat, INTL_TAG } from './format';

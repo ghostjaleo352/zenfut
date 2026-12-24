@@ -212,6 +212,32 @@ ipc.on('win:close', (e) => fromSender(e)?.close());
 // localStorage reaches the disk lazily: a preference saved just before the app is killed (Task Manager, shutdown) was
 // lost. The page asks for this after every save so it is on disk at once.
 ipc.on('storage:flush', () => session.defaultSession.flushStorageData());
+// The interface language also lives in a small file of the app's folder: localStorage could still lose it (its
+// database is dropped by Chromium when a forced close leaves it damaged), and the app then opened in English.
+const PREF_LANGS = new Set(['es', 'en']);
+const prefsFile = () => path.join(app.getPath('userData'), 'prefs.json');
+function readPrefs() {
+  try {
+    const prefs = JSON.parse(fs.readFileSync(prefsFile(), 'utf8'));
+    return prefs && typeof prefs === 'object' ? prefs : {};
+  } catch {
+    return {};
+  }
+}
+ipc.on('prefs:get-lang', (e) => {
+  const { lang } = readPrefs();
+  e.returnValue = PREF_LANGS.has(lang) ? lang : null;
+});
+ipc.on('prefs:set-lang', (_e, lang) => {
+  if (!PREF_LANGS.has(lang) || readPrefs().lang === lang) return;
+  try {
+    const tmp = `${prefsFile()}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify({ ...readPrefs(), lang }));
+    fs.renameSync(tmp, prefsFile());
+  } catch (err) {
+    console.error('language preference not saved:', err);
+  }
+});
 ipc.handle('win:is-maximized', (e) => Boolean(fromSender(e)?.isMaximized()));
 // Read-only: the app's version (package.json) for Configuración > Acerca de.
 ipc.handle('app:version', () => app.getVersion());

@@ -25,11 +25,16 @@ export function playHlTransfer(nextCard: HTMLElement, knownCard: HTMLElement, ta
     finished = true;
     window.clearTimeout(safety);
     tl.kill();
-    layers.stage.remove();
-    // Only what this animation set: the cards' own inline style (width, colour variables) belongs to React.
-    gsap.set([nextCard, knownCard], { clearProps: 'opacity,transform,transformOrigin' });
-    if (table) gsap.set(table, { clearProps: 'transform' });
-    done();
+    // The page commits the next round first (synchronously): the new card is already on the table under the flying
+    // copy, so removing the copy afterwards never shows the old card for a frame (the "mini cut" at the end).
+    try {
+      done();
+    } finally {
+      // Only what this animation set: the cards' own inline style (width, colour variables) belongs to React.
+      gsap.set([nextCard, knownCard], { clearProps: 'opacity,transform,transformOrigin' });
+      if (table) gsap.set(table, { clearProps: 'transform' });
+      layers.stage.remove();
+    }
   };
   const layers = buildFlightLayers(nextCard, { left: to.left, top: to.top, width: to.width, height: to.height }, 0);
   const { stage, hold, spin, shadow, glow, flash, shock } = layers;

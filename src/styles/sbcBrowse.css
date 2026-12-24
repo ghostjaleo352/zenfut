@@ -1,5 +1,7 @@
 /* ---- SBC browser (pages/SbcPage.tsx): apartados 2 per row filling the window, then tiles 4 per row ---- */
 .sbcb-page { --sbcb-new: #ff2d3d; }
+/* The back button row keeps clear of the tiles / SBC below it (this page has no grid gap, unlike Evos). */
+.sbcb-page > .evo-detail-head { margin-bottom: 16px; }
 .sbcb-search { max-width: 520px; margin-bottom: 14px; }
 
 /* Home: the four apartados, two per row; together they fit the window (no scrolling at 100 % zoom). */

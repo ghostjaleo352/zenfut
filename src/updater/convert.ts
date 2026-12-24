@@ -1,5 +1,5 @@
 import type {
-  DraftCup, EliteEvo, EvoCondition, EvoRequirement, FatalPlantilla, FatalWeek, ObjectiveGroup, ObjectivePackCondition, ObjectiveTask, Sbc, SbcCondition,
+  DraftCup, DraftEra, DraftExtra, DraftLeague, EliteEvo, EvoCondition, EvoRequirement, FatalPlantilla, FatalWeek, ObjectiveGroup, ObjectivePackCondition, ObjectiveTask, Sbc, SbcCondition,
   SbcGroup, SbcReward, StandardEvo,
 } from '../data/types';
 import { HERO_CLUBS, ICON_LEAGUE } from '../engine/chemistry';
@@ -91,9 +91,11 @@ export type ServerGroup = SbcGroup & { cellColor: string | null; source: 'server
 export function groupFromServer(g: Raw): ServerGroup | null {
   if (typeof g.id !== 'number' || typeof g.name !== 'string') return null;
   const players = readPlayers(g.players).players.map((p) => p.id);
-  const reward = (r: Raw): SbcReward => (r.type === 'rewardQuery'
-    ? { type: 'card', color: null, min: 0, max: 0, ids: players, amount: num(r.amount, 0) }
-    : plainReward(r));
+  // The group's card comes from its "players" list, or (when the server leaves that empty) from the query's own ids.
+  const reward = (r: Raw): SbcReward => {
+    if (r.type !== 'rewardQuery') return plainReward(r);
+    return players.length > 0 ? { type: 'card', color: null, min: 0, max: 0, ids: players, amount: num(r.amount, 0) } : queryReward(r);
+  };
   return {
     id: g.id, name: g.name, desc: text(g.description), badge: neutralCdnUrl(text(g.url)), category: neutralCategory(textOrNull(g.category)),
     cellColor: textOrNull(g.cellColor), source: 'server', players,
@@ -142,6 +144,55 @@ export function draftCupsFromServer(docs: readonly FsDocument[], builtIn: readon
     }];
   });
   return [...server.sort((a, b) => b.n - a.n).map(({ n: _n, ...cup }) => cup), ...builtIn];
+}
+
+const DRAFT_PACK_RX = /^(\d+)_special$/;
+const DRAFT_ITEM_RX = /^random_special_(\d+)$/;
+const DRAFT_PICK_RX = /^token_(\d+)$/;
+
+/** One {type, amount} reward of a server Draft League as a DraftExtra (same rules as draft_extra in tools/build_data.py). */
+export function draftExtraFromServer(r: unknown): DraftExtra | null {
+  const o = asRaw(r);
+  const id = text(o.type);
+  const count = num(o.amount, 0);
+  if (!id || count <= 0) return null;
+  if (id === 'coins') return { kind: 'coins', amount: count };
+  const pick = DRAFT_PICK_RX.exec(id);
+  if (pick) return { kind: 'pick', rating: Number(pick[1]), count };
+  const pack = DRAFT_PACK_RX.exec(id);
+  if (pack) return { kind: 'pack', label: `${pack[1]}+`, count, image: `pack_${id}.webp` };
+  const item = DRAFT_ITEM_RX.exec(id);
+  if (item) return { kind: 'item', label: `${item[1]}X Random Special`, count, image: `pack_${id}.webp` };
+  return null;
+}
+
+const draftEra = (packable: unknown): DraftEra => (DRAFT_ERA[num(packable, 0)] as DraftEra | undefined) ?? 'future';
+
+/**
+ * The Draft Leagues of the server (draftLeagues/27_N: leagues added after the game version, e.g. the Süper Lig), newest
+ * first, followed by the leagues built into the game (`builtIn`, from the installed draft.json). A server league with the
+ * name of a built-in one is left out. Each league needs its 3 reward cards (the updater adds them to players.json).
+ * The badge is the file name of its URL: the updater downloads it next to the SBC badges (assets/img/sbc/<name>.png).
+ */
+export function draftLeaguesFromServer(docs: readonly FsDocument[], builtIn: readonly DraftLeague[]): DraftLeague[] {
+  const known = new Set(builtIn.map((l) => l.name.toLowerCase()));
+  const server = docs.flatMap((doc): (DraftLeague & { n: number })[] => {
+    const l = decodeDoc(doc);
+    const name = text(l.name);
+    const cards = list(l.players).map(asRaw).filter((p) => typeof p.id === 'string' && typeof p.rating === 'number')
+      .sort((a, b) => num(a.rating, 0) - num(b.rating, 0));
+    if (!name || known.has(name.toLowerCase()) || cards.length !== 3) return [];
+    const file = text(l.badgeUrl).split('/').pop()?.replace(/\.png$/i, '') ?? '';
+    const n = Number(docId(doc).split('_')[1]);
+    return [{
+      id: `server_${docId(doc)}`, name, leagueId: typeof cards[0].leagueId === 'number' ? cards[0].leagueId : null, badge: null,
+      ...(/^[A-Za-z0-9_-]{1,64}$/.test(file) ? { badgeSbc: file } : {}),
+      rewards: cards.map((c, i) => ({ wins: (i + 1) as 1 | 2 | 3, era: draftEra(c.packable), playerId: c.id as string })),
+      extras: list(l.rewards).map(draftExtraFromServer).filter((x): x is DraftExtra => x !== null),
+      n: Number.isFinite(n) ? n : 0,
+    }];
+  });
+  return [...server.sort((a, b) => b.n - a.n).map(({ n: _n, ...league }) => league), ...builtIn];
 }
 
 /** One "type,value" requirement string ("rating,70-82") → {type, value}; split on the first comma only. */

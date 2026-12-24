@@ -171,6 +171,8 @@ export const generator: Messages['generator'] = {
     listLabel: 'Your missing cards',
     listTitle: 'Your missing cards ({n})',
     empty: 'Clear list',
+    save: 'Save',
+    unsaved: 'Unsaved changes: the Fatal squads are recomputed when you save',
     confirmClear: 'Remove the {n} cards from the list?',
     confirmClearYes: 'Yes, clear',
     none: 'You have not marked any card yet. Add them below or with “Don’t have it” on the pitch.',

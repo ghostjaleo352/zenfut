@@ -12,10 +12,13 @@ interface Props {
   cardStyles: Record<string, CardStyle>;
   onRemove: (ids: readonly string[]) => void;
   onClear: () => void;
+  /** Edits not saved yet: "Guardar" applies them (the Fatal squads are recomputed only then). */
+  dirty: boolean;
+  onSave: () => void;
 }
 
 /** "Tus cartas faltantes (N)": the marked cards with "Quitar" each and "Vaciar lista" (asks before emptying). */
-export function MissingList({ ids, byId, cardStyles, onRemove, onClear }: Props) {
+export function MissingList({ ids, byId, cardStyles, onRemove, onClear, dirty, onSave }: Props) {
   const t = useT();
   const [confirming, setConfirming] = useState(false);
   const [shown, setShown] = useState(LIST_PAGE);
@@ -25,6 +28,8 @@ export function MissingList({ ids, byId, cardStyles, onRemove, onClear }: Props)
     <section className="mc-block panel" aria-label={t('generator.missing.listLabel')}>
       <header className="mc-head">
         <h2 className="gen-h2">{t('generator.missing.listTitle', { n: ids.length })}</h2>
+        {dirty && <span className="mc-unsaved" role="status">{t('generator.missing.unsaved')}</span>}
+        <button type="button" className="mc-save" disabled={!dirty} onClick={onSave}>{t('generator.missing.save')}</button>
         {ids.length > 0 && !confirming && <button type="button" className="mc-ghost" onClick={() => setConfirming(true)}>{t('generator.missing.empty')}</button>}
         {confirming && (
           <span className="mc-confirm" role="alert">
@@ -40,7 +45,7 @@ export function MissingList({ ids, byId, cardStyles, onRemove, onClear }: Props)
         <>
           <ul className="mc-list">
             {cards.slice(0, shown).map((c) => (
-              <MissingRow key={c.id} card={c} style={cardStyles[c.cardBg]} missing actionLabel="Quitar" onAction={(card) => onRemove([card.id])} />
+              <MissingRow key={c.id} card={c} style={cardStyles[c.cardBg]} missing actionLabel={t('generator.missing.remove')} onAction={(card) => onRemove([card.id])} />
             ))}
             {shown >= cards.length && unknown.map((id) => (
               <li key={id} className="mc-row on">

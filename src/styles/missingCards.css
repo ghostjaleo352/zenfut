@@ -33,6 +33,15 @@
 .mc-ghost:hover { color: var(--text); border-color: var(--line-strong); }
 .mc-danger { padding: 6px 14px; border: 0; background: var(--loss); color: #1a0410; }
 .mc-danger:hover { filter: brightness(1.1); }
+/* "Guardar": green, so it stands out next to "Vaciar lista"; dimmed while there is nothing to save. */
+.mc-save {
+  padding: 6px 16px; border: 0; border-radius: 999px; background: #62e083; color: #04210f; font: 800 12px var(--font-ui);
+  cursor: pointer; box-shadow: 0 0 0 1px rgba(98, 224, 131, 0.35), 0 0 14px rgba(98, 224, 131, 0.35); transition: filter 0.16s var(--ease), opacity 0.16s var(--ease);
+}
+.mc-save:hover:not(:disabled) { filter: brightness(1.1); }
+.mc-save:disabled { opacity: 0.35; cursor: default; box-shadow: none; }
+.mc-save:focus-visible { outline: 2px solid var(--neon-light); outline-offset: 2px; }
+.mc-unsaved { font-size: 12px; color: #ffc43d; }
 .mc-more { justify-self: center; padding: 8px 18px; border: 1px solid var(--line-strong); background: var(--neon-soft); color: var(--neon-text); }
 .mc-more small { color: var(--text-3); font-weight: 500; }
 .mc-more:hover { background: var(--neon); color: var(--on-neon); }

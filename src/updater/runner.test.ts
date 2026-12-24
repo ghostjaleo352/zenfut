@@ -5,7 +5,7 @@ import type { FsDocument } from './firestore';
 import type { FatalSquadsFile } from '../engine/fatalSquads';
 import { fatalSquadsJobKey, type FatalSquadsJob } from './fatalSquadsJob';
 import { installedPlayers, installedStyles } from './fixtures/installed27_0_5';
-import { completeFatalSquads, FIRESTORE, isActive, readState, rollback, runUpdate, type RunnerIO } from './runner';
+import { completeFatalSquads, CONVERT_VERSION, FIRESTORE, isActive, readState, rollback, runUpdate, type RunnerIO } from './runner';
 import { BRAND } from '../brand';
 import { loadFixture, readBundledText } from './fixtures/loadFixture';
 
@@ -116,8 +116,8 @@ describe('daily update', () => {
     const again = await runUpdate(io);
     expect(again.status).toBe('unchanged');
     expect(again.summary).toBe('Sin novedades');
-    // The fast path lists the configs, the evosStandard rotation, the two Fatal collections, the objectives and the Draft Cups (none tied to the config) and stops.
-    expect(calls).toHaveLength(10);
+    // The fast path lists the configs, the evosStandard rotation, the two Fatal collections, the objectives, the Draft Cups and the Draft Leagues (none tied to the config) and stops.
+    expect(calls).toHaveLength(11);
   });
 
   it('a new Fatal generator (FATAL_SQUADS_VERSION) skips the fast path even with no new publication', async () => {
@@ -130,6 +130,20 @@ describe('daily update', () => {
     // The full run (not the 9-call fast path): the update is rebuilt, so its squads are made by the current generator.
     expect(calls.length).toBeGreaterThan(10);
     expect(((await io.store.readJson('state.json')) as { fatalSquadsVersion: number }).fatalSquadsVersion).toBeGreaterThan(1);
+  });
+
+  it('a fixed converter (CONVERT_VERSION) skips the fast path once even with no new publication', async () => {
+    const { io, calls } = fakeIO(server);
+    await runUpdate(io);
+    const state = (await io.store.readJson('state.json')) as Record<string, unknown>;
+    await io.store.writeJson('state.json', { ...state, convertVersion: undefined }); // data built by an older app
+    calls.length = 0;
+    await runUpdate(io);
+    expect(calls.length).toBeGreaterThan(11);
+    expect(((await io.store.readJson('state.json')) as { convertVersion: number }).convertVersion).toBe(CONVERT_VERSION);
+    calls.length = 0;
+    expect((await runUpdate(io)).status).toBe('unchanged');
+    expect(calls).toHaveLength(11);
   });
 
   it('after a new publication only the news since the last update are reported, and only changed documents are downloaded', async () => {
@@ -553,7 +567,7 @@ describe('edits of existing documents', () => {
     expect(await versionDirs(io)).toEqual(dirs);
     calls.length = 0;
     expect((await runUpdate(io)).status).toBe('unchanged');
-    expect(calls).toHaveLength(10);
+    expect(calls).toHaveLength(11);
   });
 });
 
@@ -650,7 +664,7 @@ describe('cards the server sends incomplete are retried', () => {
     expect((await readState(io)).sourcesSeen).not.toBeNull();
     calls.length = 0;
     expect((await runUpdate(io)).status).toBe('unchanged');
-    expect(calls).toHaveLength(10);
+    expect(calls).toHaveLength(11);
   });
 });
 

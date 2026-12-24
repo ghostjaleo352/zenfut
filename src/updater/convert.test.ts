@@ -62,6 +62,14 @@ describe('server SBC groups and elite evos', () => {
     expect(groupFromServer(decodeDoc(fixture('sbcGroups_27_8.json')))).toEqual(sbcs.groups.find((g) => g.id === 8));
   });
 
+  it('a group with no players list takes its card from the reward query ids (Nani, group 35)', () => {
+    const g = groupFromServer({
+      id: 35, name: 'Nani', players: [],
+      rewards: [{ type: 'rewardQuery', amount: 1, rewardQuery: { ids: ['id073'], color: 'x_icon', minRating: 47, maxRating: 99 } }],
+    });
+    expect(g?.rewards[0]).toEqual({ type: 'card', color: 'x_icon', min: 47, max: 99, ids: ['id073'], amount: 1 });
+  });
+
   it('the elite evos come out exactly as the ones extracted from the game code', () => {
     const evos = bundled<EvoData>('evos.json');
     const server = (decodeDoc(fixture('evosElite_27_4.json')).evos as unknown[]).map(eliteEvoFromServer);
