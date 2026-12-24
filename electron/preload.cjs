@@ -12,6 +12,11 @@ contextBridge.exposeInMainWorld('zenfut', {
   toggleMaximize: () => ipcRenderer.send('win:toggle-maximize'),
   close: () => ipcRenderer.send('win:close'),
   flushStorage: () => ipcRenderer.send('storage:flush'),
+  appUpdate: {
+    status: () => ipcRenderer.invoke('appUpdate:status'),
+    install: (when) => ipcRenderer.invoke('appUpdate:install', when === 'now' ? 'now' : 'quit'),
+    onChange: (cb) => subscribe('appUpdate:changed', cb, (v) => v),
+  },
   prefs: {
     getLang: () => ipcRenderer.sendSync('prefs:get-lang'),
     setLang: (lang) => ipcRenderer.send('prefs:set-lang', String(lang)),

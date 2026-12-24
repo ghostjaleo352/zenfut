@@ -8,6 +8,12 @@ interface AppBridge {
   flushStorage?(): void;
   /** The interface language kept in a file of the app's folder (missing in bridges older than 1.36.6). */
   prefs?: { getLang(): string | null; setLang(lang: string): void };
+  /** New app versions (missing in bridges older than 1.36.7). */
+  appUpdate?: {
+    status(): Promise<AppUpdateState>;
+    install(when: 'now' | 'quit'): Promise<boolean>;
+    onChange(cb: (state: AppUpdateState) => void): () => void;
+  };
   isMaximized(): Promise<boolean>;
   onMaximizedChange(cb: (maximized: boolean) => void): () => void;
   /** Desktop only: the page zoom in percent after Ctrl + wheel / Ctrl +/-/0. */
@@ -25,3 +31,10 @@ interface AppBridge {
 interface Window {
   zenfut?: AppBridge;
 }
+
+/** What the desktop app says about a newer version of itself (electron/main.cjs, appUpdate:changed). */
+type AppUpdateState =
+  | { status: 'idle' }
+  | { status: 'downloading'; version: string; progress: number }
+  | { status: 'ready'; version: string; onQuit?: boolean }
+  | { status: 'installing'; version: string };

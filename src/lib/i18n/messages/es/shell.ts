@@ -47,4 +47,14 @@ export const shell = {
     dataDate: 'Datos del {date}',
     fileFailed: 'No se pudo cargar {file} ({status})',
   },
+  appUpdate: {
+    label: 'Versión nueva de la app',
+    downloading: 'Descargando la versión {version}… {percent} %',
+    ready: 'La versión {version} está lista.',
+    now: 'Actualizar ahora',
+    onQuit: 'Al cerrar la app',
+    willInstall: 'Se instalará al cerrar la app.',
+    installing: 'Instalando la versión {version}… la app se abrirá sola.',
+    failed: 'No se pudo instalar. Vuelve a intentarlo.',
+  },
 };

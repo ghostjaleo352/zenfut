@@ -5,6 +5,8 @@ const fsp = require('node:fs/promises');
 const os = require('node:os');
 const { pathToFileURL } = require('node:url');
 const { createUpdater } = require('./updater.cjs');
+const { spawn } = require('node:child_process');
+const { createAppUpdater } = require('./appUpdate.cjs');
 const { ensureSchedule, getSchedule, setSchedule } = require('./schedule.cjs');
 const { createUserDataStore } = require('./userDataStore.cjs');
 const { createFatalCacheStore } = require('./fatalCacheStore.cjs');
@@ -333,6 +335,83 @@ ipc.handle('squads:put', (_event, part, payload) => {
 // Saved synchronously when the app is closing (window close, Windows asking it to close, quit).
 const flushUserData = () => userDataStore?.flush();
 app.on('before-quit', flushUserData);
+
+/* ---- updates of the app itself (electron/appUpdate.cjs): found and downloaded in the background, installed when the user
+   says so (now, reopening the app) or when the app closes ---- */
+const APP_UPDATE_FIRST_CHECK_MS = 30_000;
+const APP_UPDATE_EVERY_MS = 6 * 60 * 60 * 1000;
+const APP_UPDATE_PROGRESS_STEP = 0.02;
+let appUpdater = null;
+let appUpdateInfo = null;
+let appUpdateBusy = false;
+let appUpdateOnQuit = false;
+let appUpdateInstalling = false;
+let appUpdateState = { status: 'idle' };
+const setAppUpdate = (state) => {
+  appUpdateState = state;
+  broadcast('appUpdate:changed', state);
+};
+function getAppUpdater() {
+  if (!appUpdater) {
+    appUpdater = createAppUpdater({
+      fetchImpl: (url, init) => net.fetch(url, init), userAgent: `${brand.productName.replace(/\s+/g, '')} (uso personal)`,
+      appVersion: app.getVersion(), dir: path.join(app.getPath('userData'), 'app-update'), spawnImpl: spawn,
+    });
+  }
+  return appUpdater;
+}
+/** Looks for a newer app version and downloads it (once at a time). Never rejects; only in the installed app. */
+async function checkAppUpdate() {
+  if (!app.isPackaged || appUpdateBusy || appUpdateInfo) return;
+  appUpdateBusy = true;
+  try {
+    const info = await getAppUpdater().check();
+    if (!info) return;
+    let shown = 0;
+    setAppUpdate({ status: 'downloading', version: info.version, progress: 0 });
+    await getAppUpdater().download(info, (p) => {
+      if (p - shown < APP_UPDATE_PROGRESS_STEP) return;
+      shown = p;
+      setAppUpdate({ status: 'downloading', version: info.version, progress: Math.min(1, p) });
+    });
+    appUpdateInfo = info;
+    setAppUpdate({ status: 'ready', version: info.version, onQuit: appUpdateOnQuit });
+  } catch (err) {
+    console.error('app update failed:', err);
+    setAppUpdate({ status: 'idle' });
+  } finally {
+    appUpdateBusy = false;
+  }
+}
+ipc.handle('appUpdate:status', () => appUpdateState);
+ipc.handle('appUpdate:install', async (_e, when) => {
+  if (!appUpdateInfo || appUpdateInstalling) return false;
+  if (when === 'quit') {
+    appUpdateOnQuit = true;
+    setAppUpdate({ status: 'ready', version: appUpdateInfo.version, onQuit: true });
+    return true;
+  }
+  if (when !== 'now') return false;
+  try {
+    await getAppUpdater().install(appUpdateInfo, { relaunch: true });
+    appUpdateInstalling = true;
+    setAppUpdate({ status: 'installing', version: appUpdateInfo.version });
+    setTimeout(() => app.quit(), 300);
+    return true;
+  } catch (err) {
+    console.error('app update install failed:', err);
+    return false;
+  }
+});
+// "When the app closes": the quit waits for the installer to start (it checks the file's hash first), then goes on.
+app.on('before-quit', (e) => {
+  if (!appUpdateOnQuit || !appUpdateInfo || appUpdateInstalling) return;
+  e.preventDefault();
+  appUpdateInstalling = true;
+  getAppUpdater().install(appUpdateInfo, { relaunch: false })
+    .catch((err) => console.error('app update install failed:', err))
+    .finally(() => app.quit());
+});
 app.on('will-quit', flushUserData);
 
 // The user opened the app while the scheduled (windowless) run was still working: it hands over and shows the window.
@@ -421,6 +500,8 @@ async function startApp() {
     .then((installed) => (!installed && startStatus?.current && !startStatus.active ? runUpdate({ notifyUser: false }) : undefined))
     .catch((err) => console.error('update after a new version failed:', err))
     .finally(() => setTimeout(() => { void precomputeInApp(); }, PRECOMPUTE_START_DELAY_MS));
+  setTimeout(() => { void checkAppUpdate(); }, APP_UPDATE_FIRST_CHECK_MS);
+  setInterval(() => { void checkAppUpdate(); }, APP_UPDATE_EVERY_MS);
 }
 
 /** The newest GitHub data package, if any (see updater.checkPackage); true when one was installed. Never rejects. */

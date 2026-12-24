@@ -22,6 +22,7 @@ import { prefersReducedMotion } from './lib/cards/assets';
 import { useLtmRatings } from './lib/cards/ltmRatings';
 import { useEvoChoices } from './lib/evo/evoChoices';
 import { useMissingCards } from './lib/generator/missingCards';
+import { AppUpdateNotice } from './components/AppUpdateNotice';
 import { configureFatalSquads, useFatalSquads } from './pages/generator/fatalSquadsService';
 import { configureObjectiveSquads } from './pages/generator/objectiveSquadsService';
 import { bestPendingOf, useBestTracker } from './pages/generator/bestTracker';
@@ -196,6 +197,7 @@ export function App() {
         </main>
       </div>
       {reloadReady && <button type="button" className="updates-reload" onClick={() => window.location.reload()}>{t('shell.app.reload')}</button>}
+      <AppUpdateNotice />
     </div>
   );
 }

@@ -48,4 +48,14 @@ export const shell: Messages['shell'] = {
     dataDate: 'Data from {date}',
     fileFailed: 'Could not load {file} ({status})',
   },
+  appUpdate: {
+    label: 'New app version',
+    downloading: 'Downloading version {version}… {percent}%',
+    ready: 'Version {version} is ready.',
+    now: 'Update now',
+    onQuit: 'When I close the app',
+    willInstall: 'It will be installed when you close the app.',
+    installing: 'Installing version {version}… the app will reopen by itself.',
+    failed: 'It could not be installed. Try again.',
+  },
 };

@@ -1,0 +1,20 @@
+/* New app version notice (components/AppUpdateNotice.tsx): a small card at the bottom left of the content. */
+.appupd {
+  position: fixed; z-index: 13; left: calc(var(--sidebar-w, 224px) + 24px); bottom: 24px; width: min(340px, calc(100vw - 48px));
+  display: grid; gap: 8px; padding: 14px 16px; border: 1px solid var(--line-strong); border-radius: 16px;
+  background: rgba(var(--raised-2-rgb), 0.97); box-shadow: var(--glow-strong); color: var(--text);
+}
+.appupd-title { font: 800 13px var(--font-ui); color: var(--neon-text); letter-spacing: 0.02em; }
+.appupd-text, .appupd-note { margin: 0; font-size: 13px; line-height: 1.4; }
+.appupd-note { color: var(--text-2); font-size: 12px; }
+.appupd-fail { color: #ff8a8a; }
+.appupd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.appupd-now, .appupd-later { padding: 8px 14px; border-radius: 999px; font: 700 12px var(--font-ui); cursor: pointer; }
+.appupd-now { border: 0; background: #62e083; color: #04210f; }
+.appupd-now:hover { filter: brightness(1.1); }
+.appupd-later { border: 1px solid var(--line); background: transparent; color: var(--text-2); }
+.appupd-later:hover { color: var(--text); border-color: var(--line-strong); }
+.appupd-now:focus-visible, .appupd-later:focus-visible { outline: 2px solid var(--neon-light); outline-offset: 2px; }
+.appupd-bar { display: block; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.appupd-bar i { display: block; height: 100%; background: var(--neon); transform-origin: 0 50%; transition: transform 0.3s linear; }
+@media (prefers-reduced-motion: reduce) { .appupd-bar i { transition: none; } }
