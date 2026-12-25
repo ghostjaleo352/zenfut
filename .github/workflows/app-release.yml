@@ -1,15 +1,19 @@
 name: Versión de la app
 
-# Publica una versión nueva de la app de escritorio cuando se sube una etiqueta `app-v<versión>` (la misma que package.json):
-# compila el instalador de Windows con la marca real (BRAND_JSON), firma su ficha app-update.json con la clave de los
+# Publica una versión nueva de la app de escritorio cuando llega a main una versión de package.json que aún no tiene release
+# (o a mano, "Run workflow"). Solo desde main: el entorno `release` (la clave de firma) no admite otras ramas ni etiquetas.
+# Compila el instalador de Windows con la marca real (BRAND_JSON), firma su ficha app-update.json con la clave de los
 # paquetes (PACKAGE_SIGNING_KEY, entorno `release`) y crea el release `app-v<versión>` con el instalador, la ficha y su firma.
 # La app instalada lo busca sola (electron/appUpdate.cjs), comprueba firma, hash y tamaño, y se actualiza.
 # El release NO se marca como "latest": los paquetes de datos diarios (`datos-*`) se leen de /releases/latest.
 
 on:
   push:
-    tags:
-      - 'app-v*'
+    branches: [main]
+    paths:
+      - package.json
+      - .github/workflows/app-release.yml
+  workflow_dispatch:
 
 permissions: {}
 
@@ -18,8 +22,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  plan:
+    name: ¿Versión nueva?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      publish: ${{ steps.v.outputs.publish }}
+    steps:
+      - name: Código
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versión de package.json y si ya está publicada
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          case "$version" in ''|*[!0-9.]*) echo "versión no válida" >&2; exit 1;; esac
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if gh release view "app-v$version" >/dev/null 2>&1; then
+            echo "app-v$version ya existe: nada que publicar"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Instalador
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
     runs-on: windows-latest
     timeout-minutes: 75
     permissions:
@@ -37,12 +73,6 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-      - name: La etiqueta coincide con package.json
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          version="$(node -p "require('./package.json').version")"
-          if [ "$TAG" != "app-v$version" ]; then echo "la etiqueta $TAG no es app-v$version" >&2; exit 1; fi
       - name: Enmascarar la marca
         env:
           BRAND_JSON: ${{ secrets.BRAND_JSON }}
@@ -67,7 +97,7 @@ jobs:
 
   publish:
     name: Firmar y publicar
-    needs: build
+    needs: [plan, build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: release
@@ -92,13 +122,15 @@ jobs:
           PACKAGE_SIGNING_KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          TARGET_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          version="${TAG#app-v}"
+          version="$VERSION"
+          TAG="app-v$version"
           installer="out/ZENFUT-Setup-$version.exe"
           test -f "$installer"
           node tools/app_release/manifest.cjs "$installer" out
           printf 'Versión %s de la app de escritorio.\n\nLa app instalada se actualiza sola; también puedes descargar el instalador.\n' "$version" > out/notes.txt
           gh release create "$TAG" "$installer" out/app-update.json out/app-update.sig \
-            --title "App $version" --notes-file out/notes.txt --latest=false --verify-tag
+            --title "App $version" --notes-file out/notes.txt --latest=false --target "$TARGET_SHA"
