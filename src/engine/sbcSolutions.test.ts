@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { rowsToPlayers } from '../data/store';
 import type { Formation, Player, Sbc, SbcData } from '../data/types';
 import {
-  buildSolutionsFile, fromStoredResult, listSbcs, lookupSbcSolution, sbcInputKey, SBC_SOLVER_VERSION, solveSbcEntry,
+  buildSolutionsFile, fromStoredResult, listSbcs, lookupSbcSolution, sbcInputKey, SBC_SOLVER_VERSION, solveSbcEntry, sbcDefinitionKey, storedDesc,
 } from './sbcSolutions';
 import { solveSbc } from './sbcSolver';
 
@@ -79,5 +79,17 @@ describe('sbc solutions file', () => {
     const two = buildSolutionsFile(new Map([[smallA.id, a], [smallB.id, b]]));
     expect(JSON.stringify(one)).toBe(JSON.stringify(two));
     expect(Object.keys(one.entries)).toEqual([String(smallA.id), String(smallB.id)].sort((x, y) => Number(x) - Number(y)));
+  });
+});
+
+describe('the game name in an SBC description', () => {
+  it('the page (game name shown) and the updater (placeholder in the file) fingerprint the same definition', async () => {
+    const { BRAND } = await import('../brand');
+    const { GAME_PLACEHOLDER } = await import('../updater/safeInput');
+    const shown = BRAND.gameName ?? 'Game';
+    const inFile = { ...smallA, desc: `Earn 2 20% ${GAME_PLACEHOLDER} Icon packs.` };
+    const onPage = { ...smallA, desc: `Earn 2 20% ${shown} Icon packs.` };
+    expect(sbcDefinitionKey(onPage, formations)).toBe(sbcDefinitionKey(inFile, formations));
+    expect(storedDesc(onPage.desc)).toBe(inFile.desc);
   });
 });

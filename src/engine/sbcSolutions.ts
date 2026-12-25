@@ -1,4 +1,6 @@
 import type { Formation, Player, Sbc, SbcData } from '../data/types';
+import { BRAND } from '../brand';
+import { GAME_PLACEHOLDER } from '../updater/safeInput';
 import { fnv } from './fatalSquads';
 import { cardFilter, slotsFor, squadSize, type ConditionGap } from './sbcModel';
 import { DEFAULT_ITERATIONS, DEFAULT_SEED, solveSbc, type SbcSolution, type SbcSolveResult, type SolutionKind } from './sbcSolver';
@@ -58,8 +60,17 @@ export const DEFAULT_SBC_OPTIONS: SbcSolveOptions = { seed: DEFAULT_SEED, iterat
 
 const hash = (text: string): string => `${fnv(text, 0x811c9dc5).toString(16)}${fnv(text, 0x01000193).toString(16)}`;
 /** The SBC fields the solver reads (not the name, badge or rewards, which change without affecting the result) and its slots. */
+/**
+ * The description as stored in the data files: the app shows the game's name where the files hold GAME_PLACEHOLDER
+ * (data/store.ts), so the page and the updater must fingerprint the same text (Nani's Hybrid never found its solution).
+ */
+export function storedDesc(desc: string): string {
+  const shown = BRAND.gameName ?? 'Game';
+  return shown ? desc.split(shown).join(GAME_PLACEHOLDER) : desc;
+}
+
 const definitionText = (sbc: Sbc, formations: readonly Formation[]): string =>
-  `${JSON.stringify([sbc.id, sbc.formation, sbc.desc, sbc.conditions])}|${JSON.stringify(slotsFor(sbc, formations))}`;
+  `${JSON.stringify([sbc.id, sbc.formation, storedDesc(sbc.desc), sbc.conditions])}|${JSON.stringify(slotsFor(sbc, formations))}`;
 
 /** Fingerprint of the SBC definition alone (no cards, no solver): what a frozen entry stays valid for. */
 export function sbcDefinitionKey(sbc: Sbc, formations: readonly Formation[]): string {

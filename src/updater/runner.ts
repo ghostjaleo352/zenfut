@@ -9,7 +9,7 @@ import { fatalSquadsJobKey, type FatalSquadsJob } from './fatalSquadsJob';
 import { asObjectives } from '../lib/objectives/objectives';
 import { decodeDoc, docId, seasonNumber, type FsDocument } from './firestore';
 import { BRAND } from '../brand';
-import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, neutralFileName, neutralizeGameName, resolveCdnUrl } from './safeInput';
+import { assertAllowedUrl, cleanText, isAllowedUrl, isSafeId, neutralCdnUrl, neutralFileName, neutralizeGameName, resolveCdnUrl } from './safeInput';
 import type { DataPackage, PackageWanted } from './packageInstall';
 
 /**
@@ -68,9 +68,9 @@ const DRAFT_CUPS_FILE = 'draft_cups.json';
 const DRAFT_FILE = 'draft.json';
 /**
  * Raised whenever the conversion of server documents changes (a fix must reach data already built from unchanged
- * documents). 2: SBC group card from the reward query ids (Nani), neutral Draft Cups with their badges (1.36.6).
+ * documents). 2: SBC group card from the reward query ids (Nani), neutral Draft Cups with their badges (1.36.6). 3: SBC badges named after the game kept downloadable (1.36.9).
  */
-export const CONVERT_VERSION = 2;
+export const CONVERT_VERSION = 3;
 const SBC_SOLUTIONS_FILE = 'sbc_solutions.json';
 /** first_seen.json entries older than this are dropped (the home screen only needs the last 7 days). */
 const FIRST_SEEN_KEEP_DAYS = 30;
@@ -263,7 +263,30 @@ async function newDesigns(
 }
 
 /** Faces of the cards and SBC badges that neither the app nor the update folder has. */
-export async function newImages(io: RunnerIO, bundle: Bundle, cardIds: ReadonlySet<string>, warnings: string[]) {
+/**
+ * SBC badges whose file name carries the game's name (Nani: <game>IconHybrid.png): neutralizing the whole bundle would
+ * turn the name into an invalid one (never downloaded, no mini logo). Before that, each one points to a neutral name
+ * (gameIconHybrid) and the real address is kept to download it under that name.
+ */
+export function neutralBadges(bundle: Bundle): { bundle: Bundle; realUrls: Map<string, string> } {
+  const realUrls = new Map<string, string>();
+  const fix = (badge: string): string => {
+    const url = resolveCdnUrl(badge);
+    const name = (url.split('/').pop() ?? '').replace(/\.png$/, '');
+    const neutral = neutralFileName(name);
+    if (!url.startsWith('https://') || neutral === name) return badge;
+    const neutralUrl = `${url.slice(0, url.length - url.split('/').pop()!.length)}${neutral}.png`;
+    realUrls.set(neutralUrl, url);
+    return neutralCdnUrl(neutralUrl);
+  };
+  const sbcs = {
+    ...bundle.sbcs,
+    groups: bundle.sbcs.groups.map((g) => ({ ...g, badge: fix(g.badge), sbcs: g.sbcs.map((s) => ({ ...s, badge: fix(s.badge) })) })),
+  };
+  return { bundle: { ...bundle, sbcs }, realUrls };
+}
+
+export async function newImages(io: RunnerIO, bundle: Bundle, cardIds: ReadonlySet<string>, warnings: string[], realBadgeUrls: ReadonlyMap<string, string> = new Map()) {
   const face = bundle.players.cols.indexOf('face');
   const faceKeys = bundle.players.rows.filter((r) => cardIds.has(r[0] as string)).map((r) => r[face] as string);
   const faces = faceKeys.filter(isSafeId)
@@ -285,8 +308,9 @@ export async function newImages(io: RunnerIO, bundle: Bundle, cardIds: ReadonlyS
   let refused = 0;
   for (const url of new Set(wanted)) {
     const name = (url.split('/').pop() ?? '').replace(/\.png$/, '');
-    if (!isAllowedUrl(url) || !isSafeId(name)) refused += 1;
-    else if (!io.bundled.hasAsset(`img/sbc/${name}.png`) && !io.store.has(`assets/img/sbc/${name}.png`)) badges.push({ url, name });
+    const real = realBadgeUrls.get(url) ?? url;
+    if (!isAllowedUrl(real) || !isSafeId(name)) refused += 1;
+    else if (!io.bundled.hasAsset(`img/sbc/${name}.png`) && !io.store.has(`assets/img/sbc/${name}.png`)) badges.push({ url: real, name });
   }
   if (refused) warnings.push(`${refused} insignia(s) de SBC ignorada(s): dirección o nombre no permitidos.`);
   await pool(badges, async ({ url, name }) => { await download(io, url, `assets/img/sbc/${name}.png`); });
@@ -520,7 +544,8 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
       draftLeagues: leagueDocs,
     }, { knownRewards, gameVersion: BUNDLED_GAME_VERSION, hasImage: (kind, id) => io.bundled.hasAsset(`img/${kind}/${id}.png`) });
     // No game name in the saved / published data (the package check refuses it): same neutral ids in every file.
-    const result = { ...built, bundle: neutralizeGameName(built.bundle) };
+    const badged = neutralBadges(built.bundle);
+    const result = { ...built, bundle: neutralizeGameName(badged.bundle) };
     warnings.push(...result.problems.warnings);
     // A source with cards that failed validation is not marked as seen: the next run looks at it again.
     const retrySources = result.rejectedFrom.includes('updates') || result.rejectedFrom.includes('sbcGroups') || result.rejectedFrom.includes('evosElite');
@@ -528,7 +553,7 @@ export async function runUpdate(io: RunnerIO, options: { force?: boolean } = {})
     if (result.problems.errors.length) {
       return await saveResult(io, state, { status: 'failed', summary: 'No se ha actualizado', warnings, errors: result.problems.errors, changes: null });
     }
-    await newImages(io, result.bundle, new Set(result.changes.newCards.map((c) => c.id)), warnings);
+    await newImages(io, result.bundle, new Set(result.changes.newCards.map((c) => c.id)), warnings, badged.realUrls);
 
     // News since the last update (or since the installed data), for the notification.
     const previous = isActive(state, meta) ? await readBundle((f) => io.store.readJson(`versions/${state.current}/${f}`)) : base;
