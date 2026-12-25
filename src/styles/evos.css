@@ -27,6 +27,18 @@
 }
 .evo-levels button:hover { color: var(--text); }
 .evo-levels button.on { background: var(--neon-soft); color: var(--neon-text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* Elite evo chain (pages/evos/EliteEvoChain.tsx): base card smallest -> each level bigger, arrows between, cards on one baseline. */
+.evo-chain { display: flex; justify-content: center; align-items: flex-start; margin: 0; padding: 6px 0 4px; list-style: none; }
+.evo-chain-item { display: flex; align-items: flex-start; }
+.evo-chain-step { display: grid; justify-items: center; gap: 8px; }
+.evo-chain-tag { font: 700 11px var(--font-ui); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); }
+.evo-chain-item.final .evo-chain-tag { color: var(--neon-text); }
+.evo-chain-step .mf-panel { padding: 0 6px; width: 100%; box-sizing: border-box; }
+.evo-chain-step .mf-stat dd { font-size: 26px; }
+/* The base card gains nothing: its boxes keep the height of the ones with a "+N" line, so every stat row lines up. */
+.evo-chain-step .mf-stat { grid-template-rows: auto auto auto 17px; align-content: start; }
+.evo-chain-arrow { display: grid; place-items: center; flex: none; color: var(--neon); filter: drop-shadow(0 0 6px rgba(var(--neon-rgb), 0.55)); }
+.evo-chain-arrow svg { width: 100%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .evo-top-row { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 12px; margin: 0; padding: 0; list-style: none; }
 .evo-top-item { display: grid; justify-items: center; gap: 8px; padding: 8px 0 10px; border: 1px solid transparent; border-radius: var(--radius); }
 .evo-top-item.picked { border-color: var(--line-strong); background: var(--neon-soft); box-shadow: var(--glow); }

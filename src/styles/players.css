@@ -19,6 +19,32 @@
 .pl-count b { color: var(--neon-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .pl-count span { color: var(--text-3); }
 .pl-clear { margin-left: auto; align-self: center; }
+/* Table / Cards switch, top right (PlayersPage). */
+.pl-view { display: inline-flex; align-self: center; padding: 3px; gap: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(var(--well-2-rgb), 0.72); }
+.pl-view button {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 0; border-radius: 999px; background: transparent;
+  color: var(--text-2); font: 700 12px var(--font-ui); cursor: pointer; transition: background 0.16s var(--ease), color 0.16s var(--ease);
+}
+.pl-view button svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.pl-view button:hover { color: var(--text); }
+.pl-view button.on { background: var(--neon); color: var(--on-neon); }
+.pl-view button:focus-visible { outline: 2px solid var(--neon-light); outline-offset: 2px; }
+
+/* ---- Cards view (players/PlayersCardGrid.tsx): big cards, virtualised by rows ---- */
+.pl-cards { position: relative; margin: 0; padding: 0; list-style: none; }
+.pl-cardcell-big { position: absolute; left: 0; top: 0; display: grid; justify-items: center; align-content: start; gap: 4px; }
+.pl-cardbtn {
+  display: grid; justify-items: center; gap: 6px; width: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer;
+  transition: transform 0.18s var(--ease);
+}
+.pl-cardbtn:hover { transform: translateY(-4px); }
+.pl-cardbtn:hover .card { filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px var(--rar)); }
+.pl-cardbtn:focus-visible { outline: 2px solid var(--neon); outline-offset: 4px; border-radius: 10px; }
+.pl-cardcell-big.selected .pl-cardbtn .card { filter: drop-shadow(0 0 12px var(--rar)); }
+.pl-cardmeta { display: grid; justify-items: center; gap: 1px; max-width: 100%; text-align: center; }
+.pl-cardmeta small { color: var(--rar); font: 700 11px var(--font-ui); letter-spacing: 0.04em; }
+.pl-cardsub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-2); font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .pl-cardbtn { transition: none; } .pl-cardbtn:hover { transform: none; } }
 .pl-btn {
   height: 30px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
   background: rgba(var(--raised-rgb), 0.85); color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer;

@@ -3,7 +3,8 @@ import gsap from 'gsap';
 import { Card } from '../../components/Card';
 import { StatsPanel } from '../../components/StatsPanel';
 import type { DataBundle } from '../../data/types';
-import { FULL_CHEM, totalPoints } from '../../engine/evolutions';
+import { eliteStages, FULL_CHEM, totalPoints } from '../../engine/evolutions';
+import { EliteEvoChain } from './EliteEvoChain';
 import { evoIconUrl, prefersReducedMotion } from '../../lib/cards/assets';
 import {
   bestPair, EVO_METRICS, statTotal, metricValue, TOP_EVOLVED, withPicked, type EvoEntry, type EvoMetric, type EvolvedPair,
@@ -52,6 +53,9 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
   const points = totalPoints(entry.points);
   // An elite evo is one fixed card (its final stage), so no ranking and singular texts.
   const single = entry.kind === 'elite';
+  // An elite evo with its whole chain in the data is shown as that chain (base card -> each level), smallest to biggest.
+  const chain = single && entry.elite ? eliteStages(entry.elite, data.byId) : [];
+  const showChain = chain.length > 1;
   const metricInfo = EVO_METRICS.find((m) => m.key === metric) ?? EVO_METRICS[0];
   const kindText = metric === 'general' ? t('evos.top.general') : t('evos.top.inMetric', { metric: metricInfo.label.toLowerCase() });
   let title = t('evos.top.title', { n: top.length, kind: kindText });
@@ -59,6 +63,7 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
   else if (top.length === 1) title = t('evos.top.titleOne', { kind: kindText });
   let sub = t('evos.top.sub', { level: maxLevel, points, short: metricInfo.short });
   if (single) sub = showBase ? t('evos.top.subEliteBase') : t('evos.top.subElite', { level: maxLevel, points });
+  if (showChain) sub = t('evos.top.subChain', { level: maxLevel, points });
   else if (showBase) sub = t('evos.top.subBase');
   // Also announces a card picked in the table, which jumps to the front of the row.
   const pickedNote = picked ? t('evos.top.picked', { name: picked.base.name }) : '';
@@ -88,17 +93,18 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
             ))}
           </div>
         )}
-        <div className="evo-levels" role="group" aria-label={t('evos.top.versionLabel')}>
+        {!showChain && <div className="evo-levels" role="group" aria-label={t('evos.top.versionLabel')}>
           <button type="button" className={showBase ? undefined : 'on'} aria-pressed={!showBase} onClick={() => setShowBase(false)}>
             {t(single ? 'evos.top.evolvedOne' : 'evos.top.evolved')}
           </button>
           <button type="button" className={showBase ? 'on' : undefined} aria-pressed={showBase} onClick={() => setShowBase(true)}>
             {t('evos.top.base')}
           </button>
-        </div>
+        </div>}
       </header>
 
-      <ol ref={rowRef} className="evo-top-row" style={{ gap: GAP }} {...sheet.bind}>
+      {showChain && <div {...sheet.bind}><EliteEvoChain stages={chain} points={entry.points} data={data} onOpen={sheet.open} /></div>}
+      {!showChain && <ol ref={rowRef} className="evo-top-row" style={{ gap: GAP }} {...sheet.bind}>
         {shownPairs.map((pair) => {
           const shown = showBase ? pair.base : pair.evolved;
           const isPicked = pair.base.id === picked?.base.id;
@@ -126,7 +132,7 @@ export function EvoTopCards({ entry, top, picked, data, metric, onMetric, onAdd,
             </li>
           );
         })}
-      </ol>
+      </ol>}
 
       {entry.fullChem && (
         <p className={`evo-chem-note${!showBase && shownPairs[0]?.evolved.specialChem === FULL_CHEM ? ' on' : ''}`}>
