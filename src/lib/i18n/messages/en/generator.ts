@@ -6,7 +6,7 @@ export const generator: Messages['generator'] = {
   tabsLabel: 'Generator mode',
   tabs: { best: 'Best', objectives: 'Objectives', advanced: 'Advanced creator', missing: 'Missing cards · {n}', mode: '{label} · {n}' },
   objectives: {
-    intro: 'One squad for each Fatal Sim and Fatal My Club objective of the week, made with your cards and on the plantilla where it is easiest to complete. If it asks for a position, the formation with the most players of that position; if it asks for a club, league or country, as many of those players as can still win.',
+    intro: 'One squad for each Fatal Sim and Fatal My Club objective of the week, made with your cards and on the plantilla where it is easiest to complete. If it asks for a position, the formation with the most players of that position; if it asks for a club, league, country or card type, at least 3 of those players (more while they still win), and only the ones that can compete on that plantilla.',
     waiting: 'They are generated last, once Best and your Fatal squads are ready.',
     progress: 'Generating objectives… {done}/{total}',
     error: 'They could not be generated: {message}. It will be retried.',

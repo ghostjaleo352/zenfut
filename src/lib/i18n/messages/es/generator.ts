@@ -5,7 +5,7 @@ export const generator = {
   tabsLabel: 'Modo del generador',
   tabs: { best: 'Best', objectives: 'Objetivos', advanced: 'Creador avanzado', missing: 'Cartas faltantes · {n}', mode: '{label} · {n}' },
   objectives: {
-    intro: 'Una plantilla por cada objetivo de Fatal Sim y Fatal My Club de la semana, hecha con tus cartas y en la plantilla donde es más fácil completarlo. Si pide una posición, la formación con más jugadores de esa posición; si pide un club, liga o país, el máximo de esos jugadores que aún puedan ganar.',
+    intro: 'Una plantilla por cada objetivo de Fatal Sim y Fatal My Club de la semana, hecha con tus cartas y en la plantilla donde es más fácil completarlo. Si pide una posición, la formación con más jugadores de esa posición; si pide un club, liga, país o tipo de carta, al menos 3 de esos jugadores (más si siguen ganando) y solo los que pueden competir en esa plantilla.',
     waiting: 'Se generan al final, cuando estén listas Best y tus plantillas de Fatal.',
     progress: 'Generando objetivos… {done}/{total}',
     error: 'No se pudieron generar: {message}. Se reintentará.',

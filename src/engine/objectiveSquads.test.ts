@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { rowsToPlayers } from '../data/store';
 import type { FatalData, Formation, ObjectiveGroup, Player } from '../data/types';
 import {
-  COUNT_WEIGHT, matchesCondition, objectiveCandidate, objectiveFormations, objectiveMode, objectiveSquadsKey, objectiveTargets,
+  COUNT_WEIGHT, MAX_RATING_GAP, MIN_OBJECTIVE_CARDS, matchesCondition, wantedCount, objectiveCandidate, objectiveFormations, objectiveMode, objectiveSquadsKey, objectiveTargets,
   objectiveTasks, pickCandidate, requiredCount, steerBonus, type ObjectiveCards, type ObjectiveTarget,
 } from './objectiveSquads';
 
@@ -83,6 +83,21 @@ describe('choosing the plantilla', () => {
     expect(pickCandidate([{ index: 0, entry: null, count: 0, score: Number.NEGATIVE_INFINITY }])).toBeNull();
   });
 
+  it('prefers a plantilla holding the wanted objective cards over one that wins more with fewer', () => {
+    const entry = { formation: 'x', ids: ['a'], rating: 80, chemistry: 33, stats: null, formationsTried: 1, message: null };
+    expect(pickCandidate([
+      { index: 0, entry, count: 1, score: 0.9, full: false },
+      { index: 1, entry, count: 4, score: 0.6, full: true },
+    ])?.index).toBe(1);
+  });
+
+  it('a card-kind objective wants at least 3 of its cards (or more when the objective asks), a position only what it asks', () => {
+    expect(wantedCount({ type: 'club', op: 'min', attr: '1', value: 1 })).toBe(MIN_OBJECTIVE_CARDS);
+    expect(wantedCount({ type: 'league', op: 'min', attr: '1', value: 5 })).toBe(5);
+    expect(wantedCount({ type: 'position', op: 'min', attr: 'CAM', value: 1 })).toBe(1);
+    expect(wantedCount(null)).toBe(0);
+  });
+
   it('changes the key when the objectives or the cards change', () => {
     const a: ObjectiveTarget = { groupId: 'g', taskId: 1, mode: 'myclub', category: 'fatalMyClubDuels', condition: null };
     expect(objectiveSquadsKey('k', [a])).toBe(objectiveSquadsKey('k', [a]));
@@ -100,9 +115,15 @@ describe('an objective squad', () => {
     const index = fatal.myclub.plantillas.findIndex((p) => p.cap >= 84);
     const result = objectiveCandidate(players, formations, fatal, target, index, noCards);
     expect(result.entry).not.toBeNull();
-    expect(result.count).toBeGreaterThanOrEqual(2);
+    expect(result.count).toBeGreaterThanOrEqual(MIN_OBJECTIVE_CARDS);
+    expect(result.full).toBe(true);
     expect(result.entry!.ids).toHaveLength(11);
-  }, 120_000);
+    // No dead weight: every card of the club in the squad is within MAX_RATING_GAP of the cap.
+    const byId = new Map(players.map((p) => [p.id, p]));
+    const cap = fatal.myclub.plantillas[index].cap;
+    const mine = result.entry!.ids.map((id) => byId.get(id)!).filter((p) => p.clubId === club);
+    expect(mine.every((p) => p.rating >= cap - MAX_RATING_GAP)).toBe(true);
+  }, 300_000);
 
   it('rules out a plantilla where the user has too few objective cards', () => {
     const target: ObjectiveTarget = { groupId: 'g', taskId: 1, mode: 'myclub', category: 'fatalMyClubWins', condition: { type: 'club', op: 'min', attr: '-5', value: 1 } };
