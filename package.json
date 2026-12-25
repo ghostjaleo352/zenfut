@@ -29,7 +29,7 @@
     "test": "vitest run",
     "lint": "eslint .",
     "icon": "python tools/make_icon.py",
-    "dist": "npm run build:dates && npm run build && electron-builder --config electron-builder.config.cjs --win nsis",
+    "dist": "npm run build:dates && npm run build && electron-builder --config electron-builder.config.cjs --win nsis --publish never",
     "data": "python tools/build_data.py ../Helper-App && npm run build:updater && npm run build:fatal && npm run build:best && npm run build:sbc"
   },
   "devDependencies": {
