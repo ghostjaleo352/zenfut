@@ -17,7 +17,11 @@ const SCHEMA_VERSION = 1;
 /** Folders a package may write into: the data of a version and the images of a version. */
 const PATH_RX = /^(data|assets\/img)\/[A-Za-z0-9_/.-]+\.(json|png|webp)$/;
 const SHA256_RX = /^[0-9a-f]{64}$/;
-const BASE64_RX = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+/**
+ * True when `text` is canonical base64 (standard alphabet, padded, nothing else). Linear: a decode + re-encode round trip.
+ * A regex with a repeated group overflowed V8's stack on multi-megabyte files (players.json past ~3.35 MB).
+ */
+const isBase64 = (text) => typeof text === 'string' && text.length % 4 === 0 && Buffer.from(text, 'base64').toString('base64') === text;
 const LIMITS = Object.freeze({
   manifestBytes: 2 * 1024 * 1024,
   packageBytes: 64 * 1024 * 1024,
@@ -58,7 +62,7 @@ function publicKeyOf(pem) {
 function verifySignature(manifestBytes, signature, publicKeyPem) {
   const key = publicKeyOf(publicKeyPem);
   const text = typeof signature === 'string' ? signature.trim() : '';
-  if (!BASE64_RX.test(text) || text.length === 0) return false;
+  if (!isBase64(text) || text.length === 0) return false;
   return crypto.verify(null, manifestBytes, key, Buffer.from(text, 'base64'));
 }
 
@@ -146,7 +150,7 @@ function verifyPackage({ manifestBytes, signature, packageGz, publicKeyPem }, op
   for (const [path, entry] of listed) {
     const b64 = encoded[path];
     if (typeof b64 !== 'string') fail('missing-file', `falta ${path}`);
-    if (!BASE64_RX.test(b64)) fail('file-encoding', `${path}: base64 no válido`);
+    if (!isBase64(b64)) fail('file-encoding', `${path}: base64 no válido`);
     const bytes = Buffer.from(b64, 'base64');
     if (bytes.length !== entry.size) fail('file-size', `${path}: tamaño distinto del manifest`);
     if (sha256(bytes) !== entry.sha256) fail('file-hash', `${path}: el hash no coincide`);

@@ -81,6 +81,24 @@ describe('package build + verify round trip', () => {
     expect(() => build({ files: new Map(files).set('data/../x.json', Buffer.from('{}')) })).toThrow(/rutas no permitidas/);
     expect(() => build({ files: new Map(files).set('scripts/run.js', Buffer.from('1')) })).toThrow(/rutas no permitidas/);
   });
+
+  it('verifies a file bigger than the old base64 regex could take (players.json past 3.35 MB)', () => {
+    const big = Buffer.alloc(6 * 1024 * 1024, 0x61);
+    const built = build({ files: new Map(files).set('data/players.json', big) });
+    const { files: out } = verifier.verifyPackage(input(built));
+    expect(out.get('data/players.json')?.equals(big)).toBe(true);
+  });
+});
+
+describe('base64 of a file inside the container', () => {
+  const entry = { path: 'data/meta.json', bytes: Buffer.from('{}') };
+  const withText = (text: string) => forge({}, { schemaVersion: 1, files: { [entry.path]: text } }, [entry]);
+  it('refuses text that is not canonical base64', () => {
+    for (const text of ['e30', 'e3 0=', 'e30=\n', 'e3*=', 'e30==', '====']) expect(codeOf(() => verifier.verifyPackage(withText(text)))).toBe('file-encoding');
+  });
+  it('accepts canonical base64', () => {
+    expect(codeOf(() => verifier.verifyPackage(withText('e30=')))).toBe('no-error');
+  });
 });
 
 describe('package verification failures', () => {
